@@ -4,12 +4,124 @@
   "homepage": "__REGISTRY_URL__",
   "items": [
     {
+      "name": "base-next",
+      "type": "registry:base",
+      "extends": "none",
+      "title": "Cloud UI base for Next.js",
+      "description": "Design tokens, Inter, ui-router for Next.js and AGENTS.md.",
+      "dependencies": [
+        "@base-ui/react",
+        "@fontsource-variable/inter",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "config": {
+        "style": "base-nova",
+        "iconLibrary": "lucide",
+        "tailwind": {
+          "baseColor": "zinc"
+        },
+        "registries": {
+          "@cloud-ui": "__REGISTRY_URL__/r/{name}.json"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/lib/utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/adapters/next/ui-router.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/base/AGENTS.md",
+          "type": "registry:file",
+          "target": "~/AGENTS.md"
+        }
+      ]
+    },
+    {
+      "name": "base-inertia",
+      "type": "registry:base",
+      "extends": "none",
+      "title": "Cloud UI base for Laravel Inertia",
+      "description": "Design tokens, Inter, ui-router for Laravel Inertia and AGENTS.md.",
+      "dependencies": [
+        "@base-ui/react",
+        "@fontsource-variable/inter",
+        "class-variance-authority",
+        "clsx",
+        "lucide-react",
+        "tailwind-merge"
+      ],
+      "config": {
+        "style": "base-nova",
+        "iconLibrary": "lucide",
+        "tailwind": {
+          "baseColor": "zinc"
+        },
+        "registries": {
+          "@cloud-ui": "__REGISTRY_URL__/r/{name}.json"
+        }
+      },
+      "files": [
+        {
+          "path": "registry/lib/utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/adapters/inertia/ui-router.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/base/AGENTS.md",
+          "type": "registry:file",
+          "target": "~/AGENTS.md"
+        }
+      ]
+    },
+    {
+      "name": "ui-router-next",
+      "type": "registry:lib",
+      "title": "ui-router for Next.js",
+      "description": "AppLink and useActivePath for Next.js.",
+      "files": [
+        {
+          "path": "registry/adapters/next/ui-router.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "ui-router-inertia",
+      "type": "registry:lib",
+      "title": "ui-router for Laravel Inertia",
+      "description": "AppLink and useActivePath for Laravel Inertia.",
+      "files": [
+        {
+          "path": "registry/adapters/inertia/ui-router.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "Utils",
       "description": "The cn() class name helper.",
-      "dependencies": ["clsx", "tailwind-merge"],
-      "files": [{ "path": "registry/lib/utils.ts", "type": "registry:lib" }]
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "registry/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }

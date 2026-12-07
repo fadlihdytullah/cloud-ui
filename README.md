@@ -3,12 +3,42 @@
 A shadcn registry on [Base UI](https://base-ui.com) for new Laravel Inertia and Next.js apps (React 19, Tailwind v4).
 This repo is both the preview site and the registry: `/r/*.json` and the preview are built from the same files in `registry/`.
 
+## Start an app
+
+Pick one preset, once. Commit the app first so you can review what changed.
+
+```bash
+# Next.js (create-next-app with Tailwind)
+npx shadcn@latest init https://<registry-domain>/r/base-next.json
+
+# Laravel with the React starter kit
+npx shadcn@latest init https://<registry-domain>/r/base-inertia.json --force --no-reinstall
+```
+
+It writes the design tokens, Inter, `lib/ui-router.tsx`, `lib/utils.ts`, `AGENTS.md` and the `@cloud-ui` registry in `components.json`.
+
+Know before you run it:
+
+- An existing `AGENTS.md` is replaced. Next.js adds its own block back on the next `next dev`.
+- An existing `lib/utils.ts` is kept.
+- The Laravel starter kit already has a `components.json` (hence `--force`) and lists `/AGENTS.md` in `.gitignore`. Remove that line, or the rules never reach your repo.
+- The Laravel starter kit ships its own Radix components under `components/ui`. They stay until you replace them one by one.
+- Dark mode is the `dark` class on `<html>`. The Laravel starter kit already toggles it. In Next.js use `next-themes` with `attribute="class"`.
+
+### Picked the wrong framework?
+
+Only `ui-router` differs between the presets. Replace that one file:
+
+```bash
+npx shadcn@latest add @cloud-ui/ui-router-inertia --overwrite   # or ui-router-next
+```
+
 ## Develop
 
 ```bash
 pnpm install
 pnpm dev      # builds the registry, then serves the preview on http://localhost:3000
-pnpm check    # rules, typecheck, registry build, preview build
+pnpm check    # rules, typecheck, tests, registry build, preview build
 ```
 
 | Path | What lives there |

@@ -1,0 +1,43 @@
+# UI rules (Cloud UI)
+
+This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.json`), built on Base UI and Tailwind v4.
+
+## Before writing UI
+
+1. Look in the registry first: `npx shadcn@latest search @cloud-ui`.
+2. Add what you need: `npx shadcn@latest add @cloud-ui/<name>`. Never rebuild a component the registry has.
+3. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
+
+## Colour and type
+
+- Semantic tokens only: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary text-primary-foreground`, `border-border`, `ring-ring`.
+- No hex, `rgb()` or palette classes such as `bg-blue-500` or `text-zinc-400`.
+- Dark mode is the `dark` class on `<html>`. Tokens switch on their own, so do not write `dark:` colour overrides.
+- The font is Inter, already set as `font-sans`.
+
+## Composition: Base UI `render`, never `asChild`
+
+```tsx
+<DialogTrigger render={<Button variant="outline" />}>Edit profile</DialogTrigger>
+<DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Row actions" />}>
+  <MoreHorizontalIcon />
+</DropdownMenuTrigger>
+```
+
+`asChild` is the Radix API. It does not exist here.
+
+## Navigation goes through `ui-router`
+
+```tsx
+import { AppLink, useActivePath } from "@/lib/ui-router"
+import { buttonVariants } from "@/components/ui/button"
+
+const path = useActivePath()
+
+<AppLink href="/orders" aria-current={path === "/orders" ? "page" : undefined}>Orders</AppLink>
+<AppLink href="/orders/new" className={buttonVariants()}>Create order</AppLink>
+```
+
+- Do not import `next/link`, `next/navigation` or the Inertia `Link` in UI components.
+- Extra props pass through to the framework link (`preserveScroll`, `method` in Inertia; `prefetch`, `replace` in Next.js).
+- A link that looks like a button is an `AppLink` with `buttonVariants()`, not a `Button`.
