@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/fadlihdytullah/cloud-ui/compare/v1.0.0...v1.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* make the Vercel build pass while keeping the deploy gate ([#6](https://github.com/fadlihdytullah/cloud-ui/issues/6)) ([e05ac77](https://github.com/fadlihdytullah/cloud-ui/commit/e05ac778746c5f7cbb6770bd6ecb1cefc5182a3f))
+
 ## 1.0.0 (2026-12-07)
 
 
