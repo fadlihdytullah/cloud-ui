@@ -1,11 +1,12 @@
 import type { ComponentProps, MouseEvent } from "react"
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { pageSize, queryInvoices } from "@/app/blocks/data-table/data"
 import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
+import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
 
@@ -236,5 +237,80 @@ describe("data table", () => {
     expect(first.total).toBeGreaterThan(pageSize)
     expect(queryInvoices({ q: "ORU" }).rows.every((row) => row.customer === "Oru Studio")).toBe(true)
     expect(queryInvoices({ page: "-3", sort: "nope" }).page).toBe(1)
+  })
+})
+
+describe("settings form", () => {
+  function Form({ save }: { save: (values: { name: string }) => Promise<void> }) {
+    const form = useSettingsForm({ name: "Oru" }, save)
+    return (
+      <SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
+        <input aria-label="Name" value={form.values.name} onChange={(event) => form.set("name", event.target.value)} />
+      </SettingsForm>
+    )
+  }
+  const name = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Name" })
+  const bar = () => screen.queryByRole("region", { name: "Unsaved changes" })
+
+  it("shows the save bar only while something differs", async () => {
+    const user = userEvent.setup()
+    render(<Form save={vi.fn()} />)
+    expect(bar()).toBeNull()
+    await user.type(name(), "x")
+    expect(bar()?.classList.contains("dark")).toBe(true)
+    await user.type(name(), "{Backspace}")
+    expect(bar()).toBeNull()
+  })
+
+  it("cancel restores the original values without saving", async () => {
+    const user = userEvent.setup()
+    const save = vi.fn()
+    render(<Form save={save} />)
+    await user.type(name(), " Studio")
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(name().value).toBe("Oru")
+    expect(bar()).toBeNull()
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it("saves once even when clicked twice, then treats the saved values as original", async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const save = vi.fn(() => new Promise<void>((done) => (finish = done)))
+    render(<Form save={save} />)
+    await user.type(name(), " Studio")
+    await user.dblClick(screen.getByRole("button", { name: "Save changes" }))
+    fireEvent.submit(name().form!)
+    expect(save).toHaveBeenCalledExactlyOnceWith({ name: "Oru Studio" })
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Saving…" }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Cancel" }).disabled).toBe(true)
+    await act(async () => finish())
+    expect(bar()).toBeNull()
+    expect(name().value).toBe("Oru Studio")
+    await user.type(name(), "!")
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(name().value).toBe("Oru Studio")
+  })
+
+  it("saves with the enter key", async () => {
+    const user = userEvent.setup()
+    const save = vi.fn(async () => {})
+    render(<Form save={save} />)
+    await user.type(name(), "x{Enter}")
+    expect(save).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [new Error("That name is taken."), "That name is taken."],
+    [new TypeError("Failed to fetch"), "Changes could not be saved. Try again."],
+    ["boom", "Changes could not be saved. Try again."],
+  ])("keeps the input and explains a failed save %#", async (reason, message) => {
+    const user = userEvent.setup()
+    render(<Form save={() => Promise.reject(reason)} />)
+    await user.type(name(), " Studio")
+    await user.click(screen.getByRole("button", { name: "Save changes" }))
+    expect((await screen.findByRole("alert")).textContent).toBe(message)
+    expect(name().value).toBe("Oru Studio")
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" }).disabled).toBe(false)
   })
 })

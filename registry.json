@@ -386,6 +386,23 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "settings-form",
+      "type": "registry:block",
+      "title": "Settings form",
+      "description": "Settings sections with a dark save bar that appears when something changed.",
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/card"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/settings-form.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

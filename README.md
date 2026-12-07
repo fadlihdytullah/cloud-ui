@@ -71,6 +71,21 @@ In Next.js, `columns` holds functions, so declare them in a client component and
 npx shadcn@latest add @cloud-ui/ui-router-next --overwrite   # or ui-router-inertia
 ```
 
+- `settings-form`: `SettingsForm` shows a dark save bar only while there are changes, `SettingsSection` groups fields, and `useSettingsForm` handles the values.
+
+```tsx
+const form = useSettingsForm(workspace, async (values) => {
+  const response = await fetch("/api/workspace", { method: "PUT", body: JSON.stringify(values) })
+  if (!response.ok) throw new Error("The workspace could not be saved.")
+})
+
+<SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
+  <SettingsSection title="Workspace">…</SettingsSection>
+</SettingsForm>
+```
+
+The message of a thrown `Error` is shown to the user, so write it for them. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia you can skip the hook and pass `useForm` state instead: `dirty={form.isDirty}`, `saving={form.processing}`, `onSave={() => form.put("/workspace", { onSuccess: () => form.setDefaults() })}`, `onCancel={() => form.reset()}`.
+
 ## Develop
 
 ```bash
