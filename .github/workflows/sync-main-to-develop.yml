@@ -1,0 +1,46 @@
+name: sync-main-to-develop
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: sync-main-to-develop
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Open and merge the sync PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git rev-list --count origin/develop..origin/main)" -eq 0 ]; then
+            echo "develop already contains main"
+            exit 0
+          fi
+
+          PR=$(gh pr list --base develop --head main --state open --json number --jq '.[0].number // empty')
+          if [ -z "$PR" ]; then
+            gh pr create --base develop --head main \
+              --title "chore: sync main into develop" \
+              --body "Brings release commits (version, changelog) back into develop. Opened automatically."
+            PR=$(gh pr list --base develop --head main --state open --json number --jq '.[0].number')
+          fi
+
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            STATE=$(gh pr view "$PR" --json mergeable --jq '.mergeable')
+            [ "$STATE" != "UNKNOWN" ] && break
+            sleep 3
+          done
+
+          if [ "$STATE" = "CONFLICTING" ]; then
+            echo "::error::PR #$PR has conflicts. Resolve them manually."
+            exit 1
+          fi
+
+          gh pr merge "$PR" --merge
