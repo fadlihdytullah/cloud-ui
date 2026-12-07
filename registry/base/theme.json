@@ -1,0 +1,14 @@
+{
+  "cssVars": {
+    "theme": {},
+    "light": {
+      "background": "oklch(1 0 0)",
+      "foreground": "oklch(0.21 0.006 286)"
+    },
+    "dark": {
+      "background": "oklch(0.14 0.005 286)",
+      "foreground": "oklch(0.985 0 0)"
+    }
+  },
+  "css": {}
+}
