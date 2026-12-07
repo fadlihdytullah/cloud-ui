@@ -48,6 +48,16 @@ A file you changed is never replaced without asking. To take an update, read it 
 npx shadcn@latest add @cloud-ui/button --diff
 ```
 
+## Page blocks
+
+```bash
+npx shadcn@latest add @cloud-ui/app-shell
+```
+
+Blocks come with the primitives they use. They need `lib/ui-router.tsx` from your base preset.
+
+- `app-shell`: breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
+
 ## Develop
 
 ```bash

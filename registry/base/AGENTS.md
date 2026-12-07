@@ -26,6 +26,12 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 `asChild` is the Radix API. It does not exist here.
 
+## Page blocks
+
+Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<name>`.
+
+- `app-shell`: the app frame. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.
+
 ## Component notes
 
 - Toast: mount `<Toaster />` once in the root layout, then call `toast.add({ title, description, type: "success" })`.

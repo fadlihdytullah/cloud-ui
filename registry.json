@@ -341,6 +341,28 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App shell",
+      "description": "Breadcrumb switcher, ⌘K search, horizontal tabs and a quiet sub-navigation.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/dialog",
+        "@cloud-ui/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/app-shell.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
