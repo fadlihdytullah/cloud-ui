@@ -22,7 +22,7 @@ Know before you run it:
 - An existing `AGENTS.md` is replaced. Next.js adds its own block back on the next `next dev`.
 - An existing `lib/utils.ts` is kept.
 - The Laravel starter kit already has a `components.json` (hence `--force`) and lists `/AGENTS.md` in `.gitignore`. Remove that line, or the rules never reach your repo.
-- The Laravel starter kit ships its own Radix components under `components/ui`. They stay until you replace them one by one.
+- The Laravel starter kit ships its own Radix components under `components/ui`. They stay until you replace them. Replacing them breaks the starter screens that still use `asChild` or `delayDuration`, so change those screens to `render` in the same commit.
 - Dark mode is the `dark` class on `<html>`. The Laravel starter kit already toggles it. In Next.js use `next-themes` with `attribute="class"`.
 
 ### Picked the wrong framework?
@@ -31,6 +31,21 @@ Only `ui-router` differs between the presets. Replace that one file:
 
 ```bash
 npx shadcn@latest add @cloud-ui/ui-router-inertia --overwrite   # or ui-router-next
+```
+
+## Add components
+
+```bash
+npx shadcn@latest add @cloud-ui/button
+```
+
+`button`, `input`, `select`, `switch`, `badge`, `card`, `dialog`, `dropdown-menu`, `tabs`, `table`, `toast`, `tooltip`.
+Dependencies come with each one.
+
+A file you changed is never replaced without asking. To take an update, read it first, then decide:
+
+```bash
+npx shadcn@latest add @cloud-ui/button --diff
 ```
 
 ## Develop

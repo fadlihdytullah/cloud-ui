@@ -26,6 +26,13 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 `asChild` is the Radix API. It does not exist here.
 
+## Component notes
+
+- Toast: mount `<Toaster />` once in the root layout, then call `toast.add({ title, description, type: "success" })`.
+- `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group`.
+- An icon-only button needs an `aria-label`. A tooltip does not replace it.
+- `Button` defaults to `type="button"`. Pass `type="submit"` in a form.
+
 ## Navigation goes through `ui-router`
 
 ```tsx
