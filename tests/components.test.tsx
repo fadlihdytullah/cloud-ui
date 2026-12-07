@@ -79,7 +79,7 @@ describe("keyboard", () => {
     await user.keyboard("{ArrowDown}")
     expect(document.activeElement?.textContent).toBe("Open invoice")
     expect(document.activeElement?.getAttribute("href")).toBe("#dropdown-menu")
-    await user.keyboard("{Escape}")
+    await user.keyboard("{Enter}")
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
   })
 

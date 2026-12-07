@@ -234,3 +234,7 @@ export const demos: Record<string, ReactNode> = {
     </Tooltip>
   ),
 }
+
+export function Demo({ name }: { name: string }) {
+  return demos[name]
+}

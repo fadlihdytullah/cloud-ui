@@ -11,7 +11,7 @@
   "scripts": {
     "registry:build": "node scripts/build-registry.mjs",
     "dev": "pnpm registry:build && next dev",
-    "build": "pnpm registry:build && next build",
+    "build": "pnpm registry:build && next build && node scripts/check-preview.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "rules": "node scripts/check-rules.mjs",

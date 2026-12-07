@@ -1,7 +1,7 @@
 import registry from "@/registry.json"
 import theme from "@/registry/base/theme.json"
 
-import { demos } from "./demos"
+import { Demo } from "./demos"
 import { ThemeToggle } from "./theme-toggle"
 
 const components = registry.items.filter((item) => item.type === "registry:ui")
@@ -51,7 +51,7 @@ export default function Page() {
               <code className="mt-2 block overflow-x-auto font-mono text-xs whitespace-nowrap text-muted-foreground">
                 npx shadcn@latest add @cloud-ui/{component.name}
               </code>
-              <div className="mt-3 rounded-lg border bg-card p-5">{demos[component.name]}</div>
+              <div data-demo={component.name} className="mt-3 rounded-lg border bg-card p-5"><Demo name={component.name} /></div>
             </section>
           ))}
         </main>

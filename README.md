@@ -22,7 +22,7 @@ Know before you run it:
 - An existing `AGENTS.md` is replaced. Next.js adds its own block back on the next `next dev`.
 - An existing `lib/utils.ts` is kept.
 - The Laravel starter kit already has a `components.json` (hence `--force`) and lists `/AGENTS.md` in `.gitignore`. Remove that line, or the rules never reach your repo.
-- The Laravel starter kit ships its own Radix components under `components/ui`. They stay until you replace them. Replacing them breaks the starter screens that still use `asChild` or `delayDuration`, so change those screens to `render` in the same commit.
+- The Laravel starter kit ships its own Radix components under `components/ui`. They stay until you replace them. Replacing them breaks the starter screens that still use `asChild` or `delayDuration`, so change those screens to `render` in the same commit. The new `Button` is `type="button"` by default, so also add `type="submit"` to every submit button: without it the form does nothing and no check warns you.
 - Dark mode is the `dark` class on `<html>`. The Laravel starter kit already toggles it. In Next.js use `next-themes` with `attribute="class"`.
 
 ### Picked the wrong framework?
@@ -53,7 +53,7 @@ npx shadcn@latest add @cloud-ui/button --diff
 ```bash
 pnpm install
 pnpm dev      # builds the registry, then serves the preview on http://localhost:3000
-pnpm check    # rules, typecheck, tests, registry build, preview build
+pnpm check    # rules, typecheck, tests, registry build, preview build and a check that every demo rendered
 ```
 
 | Path | What lives there |

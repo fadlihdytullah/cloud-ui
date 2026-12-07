@@ -30,7 +30,8 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 - Toast: mount `<Toaster />` once in the root layout, then call `toast.add({ title, description, type: "success" })`.
 - `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group`.
-- An icon-only button needs an `aria-label`. A tooltip does not replace it.
+- An icon-only button needs an `aria-label`. A tooltip is visual only and does not replace it.
+- Give `Select` an `items` list (`{ value, label }[]`), or the trigger shows the raw value.
 - `Button` defaults to `type="button"`. Pass `type="submit"` in a form.
 
 ## Navigation goes through `ui-router`
@@ -45,6 +46,7 @@ const path = useActivePath()
 <AppLink href="/orders/new" className={buttonVariants()}>Create order</AppLink>
 ```
 
+- `useActivePath()` is a hook. In Next.js the file that calls it needs `"use client"`.
 - Do not import `next/link`, `next/navigation` or the Inertia `Link` in UI components.
 - Extra props pass through to the framework link (`preserveScroll`, `method` in Inertia; `prefetch`, `replace` in Next.js).
 - A link that looks like a button is an `AppLink` with `buttonVariants()`, not a `Button`.

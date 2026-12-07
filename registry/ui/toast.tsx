@@ -35,7 +35,7 @@ function Toaster(props: Omit<ToastPrimitive.Provider.Props, "children" | "toastM
       <ToastPrimitive.Portal>
         <ToastPrimitive.Viewport
           data-slot="toast-viewport"
-          className="fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col-reverse gap-2 outline-none"
+          className="fixed right-4 bottom-4 z-60 flex w-[calc(100%-2rem)] max-w-sm flex-col-reverse gap-2 outline-none"
         >
           <ToastList />
         </ToastPrimitive.Viewport>

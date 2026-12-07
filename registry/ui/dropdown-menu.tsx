@@ -67,8 +67,15 @@ function DropdownMenuItem({
   )
 }
 
-function DropdownMenuLinkItem({ className, ...props }: MenuPrimitive.LinkItem.Props) {
-  return <MenuPrimitive.LinkItem data-slot="dropdown-menu-link-item" className={cn(itemClass, className)} {...props} />
+function DropdownMenuLinkItem({ className, closeOnClick = true, ...props }: MenuPrimitive.LinkItem.Props) {
+  return (
+    <MenuPrimitive.LinkItem
+      data-slot="dropdown-menu-link-item"
+      className={cn(itemClass, className)}
+      closeOnClick={closeOnClick}
+      {...props}
+    />
+  )
 }
 
 function DropdownMenuCheckboxItem({ className, children, ...props }: MenuPrimitive.CheckboxItem.Props) {
