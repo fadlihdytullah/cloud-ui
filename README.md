@@ -63,7 +63,7 @@ Blocks come with the primitives they use. They need `lib/ui-router.tsx` from you
 <DataTable label="Invoices" columns={columns} rowKey={(row) => row.id} rows={rows} total={total} page={page} pageSize={20} sort={sort} filters={{ q, status }} />
 ```
 
-In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page.
+In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page. Reading `searchParams` there needs a `<Suspense>` boundary when `cacheComponents` is on.
 
 `data-table` needs `useNavigate`. An app set up before it existed updates the adapter once:
 

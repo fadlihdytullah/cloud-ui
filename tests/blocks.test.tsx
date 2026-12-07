@@ -23,7 +23,10 @@ vi.mock("@/lib/ui-router", () => ({
       }}
     />
   ),
-  useActivePath: () => router.path,
+  useActivePath: () => {
+    if (router.path === "unknown") throw new Promise(() => {})
+    return router.path
+  },
   useNavigate: () => router.navigate,
 }))
 
@@ -77,6 +80,18 @@ describe("app shell", () => {
     render(shell)
     expect(currentIn("Sections")).toEqual(tab)
     expect(currentIn("Section")).toEqual(sub)
+  })
+
+  it("shows the menus before the path is known, as Next does while prerendering", () => {
+    router.path = "unknown"
+    render(
+      <AppShell tabs={[{ label: "Orders", href: "/orders" }]} subNav={[{ items: [{ label: "All", href: "/orders" }] }]}>
+        <p>content</p>
+      </AppShell>
+    )
+    expect(screen.getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBeNull()
+    expect(screen.getByRole("link", { name: "All" })).toBeTruthy()
+    expect(screen.getByText("content")).toBeTruthy()
   })
 
   it("takes every menu item from the app", () => {

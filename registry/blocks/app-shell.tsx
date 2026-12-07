@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { Suspense, useEffect, useState, type ReactNode } from "react"
 import { Autocomplete } from "@base-ui/react/autocomplete"
 import { ChevronsUpDownIcon, MenuIcon, SearchIcon } from "lucide-react"
 
@@ -39,6 +39,18 @@ function activeHref(items: NavItem[], path: string) {
 
 const current = (item: NavItem, active: string | undefined, path: string) =>
   item.href !== active ? undefined : pathOf(item.href) === path ? "page" : "true"
+
+type PathRender = (path: string) => ReactNode
+
+function PathReader({ render }: { render: PathRender }) {
+  return render(useActivePath())
+}
+
+const withActivePath = (render: PathRender) => (
+  <Suspense fallback={render("")}>
+    <PathReader render={render} />
+  </Suspense>
+)
 
 function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
@@ -182,12 +194,8 @@ function SubNavList({
 }
 
 function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems, actions, children }: AppShellProps) {
-  const path = useActivePath()
   const [menuOpen, setMenuOpen] = useState(false)
   const subItems = subNav.flatMap((section) => section.items)
-  const activeTab = activeHref(tabs, path)
-  const activeSub = activeHref(subItems, path)
-  const menuLabel = subItems.find((item) => item.href === activeSub)?.label ?? "Menu"
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -198,47 +206,56 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
           {searchItems && <Search items={searchItems} />}
           {actions}
         </div>
-        {tabs.length > 0 && (
-          <nav aria-label="Sections" className="overflow-x-auto px-2 md:px-4">
-            <ul className="flex w-max">
-              {tabs.map((tab) => (
-                <li key={tab.href}>
-                  <AppLink
-                    href={tab.href}
-                    aria-current={current(tab, activeTab, path)}
-                    className="block rounded-t-sm border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-current:border-primary aria-current:font-medium aria-current:text-foreground"
-                  >
-                    {tab.label}
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        {tabs.length > 0 &&
+          withActivePath((path) => {
+            const active = activeHref(tabs, path)
+            return (
+              <nav aria-label="Sections" className="overflow-x-auto px-2 md:px-4">
+                <ul className="flex w-max">
+                  {tabs.map((tab) => (
+                    <li key={tab.href}>
+                      <AppLink
+                        href={tab.href}
+                        aria-current={current(tab, active, path)}
+                        className="block rounded-t-sm border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-current:border-primary aria-current:font-medium aria-current:text-foreground"
+                      >
+                        {tab.label}
+                      </AppLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
+          })}
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 md:flex-row md:gap-8 md:px-6">
-        {subItems.length > 0 && (
-          <>
-            <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-              <DialogTrigger
-                render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
-                aria-label={`Section menu: ${menuLabel}`}
-              >
-                <MenuIcon />
-                {menuLabel}
-              </DialogTrigger>
-              <DialogContent className="top-0 left-0 h-dvh max-h-dvh w-72 max-w-[85%] translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0">
-                <DialogTitle>Menu</DialogTitle>
-                <nav aria-label="Section">
-                  <SubNavList sections={subNav} active={activeSub} path={path} onNavigate={() => setMenuOpen(false)} />
+        {subItems.length > 0 &&
+          withActivePath((path) => {
+            const active = activeHref(subItems, path)
+            const menuLabel = subItems.find((item) => item.href === active)?.label ?? "Menu"
+            return (
+              <>
+                <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+                  <DialogTrigger
+                    render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
+                    aria-label={`Section menu: ${menuLabel}`}
+                  >
+                    <MenuIcon />
+                    {menuLabel}
+                  </DialogTrigger>
+                  <DialogContent className="top-0 left-0 h-dvh max-h-dvh w-72 max-w-[85%] translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0">
+                    <DialogTitle>Menu</DialogTitle>
+                    <nav aria-label="Section">
+                      <SubNavList sections={subNav} active={active} path={path} onNavigate={() => setMenuOpen(false)} />
+                    </nav>
+                  </DialogContent>
+                </Dialog>
+                <nav aria-label="Section" className="hidden w-52 shrink-0 md:block">
+                  <SubNavList sections={subNav} active={active} path={path} />
                 </nav>
-              </DialogContent>
-            </Dialog>
-            <nav aria-label="Section" className="hidden w-52 shrink-0 md:block">
-              <SubNavList sections={subNav} active={activeSub} path={path} />
-            </nav>
-          </>
-        )}
+              </>
+            )
+          })}
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
