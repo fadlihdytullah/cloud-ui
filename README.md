@@ -77,7 +77,7 @@ Vercel builds `main` for production and every pull request for a preview.
 Its build command is `pnpm check` (see `vercel.json`), so a failing rule, typecheck or build stops the deploy and the last good production stays live.
 GitHub Actions runs the same command plus `pnpm audit`.
 
-pnpm stays on version 10: Vercel runs it without extra settings. A newer major writes a lockfile that Vercel ignores, which unpins every dependency.
+When connecting the Vercel project, set `ENABLE_EXPERIMENTAL_COREPACK=1` so the build uses the pnpm version in `package.json`. Without it Vercel falls back to an older pnpm that may ignore the lockfile.
 
 Go public only after the data-leak checklist in the pull request template passes for the whole history.
 
