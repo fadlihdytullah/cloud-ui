@@ -57,7 +57,7 @@ function Breadcrumbs({ items }: { items: Crumb[] }) {
     <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
       <ol className="flex items-center gap-1 text-sm">
         {items.map((crumb, index) => (
-          <li key={crumb.href} className="flex min-w-0 items-center gap-0.5">
+          <li key={index} className="flex min-w-0 items-center gap-0.5">
             {index > 0 && (
               <span aria-hidden className="px-1 text-muted-foreground">
                 /
@@ -103,7 +103,7 @@ function Search({ items }: { items: NavItem[] }) {
     const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent)
     setMac(isMac)
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "k" || !(isMac ? event.metaKey : event.ctrlKey)) return
+      if (event.defaultPrevented || event.key?.toLowerCase() !== "k" || !(isMac ? event.metaKey : event.ctrlKey)) return
       event.preventDefault()
       setOpen((value) => !value)
     }

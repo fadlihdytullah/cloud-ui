@@ -66,6 +66,13 @@ describe("ui-router", () => {
     )
     expect(received.next).toMatchObject({ scroll: false })
 
+    render(
+      <InertiaAppLink href="/orders" preserveScroll>
+        Sorted orders
+      </InertiaAppLink>
+    )
+    expect(received.inertia).toMatchObject({ preserveScroll: true, preserveState: true })
+
     function Go() {
       const inertia = useInertiaNavigate()
       const next = useNextNavigate()

@@ -31,6 +31,7 @@ type DataTableProps<Row> = DataTableQuery & {
   page: number
   pageSize: number
   filterOptions?: DataTableFilter[]
+  query?: Record<string, string | undefined>
   searchPlaceholder?: string
   loading?: boolean
   error?: string
@@ -93,6 +94,7 @@ function DataTable<Row>({
   sort,
   filters = {},
   filterOptions = [],
+  query,
   searchPlaceholder,
   loading,
   error,
@@ -101,7 +103,8 @@ function DataTable<Row>({
 }: DataTableProps<Row>) {
   const path = useActivePath()
   const navigate = useNavigate()
-  const href = (change: DataTableQuery) => dataTableHref(path, { page: 1, sort, filters, ...change })
+  const href = (change: DataTableQuery) =>
+    dataTableHref(path, { page: 1, sort, ...change, filters: { ...query, ...(change.filters ?? filters) } })
   const filtered = Object.values(filters).some(Boolean)
   const lastPage = Math.max(1, Math.ceil(total / pageSize))
   const setFilter = (key: string, value: string) =>

@@ -6,6 +6,9 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
+const isNextRedirect = (reason: unknown) =>
+  String((reason as { digest?: unknown } | null)?.digest).startsWith("NEXT_REDIRECT")
+
 function SettingsSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <Card>
@@ -65,19 +68,21 @@ function SettingsForm({ dirty, saving, error, onSave, onCancel, className, child
 
 function useSettingsForm<Values extends Record<string, unknown>>(
   initial: Values,
-  save: (values: Values) => unknown
+  save: (values: Values) => Promise<unknown>
 ) {
   const [saved, setSaved] = useState(initial)
   const [values, setValues] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
   const busy = useRef(false)
+  const dirty = Object.keys(values).some((key) => !Object.is(values[key], saved[key]))
+  if (error && !dirty && !saving) setError(undefined)
 
   return {
     values,
     saving,
     error,
-    dirty: Object.keys(values).some((key) => !Object.is(values[key], saved[key])),
+    dirty,
     set<Key extends keyof Values>(key: Key, value: Values[Key]) {
       setValues((current) => ({ ...current, [key]: value }))
     },
@@ -94,6 +99,7 @@ function useSettingsForm<Values extends Record<string, unknown>>(
         await save(values)
         setSaved(values)
       } catch (reason) {
+        if (isNextRedirect(reason)) return setSaved(values)
         const readable = reason instanceof Error && !(reason instanceof TypeError) && reason.message
         setError(readable || "Changes could not be saved. Try again.")
       } finally {

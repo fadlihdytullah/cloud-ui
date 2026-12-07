@@ -52,8 +52,9 @@ function LoginForm({
         password: String(data.get("password")),
         remember: data.has("remember"),
       })
-    } catch {
-      setFailed(true)
+    } catch (reason) {
+      const redirected = String((reason as { digest?: unknown } | null)?.digest).startsWith("NEXT_REDIRECT")
+      if (!redirected) setFailed(true)
     } finally {
       busy.current = false
       setPending(false)

@@ -57,7 +57,7 @@ npx shadcn@latest add @cloud-ui/app-shell
 Blocks come with the primitives they use. They need `lib/ui-router.tsx` from your base preset.
 
 - `app-shell`: breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
-- `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names.
+- `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
 
 ```tsx
 <DataTable label="Invoices" columns={columns} rowKey={(row) => row.id} rows={rows} total={total} page={page} pageSize={20} sort={sort} filters={{ q, status }} />
@@ -84,7 +84,22 @@ const form = useSettingsForm(workspace, async (values) => {
 </SettingsForm>
 ```
 
-The message of a thrown `Error` is shown to the user, so write it for them. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia you can skip the hook and pass `useForm` state instead: `dirty={form.isDirty}`, `saving={form.processing}`, `onSave={() => form.put("/workspace", { onSuccess: () => form.setDefaults() })}`, `onCancel={() => form.reset()}`.
+The save function must return a promise that rejects when saving fails. The message of a thrown `Error` is shown to the user, so write it for them. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia, do not call `router.put` inside the hook: it returns no promise. Pass `useForm` state instead:
+
+```tsx
+const form = useForm(workspace)
+
+<SettingsForm
+  dirty={form.isDirty}
+  saving={form.processing}
+  error={Object.values(form.errors)[0]}
+  onSave={() => {
+    const sent = form.data
+    form.put("/workspace", { onSuccess: () => form.setDefaults(sent) })
+  }}
+  onCancel={() => form.resetAndClearErrors()}
+>
+```
 
 - `login-form`: the screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again.
 

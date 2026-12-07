@@ -193,6 +193,13 @@ describe("data table", () => {
     expect(screen.queryByRole("link", { name: "Next" })).toBeNull()
   })
 
+  it("keeps other query parameters on links without counting them as filters", () => {
+    render(table({ query: { tab: "invoices" }, filters: {} }))
+    expect(hrefOf("Name")).toBe("/orders?tab=invoices&sort=name")
+    expect(hrefOf("Next")).toBe("/orders?tab=invoices&page=3")
+    expect(screen.queryByRole("link", { name: "Clear filters" })).toBeNull()
+  })
+
   it("searches on enter and drops an emptied search", async () => {
     const user = userEvent.setup()
     render(table({ sort: "name", filters: { q: "oru" } }))
@@ -308,6 +315,24 @@ describe("settings form", () => {
     expect(name().value).toBe("Oru Studio")
   })
 
+  it("treats a Next redirect from the save as saved, and never submits by address bar", async () => {
+    const user = userEvent.setup()
+    render(<Form save={() => Promise.reject(Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;push;/;307;" }))} />)
+    expect(name().form?.method).toBe("post")
+    await user.type(name(), "x{Enter}")
+    expect(bar()).toBeNull()
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("forgets a failure once the change is undone", async () => {
+    const user = userEvent.setup()
+    render(<Form save={() => Promise.reject(new Error("Nope."))} />)
+    await user.type(name(), "x{Enter}")
+    await screen.findByRole("alert")
+    await user.type(name(), "{Backspace}y")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
   it("saves with the enter key", async () => {
     const user = userEvent.setup()
     const save = vi.fn(async () => {})
@@ -403,6 +428,14 @@ describe("login form", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Could not sign in. Try again.")
     expect(password().value).toBe("secret")
     expect(button().disabled).toBe(false)
+  })
+
+  it("stays quiet when the sign in action redirects", async () => {
+    const user = userEvent.setup()
+    render(<LoginForm onSubmit={() => Promise.reject(Object.assign(new Error(), { digest: "NEXT_REDIRECT;push;/;307;" }))} />)
+    await fill(user)
+    await user.click(button())
+    expect(screen.queryByRole("alert")).toBeNull()
   })
 
   it("links to password reset through ui-router", async () => {

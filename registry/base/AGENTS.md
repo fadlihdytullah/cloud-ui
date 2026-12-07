@@ -32,7 +32,7 @@ Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<n
 
 - `app-shell`: the app frame. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.
 - `data-table`: pass the current `page`, `sort` and `filters` from the URL and let the server query. Do not sort or filter rows in the browser. In Next.js declare `columns` in a client component.
-- `settings-form`: one `SettingsForm` per save action. Do not add your own Save button; the save bar is the only one. Make `onSave` throw (or pass `error`) when saving fails.
+- `settings-form`: one `SettingsForm` per save action. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
 - `login-form`: put auth in the app's `onSubmit`, never in the block. Return the request's promise from `onSubmit` so the button stays disabled until it ends.
 
 ## Component notes
