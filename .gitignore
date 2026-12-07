@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+public/r/
+app/tokens.generated.css
+.registry.build.json
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.vercel/
+.DS_Store
