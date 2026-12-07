@@ -86,6 +86,19 @@ const form = useSettingsForm(workspace, async (values) => {
 
 The message of a thrown `Error` is shown to the user, so write it for them. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia you can skip the hook and pass `useForm` state instead: `dirty={form.isDirty}`, `saving={form.processing}`, `onSave={() => form.put("/workspace", { onSuccess: () => form.setDefaults() })}`, `onCancel={() => form.reset()}`.
 
+- `login-form`: the screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again.
+
+```tsx
+// Next.js: signIn is yours
+<LoginForm error={error} onSubmit={async (values) => setError(await signIn(values))} />
+
+// Inertia
+<LoginForm
+  error={errors.email}
+  onSubmit={(values) => new Promise<void>((done) => router.post("/login", values, { onFinish: () => done() }))}
+/>
+```
+
 ## Develop
 
 ```bash

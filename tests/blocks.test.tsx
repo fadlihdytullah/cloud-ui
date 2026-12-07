@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { pageSize, queryInvoices } from "@/app/blocks/data-table/data"
 import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
+import { LoginForm } from "@/registry/blocks/login-form"
 import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
@@ -312,5 +313,87 @@ describe("settings form", () => {
     expect((await screen.findByRole("alert")).textContent).toBe(message)
     expect(name().value).toBe("Oru Studio")
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" }).disabled).toBe(false)
+  })
+})
+
+describe("login form", () => {
+  const email = () => screen.getByLabelText<HTMLInputElement>("Email")
+  const password = () => screen.getByLabelText<HTMLInputElement>("Password")
+  const button = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Sign(ing)? in/ })
+  async function fill(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(email(), "ana@oru.example")
+    await user.type(password(), "secret")
+  }
+
+  it("submits the typed values with the button and with enter", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<LoginForm onSubmit={onSubmit} />)
+    await fill(user)
+    await user.click(button())
+    expect(onSubmit).toHaveBeenLastCalledWith({ email: "ana@oru.example", password: "secret", remember: false })
+    await user.click(screen.getByRole("switch", { name: "Keep me signed in" }))
+    await user.type(password(), "{Enter}")
+    expect(onSubmit).toHaveBeenLastCalledWith({ email: "ana@oru.example", password: "secret", remember: true })
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not submit empty fields and never puts a password in the address bar", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<LoginForm onSubmit={onSubmit} />)
+    await user.click(button())
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(email().form?.method).toBe("post")
+  })
+
+  it("cannot be submitted twice while pending", async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const onSubmit = vi.fn(() => new Promise<void>((done) => (finish = done)))
+    render(<LoginForm onSubmit={onSubmit} />)
+    await fill(user)
+    await user.dblClick(button())
+    fireEvent.submit(email().form!)
+    expect(onSubmit).toHaveBeenCalledOnce()
+    expect(button().disabled).toBe(true)
+    expect(button().textContent).toBe("Signing in…")
+    await act(async () => finish())
+    expect(button().disabled).toBe(false)
+  })
+
+  it("follows the loading prop", () => {
+    const onSubmit = vi.fn()
+    render(<LoginForm loading onSubmit={onSubmit} />)
+    expect(button().disabled).toBe(true)
+    fireEvent.submit(email().form!)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("shows the app's error and keeps the inputs", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<LoginForm onSubmit={() => {}} />)
+    await fill(user)
+    rerender(<LoginForm onSubmit={() => {}} error="Email or password is incorrect." />)
+    expect(screen.getByRole("alert").textContent).toBe("Email or password is incorrect.")
+    expect(email().value).toBe("ana@oru.example")
+    expect(password().value).toBe("secret")
+  })
+
+  it("explains a request that failed outright, without leaking its message", async () => {
+    const user = userEvent.setup()
+    render(<LoginForm onSubmit={() => Promise.reject(new Error("ECONNREFUSED 10.0.0.1"))} />)
+    await fill(user)
+    await user.click(button())
+    expect((await screen.findByRole("alert")).textContent).toBe("Could not sign in. Try again.")
+    expect(password().value).toBe("secret")
+    expect(button().disabled).toBe(false)
+  })
+
+  it("links to password reset through ui-router", async () => {
+    const user = userEvent.setup()
+    render(<LoginForm onSubmit={() => {}} forgotPasswordHref="/forgot-password" />)
+    await user.click(screen.getByRole("link", { name: "Forgot password?" }))
+    expect(router.visits).toEqual(["/forgot-password"])
   })
 })

@@ -29,6 +29,7 @@ type SettingsFormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
 function SettingsForm({ dirty, saving, error, onSave, onCancel, className, children, ...props }: SettingsFormProps) {
   return (
     <form
+      method="post"
       {...props}
       className={cn("flex flex-col gap-4", className)}
       onSubmit={(event) => {

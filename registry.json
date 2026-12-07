@@ -403,6 +403,25 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "login-form",
+      "type": "registry:block",
+      "title": "Login form",
+      "description": "Email and password sign-in screen with loading and error states. No auth logic.",
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/card",
+        "@cloud-ui/input",
+        "@cloud-ui/switch"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/login-form.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
