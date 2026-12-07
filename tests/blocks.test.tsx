@@ -3,7 +3,9 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { pageSize, queryInvoices } from "@/app/blocks/data-table/data"
 import { AppShell } from "@/registry/blocks/app-shell"
+import { DataTable } from "@/registry/blocks/data-table"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
 
@@ -123,5 +125,116 @@ describe("app shell", () => {
     await user.click(within(drawer).getByRole("link", { name: "Domains" }))
     expect(router.visits).toEqual(["/settings/domains"])
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+})
+
+describe("data table", () => {
+  const table = (props: Partial<ComponentProps<typeof DataTable<{ id: string; name: string }>>>) => (
+    <DataTable
+      label="Orders"
+      columns={[
+        { key: "id", header: "Order" },
+        { key: "name", header: "Name", sortable: true },
+      ]}
+      rows={[{ id: "A1", name: "Oru" }]}
+      rowKey={(row) => row.id}
+      total={25}
+      page={2}
+      pageSize={10}
+      searchPlaceholder="Search orders"
+      filterOptions={[{ key: "status", label: "Status", options: [{ value: "paid", label: "Paid" }] }]}
+      {...props}
+    />
+  )
+  const hrefOf = (name: string | RegExp) => screen.getByRole("link", { name }).getAttribute("href")
+
+  beforeEach(() => {
+    router.path = "/orders"
+  })
+
+  it.each([
+    [undefined, "/orders?status=paid&sort=name", null],
+    ["name", "/orders?status=paid&sort=-name", "ascending"],
+    ["-name", "/orders?status=paid", "descending"],
+  ])("cycles sort %s and returns to page 1", (sort, href, direction) => {
+    render(table({ sort, filters: { status: "paid" } }))
+    expect(hrefOf("Name")).toBe(href)
+    expect(screen.getByRole("columnheader", { name: "Name" }).getAttribute("aria-sort")).toBe(direction)
+  })
+
+  it("pages through links that keep sort and filters", () => {
+    render(table({ sort: "-name", filters: { q: "or u", status: "" } }))
+    expect(hrefOf("Previous")).toBe("/orders?q=or+u&sort=-name")
+    expect(hrefOf("Next")).toBe("/orders?q=or+u&sort=-name&page=3")
+    expect(screen.getByText("11–11 of 25")).toBeTruthy()
+  })
+
+  it("has no previous link on the first page and no next link on the last", () => {
+    const { rerender } = render(table({ page: 1 }))
+    expect(screen.queryByRole("link", { name: "Previous" })).toBeNull()
+    rerender(table({ page: 3 }))
+    expect(screen.queryByRole("link", { name: "Next" })).toBeNull()
+  })
+
+  it("searches on enter and drops an emptied search", async () => {
+    const user = userEvent.setup()
+    render(table({ sort: "name", filters: { q: "oru" } }))
+    const box = screen.getByRole("searchbox", { name: "Search orders" })
+    await user.clear(box)
+    await user.type(box, " pine {Enter}")
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders?q=pine&sort=name", { preserveScroll: true })
+    await user.clear(box)
+    await user.type(box, "{Enter}")
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders?sort=name", { preserveScroll: true })
+  })
+
+  it("filters through navigation and can reset to any", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(table({}))
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Paid" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders?status=paid", { preserveScroll: true })
+    rerender(table({ filters: { status: "paid" } }))
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Any status" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders", { preserveScroll: true })
+  })
+
+  it("shows loading instead of old rows", () => {
+    render(table({ loading: true }))
+    expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true")
+    expect(screen.queryByText("Oru")).toBeNull()
+    expect(screen.getByRole("status").textContent).toBe("Loading results")
+  })
+
+  it("shows a failure with a way to retry", async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    render(table({ error: "Orders could not be loaded.", onRetry }))
+    expect(screen.getByRole("alert").textContent).toBe("Orders could not be loaded.")
+    expect(screen.queryByText("Oru")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [{ rows: [], total: 0, page: 1 }, "Nothing here yet.", null],
+    [{ rows: [], total: 0, page: 1, filters: { q: "zz" } }, "No results match these filters.", "Clear filters"],
+    [{ rows: [], total: 25, page: 9 }, "This page is empty.", "Go to the first page"],
+  ])("explains an empty result %#", (props, text, action) => {
+    render(table(props))
+    expect(screen.getByText(text)).toBeTruthy()
+    if (action) expect(screen.getAllByRole("link", { name: action })[0].getAttribute("href")).toBe("/orders")
+  })
+
+  it("preview server query filters, sorts and pages the whole set", () => {
+    const first = queryInvoices({ sort: "-amount", status: "paid" })
+    const second = queryInvoices({ sort: "-amount", status: "paid", page: "2" })
+    const amounts = [...first.rows, ...second.rows].map((row) => row.amount)
+    expect(amounts).toEqual([...amounts].sort((a, b) => b - a))
+    expect(first.rows).toHaveLength(pageSize)
+    expect(first.total).toBeGreaterThan(pageSize)
+    expect(queryInvoices({ q: "ORU" }).rows.every((row) => row.customer === "Oru Studio")).toBe(true)
+    expect(queryInvoices({ page: "-3", sort: "nope" }).page).toBe(1)
   })
 })

@@ -57,6 +57,19 @@ npx shadcn@latest add @cloud-ui/app-shell
 Blocks come with the primitives they use. They need `lib/ui-router.tsx` from your base preset.
 
 - `app-shell`: breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
+- `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names.
+
+```tsx
+<DataTable label="Invoices" columns={columns} rowKey={(row) => row.id} rows={rows} total={total} page={page} pageSize={20} sort={sort} filters={{ q, status }} />
+```
+
+In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page.
+
+`data-table` needs `useNavigate`. An app set up before it existed updates the adapter once:
+
+```bash
+npx shadcn@latest add @cloud-ui/ui-router-next --overwrite   # or ui-router-inertia
+```
 
 ## Develop
 
