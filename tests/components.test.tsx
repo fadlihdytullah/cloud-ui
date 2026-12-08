@@ -16,8 +16,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 12 primitives, each with a demo", () => {
-    expect(names).toHaveLength(12)
+  it("has the 13 primitives, each with a demo", () => {
+    expect(names).toHaveLength(13)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 
@@ -57,6 +57,23 @@ describe("keyboard", () => {
     await waitFor(() => expect(document.activeElement?.getAttribute("role")).toBe("option"))
     await user.keyboard("{ArrowDown}{Enter}")
     await waitFor(() => expect(screen.getByRole("combobox").textContent).toContain("Frankfurt"))
+  })
+
+  it("sheet holds a menu that can be reached by keyboard and clicked, then returns focus", async () => {
+    const user = setup("sheet")
+    await user.tab()
+    await user.keyboard("{Enter}")
+    const sheet = await screen.findByRole("dialog")
+    await waitFor(() => expect(sheet.contains(document.activeElement)).toBe(true))
+    await user.click(screen.getByRole("button", { name: "Choose action" }))
+    const menu = await screen.findByRole("menu")
+    await waitFor(() => expect(menu.contains(document.activeElement)).toBe(true))
+    await user.click(screen.getByRole("menuitem", { name: "Mark as paid" }))
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+    expect(screen.getByRole("dialog")).toBe(sheet)
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open details" })))
   })
 
   it("dialog opens, traps focus, closes on escape and returns focus", async () => {

@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -150,6 +151,26 @@ export const demos: Record<string, ReactNode> = {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  ),
+  sheet: (
+    <Sheet>
+      <SheetTrigger render={<Button variant="outline" />}>Open details</SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>INV-0144</SheetTitle>
+          <SheetDescription>Oru Studio, due Friday.</SheetDescription>
+        </SheetHeader>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" className="mx-4 self-start" />}>
+            Choose action
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Send reminder</DropdownMenuItem>
+            <DropdownMenuItem>Mark as paid</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SheetContent>
+    </Sheet>
   ),
   "dropdown-menu": (
     <DropdownMenu>

@@ -30,6 +30,9 @@ describe("app rule check", () => {
     ["<table>", "raw element"],
     ["function DataTable() {}", "component the registry has"],
     ["export const Button = () => null", "component the registry has"],
+    ['import {\n  Link,\n  router,\n} from "@inertiajs/react"', "framework router"],
+    ['import {\n  useRouter,\n} from "next/navigation"', "framework router"],
+    ["<div style={{ color: 'oklch(0.7 0.1 200)' }} />", "hardcoded colour"],
   ])("rejects %s", (source, message) => {
     const result = check(source)
     expect(result.status).toBe(1)
@@ -42,7 +45,11 @@ import { router } from "@inertiajs/react"
 import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/blocks/data-table"
 function ProjectTable() {
-  return <label><input type="checkbox" /><Button className="bg-primary">Save</Button></label>
+  return <label><input
+    checked={on}
+    onChange={(event) => set(event.target.checked)}
+    type="checkbox"
+  /><Button className="bg-primary">Save</Button></label>
 }
 `)
     expect(result.stderr).toBe("")

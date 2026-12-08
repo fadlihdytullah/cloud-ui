@@ -17,17 +17,18 @@ const rules = [
 
 const appRules = [
   ...rules.filter(([message]) => !message.startsWith("framework router")),
+  ["hardcoded colour, use a semantic token", /\b(?:oklch|oklab|lch|lab)\(/, /\.css$/],
   [
     "framework router, import @/lib/ui-router",
-    /from ["']next\/(?:link|router)["']|\b(?:useRouter|usePathname)\b.*from ["']next\/navigation["']|\bLink\b.*from ["']@inertiajs\//,
+    /from\s*["']next\/(?:link|router)["']|\b(?:useRouter|usePathname)\b[^;"']*?from\s*["']next\/navigation["']|\bLink\b[^;"']*?from\s*["']@inertiajs\//,
   ],
   [
     "raw element the registry has, add it from @cloud-ui",
-    /<(?:button|select|table|dialog)(?=[\s>/]|$)|<input(?![^>]*type=["'](?:hidden|file|checkbox|radio)["'])(?=[\s>/]|$)/,
+    /<(?:button|select|table|dialog)(?=[\s>/])|<input(?=[\s>/])(?!(?:(?!\/>|<\/input>)[\s\S])*?type=["'](?:hidden|file|checkbox|radio)["'])/,
   ],
   [
     "component the registry has, add it from @cloud-ui",
-    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|AppShell|DataTable|SettingsForm|LoginForm)\b/,
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|AppShell|DataTable|SettingsForm|LoginForm)\b/,
   ],
 ]
 
@@ -45,15 +46,16 @@ const files =
         .filter((entry) => entry.isFile() && /\.(tsx?|css)$/.test(entry.name))
         .map((entry) => join(entry.parentPath, entry.name))
 
-const failures = files.flatMap((file) =>
-  readFileSync(file, "utf8")
-    .split("\n")
-    .flatMap((line, index) =>
-      checked
-        .filter(([, pattern, allowed]) => pattern.test(line) && !allowed?.test(file))
-        .map(([message]) => `${file}:${index + 1} ${message}`)
+const failures = files.flatMap((file) => {
+  const source = readFileSync(file, "utf8")
+  return checked
+    .filter(([, , allowed]) => !allowed?.test(file))
+    .flatMap(([message, pattern]) =>
+      [...source.matchAll(new RegExp(pattern.source, "g"))].map(
+        (match) => `${file}:${source.slice(0, match.index).split("\n").length} ${message}`
+      )
     )
-)
+})
 
 if (failures.length) {
   console.error(failures.join("\n"))

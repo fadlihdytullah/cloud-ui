@@ -63,7 +63,7 @@ Then ask it "which components does @cloud-ui have?" to confirm it sees them.
 npx shadcn@latest add @cloud-ui/button
 ```
 
-`button`, `input`, `select`, `switch`, `badge`, `card`, `dialog`, `dropdown-menu`, `tabs`, `table`, `toast`, `tooltip`.
+`button`, `input`, `select`, `switch`, `badge`, `card`, `dialog`, `sheet`, `dropdown-menu`, `tabs`, `table`, `toast`, `tooltip`.
 Dependencies come with each one.
 
 A file you changed is never replaced without asking. To take an update, read it first, then decide:
@@ -181,7 +181,7 @@ pnpm check    # rules, typecheck, tests, registry build, preview build and a che
 | `registry/base/theme.json` | Design tokens, used by both presets and the preview |
 | `app/` | Preview site |
 
-To check screens an agent wrote in an app, run `node scripts/check-rules.mjs --app <their files>` from a clone.
+To check screens an agent wrote in an app, run `node scripts/check-rules.mjs --app <their files>` from a clone. It catches the common slips, not every one: a component re-made under another name or a named colour still needs a reader.
 
 ## Registry address
 
