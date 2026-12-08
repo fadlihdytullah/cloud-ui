@@ -33,6 +33,30 @@ Only `ui-router` differs between the presets. Replace that one file:
 npx shadcn@latest add @cloud-ui/ui-router-inertia --overwrite   # or ui-router-next
 ```
 
+## Set up your AI agent
+
+The preset already added the `@cloud-ui` registry to `components.json`:
+
+```json
+{ "registries": { "@cloud-ui": "https://<registry-domain>/r/{name}.json" } }
+```
+
+Give the agent the catalogue through the shadcn MCP server:
+
+```bash
+npx shadcn@latest mcp init --client claude   # or cursor, vscode, codex, opencode
+```
+
+For Claude Code that writes `.mcp.json`:
+
+```json
+{ "mcpServers": { "shadcn": { "command": "npx", "args": ["shadcn@latest", "mcp"] } } }
+```
+
+The rules are in `AGENTS.md`. Claude Code reads `CLAUDE.md`, so add one with the single line `@AGENTS.md`.
+
+Then ask it "which components does @cloud-ui have?" to confirm it sees them.
+
 ## Add components
 
 ```bash
@@ -130,6 +154,8 @@ pnpm check    # rules, typecheck, tests, registry build, preview build and a che
 | `registry/` | Source files that ship to apps |
 | `registry/base/theme.json` | Design tokens, used by both presets and the preview |
 | `app/` | Preview site |
+
+To check screens an agent wrote in an app, run `node scripts/check-rules.mjs --app <their files>` from a clone.
 
 ## Registry address
 

@@ -1,0 +1,49 @@
+// @vitest-environment node
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+import { afterAll, describe, expect, it } from "vitest"
+
+const folder = mkdtempSync(join(tmpdir(), "cloudui-rules-"))
+afterAll(() => rmSync(folder, { recursive: true, force: true }))
+
+function check(source: string) {
+  const file = join(folder, "page.tsx")
+  writeFileSync(file, source)
+  return spawnSync("node", ["scripts/check-rules.mjs", "--app", file], { encoding: "utf8" })
+}
+
+describe("app rule check", () => {
+  it.each([
+    ['<div className="bg-[#0f172a]" />', "hardcoded colour"],
+    ['<p className="text-zinc-500" />', "raw palette class"],
+    ["<DialogTrigger asChild />", "asChild"],
+    ['import Link from "next/link"', "framework router"],
+    ['import { useRouter } from "next/navigation"', "framework router"],
+    ['import { Link, router } from "@inertiajs/react"', "framework router"],
+    ["<button onClick={save}>Save</button>", "raw element"],
+    ["<input\n  value={name} />", "raw element"],
+    ["<table>", "raw element"],
+    ["function DataTable() {}", "component the registry has"],
+    ["export const Button = () => null", "component the registry has"],
+  ])("rejects %s", (source, message) => {
+    const result = check(source)
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain(message)
+  })
+
+  it("accepts a screen built from the registry", () => {
+    const result = check(`import { redirect, useSearchParams } from "next/navigation"
+import { router } from "@inertiajs/react"
+import { Button } from "@/components/ui/button"
+import { DataTable } from "@/components/blocks/data-table"
+function ProjectTable() {
+  return <label><input type="checkbox" /><Button className="bg-primary">Save</Button></label>
+}
+`)
+    expect(result.stderr).toBe("")
+    expect(result.status).toBe(0)
+  })
+})

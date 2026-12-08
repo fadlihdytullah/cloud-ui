@@ -4,9 +4,11 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 ## Before writing UI
 
-1. Look in the registry first: `npx shadcn@latest search @cloud-ui`.
-2. Add what you need: `npx shadcn@latest add @cloud-ui/<name>`. Never rebuild a component the registry has.
-3. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
+1. Check the registry before writing any component. With the `shadcn` MCP server: `list_items_in_registries` or `search_items_in_registries` for `@cloud-ui`, then `view_items_in_registries` to read an item's code and props. Without it: `npx shadcn@latest search @cloud-ui`.
+2. Add what you need, always with the namespace: `npx shadcn@latest add @cloud-ui/<name>`. A bare name such as `add button` installs the official shadcn component over this one.
+3. Never rebuild a component the registry has: no hand-made button, input, select, switch, table, dialog, menu, tabs, toast or tooltip, and no hand-made app frame, data table, settings form or login form.
+4. Something the registry lacks (label, checkbox, textarea): use the native element with semantic tokens. Do not add it from `@shadcn`.
+5. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
 
 ## Colour and type
 
@@ -45,7 +47,7 @@ Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<n
 - Give `Select` an `items` list (`{ value, label }[]`), or the trigger shows the raw value.
 - `Button` defaults to `type="button"`. Pass `type="submit"` in a form.
 
-## Navigation goes through `ui-router`
+## Navigation goes only through `ui-router`
 
 ```tsx
 import { AppLink, useActivePath } from "@/lib/ui-router"
@@ -60,5 +62,6 @@ const path = useActivePath()
 - `useActivePath()` is a hook. In Next.js the file that calls it needs `"use client"`.
 - Navigate from code with `useNavigate()`: `navigate("/orders?page=2", { preserveScroll: true })`.
 - Do not import `next/link`, `next/navigation` or the Inertia `Link` in UI components.
+- `href` is a string. With Laravel Wayfinder pass `edit().url`.
 - Extra props pass through to the framework link (`preserveScroll`, `method` in Inertia; `prefetch`, `replace` in Next.js).
 - A link that looks like a button is an `AppLink` with `buttonVariants()`, not a `Button`.

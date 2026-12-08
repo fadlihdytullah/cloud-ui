@@ -15,15 +15,41 @@ const rules = [
   ["framework router outside ui-router, import @/lib/ui-router", /from ["'](?:next\/(?:link|navigation|router)|@inertiajs\/)/, /^registry\/adapters\//],
 ]
 
-const files = readdirSync("registry", { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile() && /\.(tsx?|css)$/.test(entry.name))
-  .map((entry) => join(entry.parentPath, entry.name))
+const appRules = [
+  ...rules.filter(([message]) => !message.startsWith("framework router")),
+  [
+    "framework router, import @/lib/ui-router",
+    /from ["']next\/(?:link|router)["']|\b(?:useRouter|usePathname)\b.*from ["']next\/navigation["']|\bLink\b.*from ["']@inertiajs\//,
+  ],
+  [
+    "raw element the registry has, add it from @cloud-ui",
+    /<(?:button|select|table|dialog)(?=[\s>/]|$)|<input(?![^>]*type=["'](?:hidden|file|checkbox|radio)["'])(?=[\s>/]|$)/,
+  ],
+  [
+    "component the registry has, add it from @cloud-ui",
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|AppShell|DataTable|SettingsForm|LoginForm)\b/,
+  ],
+]
+
+const [mode, ...appFiles] = process.argv.slice(2)
+const checked = mode === "--app" ? appRules : rules
+if (mode === "--app" && !appFiles.length) {
+  console.error("usage: check-rules.mjs --app <files written for the app, without components/ui, components/blocks and lib>")
+  process.exit(1)
+}
+
+const files =
+  mode === "--app"
+    ? appFiles
+    : readdirSync("registry", { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile() && /\.(tsx?|css)$/.test(entry.name))
+        .map((entry) => join(entry.parentPath, entry.name))
 
 const failures = files.flatMap((file) =>
   readFileSync(file, "utf8")
     .split("\n")
     .flatMap((line, index) =>
-      rules
+      checked
         .filter(([, pattern, allowed]) => pattern.test(line) && !allowed?.test(file))
         .map(([message]) => `${file}:${index + 1} ${message}`)
     )
@@ -33,4 +59,4 @@ if (failures.length) {
   console.error(failures.join("\n"))
   process.exit(1)
 }
-console.log(`registry rules: ${files.length} files clean`)
+console.log(`${mode === "--app" ? "app" : "registry"} rules: ${files.length} files clean`)
