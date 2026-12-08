@@ -360,7 +360,8 @@
       "files": [
         {
           "path": "registry/blocks/app-shell.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/app-shell.tsx"
         }
       ]
     },
@@ -383,7 +384,8 @@
       "files": [
         {
           "path": "registry/blocks/data-table.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/data-table.tsx"
         }
       ]
     },
@@ -400,7 +402,8 @@
       "files": [
         {
           "path": "registry/blocks/settings-form.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/settings-form.tsx"
         }
       ]
     },
@@ -419,7 +422,8 @@
       "files": [
         {
           "path": "registry/blocks/login-form.tsx",
-          "type": "registry:component"
+          "type": "registry:component",
+          "target": "@components/blocks/login-form.tsx"
         }
       ]
     }

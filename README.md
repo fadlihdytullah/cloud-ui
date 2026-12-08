@@ -50,6 +50,8 @@ npx shadcn@latest add @cloud-ui/button --diff
 
 ## Page blocks
 
+Blocks install into `components/blocks/`, so they never replace a file your app already has. Import them from `@/components/blocks/<name>`.
+
 ```bash
 npx shadcn@latest add @cloud-ui/app-shell
 ```
@@ -84,7 +86,7 @@ const form = useSettingsForm(workspace, async (values) => {
 </SettingsForm>
 ```
 
-The save function must return a promise that rejects when saving fails. The message of a thrown `Error` is shown to the user, so write it for them. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia, do not call `router.put` inside the hook: it returns no promise. Pass `useForm` state instead:
+The save function must return a promise that rejects when saving fails. The message of a thrown `Error` is shown to the user, so write it for them. An error thrown inside a Next.js server action shows a general message instead; to show your own, return it from the action and throw it in the client. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia, do not call `router.put` inside the hook: it returns no promise. Pass `useForm` state instead:
 
 ```tsx
 const form = useForm(workspace)

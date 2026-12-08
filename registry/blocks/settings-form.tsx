@@ -100,7 +100,8 @@ function useSettingsForm<Values extends Record<string, unknown>>(
         setSaved(values)
       } catch (reason) {
         if (isNextRedirect(reason)) return setSaved(values)
-        const readable = reason instanceof Error && !(reason instanceof TypeError) && reason.message
+        const readable =
+          reason instanceof Error && !(reason instanceof TypeError) && !("digest" in reason) && reason.message
         setError(readable || "Changes could not be saved. Try again.")
       } finally {
         busy.current = false

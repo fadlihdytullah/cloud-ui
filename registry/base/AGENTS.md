@@ -28,6 +28,8 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 ## Page blocks
 
+Blocks live in `components/blocks/`; import them from `@/components/blocks/<name>`.
+
 Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<name>`.
 
 - `app-shell`: the app frame. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.

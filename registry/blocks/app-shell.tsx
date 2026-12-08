@@ -79,7 +79,7 @@ function Breadcrumbs({ items }: { items: Crumb[] }) {
                     <DropdownMenuLinkItem
                       key={option.href}
                       aria-current={option.label === crumb.label ? "true" : undefined}
-                      className="aria-current:font-semibold"
+                      className="aria-[current]:font-semibold"
                       render={<AppLink href={option.href} />}
                     >
                       {option.label}
@@ -180,7 +180,7 @@ function SubNavList({
                   href={item.href}
                   aria-current={current(item, active, path)}
                   onClick={onNavigate}
-                  className="block rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-current:bg-accent aria-current:font-medium aria-current:text-foreground"
+                  className="block rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:font-medium aria-[current]:text-foreground"
                 >
                   {item.label}
                 </AppLink>
@@ -217,7 +217,7 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
                       <AppLink
                         href={tab.href}
                         aria-current={current(tab, active, path)}
-                        className="block rounded-t-sm border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-current:border-primary aria-current:font-medium aria-current:text-foreground"
+                        className="block rounded-t-sm border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current]:border-primary aria-[current]:font-medium aria-[current]:text-foreground"
                       >
                         {tab.label}
                       </AppLink>

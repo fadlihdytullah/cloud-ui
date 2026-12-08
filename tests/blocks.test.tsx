@@ -3,6 +3,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { compile } from "tailwindcss"
+
+import registry from "@/registry.json"
 import { pageSize, queryInvoices } from "@/app/blocks/data-table/data"
 import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
@@ -80,6 +83,25 @@ describe("app shell", () => {
     render(shell)
     expect(currentIn("Sections")).toEqual(tab)
     expect(currentIn("Section")).toEqual(sub)
+  })
+
+  it.each(["/orders/open", "/orders/open/42"])("visibly styles the current menu items on %s", async (path) => {
+    router.path = path
+    render(
+      <AppShell tabs={[{ label: "Orders", href: "/orders/open" }]} subNav={[{ items: [{ label: "Waiting", href: "/orders/open" }] }]}>
+        x
+      </AppShell>
+    )
+    for (const name of ["Orders", "Waiting"]) {
+      const link = screen.getByRole("link", { name })
+      const variants = [...link.classList].filter((item) => item.startsWith("aria-")).map((item) => item.slice(0, item.lastIndexOf(":")))
+      expect(variants.length).toBeGreaterThan(0)
+      for (const variant of variants) {
+        const css = (await compile("@tailwind utilities;")).build([`${variant}:underline`])
+        const selector = css.match(/underline(\[[^\]]+\])/)![1]
+        expect(link.matches(selector), `${variant} compiles to ${selector}`).toBe(true)
+      }
+    }
   })
 
   it("shows the menus before the path is known, as Next does while prerendering", () => {
@@ -198,6 +220,13 @@ describe("data table", () => {
     expect(hrefOf("Name")).toBe("/orders?tab=invoices&sort=name")
     expect(hrefOf("Next")).toBe("/orders?tab=invoices&page=3")
     expect(screen.queryByRole("link", { name: "Clear filters" })).toBeNull()
+  })
+
+  it("draws a border on outline link buttons", () => {
+    render(table({}))
+    const link = screen.getByRole("link", { name: "Next" })
+    expect(link.classList.contains("border-input")).toBe(true)
+    expect(link.classList.contains("border-transparent")).toBe(false)
   })
 
   it("searches on enter and drops an emptied search", async () => {
@@ -345,6 +374,10 @@ describe("settings form", () => {
     [new Error("That name is taken."), "That name is taken."],
     [new TypeError("Failed to fetch"), "Changes could not be saved. Try again."],
     ["boom", "Changes could not be saved. Try again."],
+    [
+      Object.assign(new Error("Minified React error #441; visit https://react.dev/errors/441"), { digest: "2201" }),
+      "Changes could not be saved. Try again.",
+    ],
   ])("keeps the input and explains a failed save %#", async (reason, message) => {
     const user = userEvent.setup()
     render(<Form save={() => Promise.reject(reason)} />)
@@ -443,5 +476,14 @@ describe("login form", () => {
     render(<LoginForm onSubmit={() => {}} forgotPasswordHref="/forgot-password" />)
     await user.click(screen.getByRole("link", { name: "Forgot password?" }))
     expect(router.visits).toEqual(["/forgot-password"])
+  })
+})
+
+describe("block install paths", () => {
+  it("keeps every block in its own folder so it never replaces an app's file", () => {
+    const blocks = registry.items.filter((item) => item.type === "registry:block")
+    expect(blocks).toHaveLength(4)
+    for (const { name, files = [] } of blocks)
+      expect((files[0] as { target?: string }).target).toBe(`@components/blocks/${name}.tsx`)
   })
 })
