@@ -6,7 +6,8 @@ import { ThemeToggle } from "./theme-toggle"
 
 const components = registry.items.filter((item) => item.type === "registry:ui")
 const colors = Object.keys(theme.cssVars.light).filter((name) => name !== "radius" && !name.endsWith("foreground"))
-const sections = [{ name: "colors", title: "Colours" }, ...components]
+const blocks = registry.items.filter((item) => item.type === "registry:block")
+const sections = [{ name: "blocks", title: "Blocks" }, { name: "colors", title: "Colours" }, ...components]
 
 export default function Page() {
   return (
@@ -33,6 +34,22 @@ export default function Page() {
           </ul>
         </nav>
         <main className="flex min-w-0 flex-1 flex-col gap-12">
+          <section id="blocks" className="scroll-mt-8">
+            <h2 className="mb-3 font-semibold">Blocks</h2>
+            <ul className="divide-y rounded-lg border bg-card">
+              {blocks.map((block) => (
+                <li key={block.name} className="p-4">
+                  <a className="font-medium underline underline-offset-4" href={`/blocks/${block.name}`}>
+                    {block.title}
+                  </a>
+                  <p className="text-sm text-muted-foreground">{block.description}</p>
+                  <code className="mt-1 block overflow-x-auto font-mono text-xs whitespace-nowrap text-muted-foreground">
+                    npx shadcn@latest add @cloud-ui/{block.name}
+                  </code>
+                </li>
+              ))}
+            </ul>
+          </section>
           <section id="colors" className="scroll-mt-8">
             <h2 className="mb-3 font-semibold">Colours</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -9,6 +9,7 @@ const rules = [
     "raw palette class, use a semantic token",
     new RegExp(`\\b(?:bg|text|border|ring|outline|fill|stroke|shadow|from|via|to|divide|decoration|caret|accent)-(?:${palette})\\b`),
   ],
+  ["raw link, use AppLink from @/lib/ui-router", /<a(?=[\s>]|$)/, /^registry\/adapters\//],
   ["asChild is Radix, Base UI uses render", /\basChild\b/],
   ["Radix is not allowed, Base UI only", /from ["'](?:@radix-ui\/|radix-ui)/],
   ["framework router outside ui-router, import @/lib/ui-router", /from ["'](?:next\/(?:link|navigation|router)|@inertiajs\/)/, /^registry\/adapters\//],
