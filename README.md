@@ -48,6 +48,74 @@ A file you changed is never replaced without asking. To take an update, read it 
 npx shadcn@latest add @cloud-ui/button --diff
 ```
 
+## Page blocks
+
+Blocks install into `components/blocks/`, so they never replace a file your app already has. Import them from `@/components/blocks/<name>`.
+
+```bash
+npx shadcn@latest add @cloud-ui/app-shell
+```
+
+Blocks come with the primitives they use. They need `lib/ui-router.tsx` from your base preset.
+
+- `app-shell`: breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
+- `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
+
+```tsx
+<DataTable label="Invoices" columns={columns} rowKey={(row) => row.id} rows={rows} total={total} page={page} pageSize={20} sort={sort} filters={{ q, status }} />
+```
+
+In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page. Reading `searchParams` there needs a `<Suspense>` boundary when `cacheComponents` is on.
+
+`data-table` needs `useNavigate`. An app set up before it existed updates the adapter once:
+
+```bash
+npx shadcn@latest add @cloud-ui/ui-router-next --overwrite   # or ui-router-inertia
+```
+
+- `settings-form`: `SettingsForm` shows a dark save bar only while there are changes, `SettingsSection` groups fields, and `useSettingsForm` handles the values.
+
+```tsx
+const form = useSettingsForm(workspace, async (values) => {
+  const response = await fetch("/api/workspace", { method: "PUT", body: JSON.stringify(values) })
+  if (!response.ok) throw new Error("The workspace could not be saved.")
+})
+
+<SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
+  <SettingsSection title="Workspace">…</SettingsSection>
+</SettingsForm>
+```
+
+The save function must return a promise that rejects when saving fails. The message of a thrown `Error` is shown to the user, so write it for them. An error thrown inside a Next.js server action shows a general message instead; to show your own, return it from the action and throw it in the client. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia, do not call `router.put` inside the hook: it returns no promise. Pass `useForm` state instead:
+
+```tsx
+const form = useForm(workspace)
+
+<SettingsForm
+  dirty={form.isDirty}
+  saving={form.processing}
+  error={Object.values(form.errors)[0]}
+  onSave={() => {
+    const sent = form.data
+    form.put("/workspace", { onSuccess: () => form.setDefaults(sent) })
+  }}
+  onCancel={() => form.resetAndClearErrors()}
+>
+```
+
+- `login-form`: the screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again.
+
+```tsx
+// Next.js: signIn is yours
+<LoginForm error={error} onSubmit={async (values) => setError(await signIn(values))} />
+
+// Inertia
+<LoginForm
+  error={errors.email}
+  onSubmit={(values) => new Promise<void>((done) => router.post("/login", values, { onFinish: () => done() }))}
+/>
+```
+
 ## Develop
 
 ```bash

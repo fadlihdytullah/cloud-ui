@@ -1,0 +1,489 @@
+import type { ComponentProps, MouseEvent } from "react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { compile } from "tailwindcss"
+
+import registry from "@/registry.json"
+import { pageSize, queryInvoices } from "@/app/blocks/data-table/data"
+import { AppShell } from "@/registry/blocks/app-shell"
+import { DataTable } from "@/registry/blocks/data-table"
+import { LoginForm } from "@/registry/blocks/login-form"
+import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
+
+const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
+
+vi.mock("@/lib/ui-router", () => ({
+  AppLink: ({ preserveScroll, onClick, ...props }: ComponentProps<"a"> & { preserveScroll?: boolean }) => (
+    <a
+      {...props}
+      data-preserve-scroll={preserveScroll || undefined}
+      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+        onClick?.(event)
+        event.preventDefault()
+        router.visits.push(props.href!)
+      }}
+    />
+  ),
+  useActivePath: () => {
+    if (router.path === "unknown") throw new Promise(() => {})
+    return router.path
+  },
+  useNavigate: () => router.navigate,
+}))
+
+beforeEach(() => {
+  router.path = "/"
+  router.visits = []
+  router.navigate.mockClear()
+})
+afterEach(cleanup)
+
+const tabs = [
+  { label: "Home", href: "/" },
+  { label: "Projects", href: "/projects" },
+  { label: "Settings", href: "/settings" },
+]
+const subNav = [
+  {
+    label: "Project",
+    items: [
+      { label: "General", href: "/settings" },
+      { label: "Domains", href: "/settings/domains" },
+    ],
+  },
+]
+
+const currentIn = (name: string) =>
+  within(screen.getAllByRole("navigation", { name })[0])
+    .queryAllByRole("link")
+    .filter((link) => link.hasAttribute("aria-current"))
+    .map((link) => `${link.textContent}:${link.getAttribute("aria-current")}`)
+
+describe("app shell", () => {
+  const shell = (
+    <AppShell
+      breadcrumbs={[{ label: "Acme", href: "/", options: [{ label: "Acme", href: "/" }, { label: "Oru", href: "/oru" }] }]}
+      tabs={tabs}
+      subNav={subNav}
+      searchItems={[...tabs, ...subNav[0].items.slice(1)]}
+    >
+      content
+    </AppShell>
+  )
+
+  it.each([
+    ["/", ["Home:page"], []],
+    ["/projects/42/builds", ["Projects:true"], []],
+    ["/settings/domains", ["Settings:true"], ["Domains:page"]],
+    ["/settingsx", [], []],
+  ])("marks the active menu for %s", (path, tab, sub) => {
+    router.path = path
+    render(shell)
+    expect(currentIn("Sections")).toEqual(tab)
+    expect(currentIn("Section")).toEqual(sub)
+  })
+
+  it.each(["/orders/open", "/orders/open/42"])("visibly styles the current menu items on %s", async (path) => {
+    router.path = path
+    render(
+      <AppShell tabs={[{ label: "Orders", href: "/orders/open" }]} subNav={[{ items: [{ label: "Waiting", href: "/orders/open" }] }]}>
+        x
+      </AppShell>
+    )
+    for (const name of ["Orders", "Waiting"]) {
+      const link = screen.getByRole("link", { name })
+      const variants = [...link.classList].filter((item) => item.startsWith("aria-")).map((item) => item.slice(0, item.lastIndexOf(":")))
+      expect(variants.length).toBeGreaterThan(0)
+      for (const variant of variants) {
+        const css = (await compile("@tailwind utilities;")).build([`${variant}:underline`])
+        const selector = css.match(/underline(\[[^\]]+\])/)![1]
+        expect(link.matches(selector), `${variant} compiles to ${selector}`).toBe(true)
+      }
+    }
+  })
+
+  it("shows the menus before the path is known, as Next does while prerendering", () => {
+    router.path = "unknown"
+    render(
+      <AppShell tabs={[{ label: "Orders", href: "/orders" }]} subNav={[{ items: [{ label: "All", href: "/orders" }] }]}>
+        <p>content</p>
+      </AppShell>
+    )
+    expect(screen.getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBeNull()
+    expect(screen.getByRole("link", { name: "All" })).toBeTruthy()
+    expect(screen.getByText("content")).toBeTruthy()
+  })
+
+  it("takes every menu item from the app", () => {
+    render(<AppShell>content</AppShell>)
+    expect(screen.queryAllByRole("link")).toHaveLength(0)
+    expect(screen.queryByRole("button")).toBeNull()
+  })
+
+  it("switches from a breadcrumb", async () => {
+    const user = userEvent.setup()
+    render(shell)
+    await user.click(screen.getByRole("button", { name: "Switch from Acme" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Oru" }))
+    expect(router.visits).toEqual(["/oru"])
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+  })
+
+  it("opens search with Ctrl+K, filters, and opens a result with the keyboard", async () => {
+    const user = userEvent.setup()
+    render(shell)
+    await user.keyboard("{Control>}k{/Control}")
+    const input = await screen.findByRole("combobox", { name: "Search" })
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    await user.keyboard("dom")
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Domains"])
+    await user.keyboard("{Enter}")
+    expect(router.visits).toEqual(["/settings/domains"])
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("uses Command instead of Control on a Mac", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh)")
+    const user = userEvent.setup()
+    render(shell)
+    await user.keyboard("{Control>}k{/Control}")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.keyboard("{Meta>}k{/Meta}")
+    expect(await screen.findByRole("dialog")).toBeTruthy()
+    vi.restoreAllMocks()
+  })
+
+  it("opens the section drawer and closes it after picking a page", async () => {
+    const user = userEvent.setup()
+    router.path = "/settings"
+    render(shell)
+    await user.click(screen.getByRole("button", { name: "Section menu: General" }))
+    const drawer = await screen.findByRole("dialog")
+    await user.click(within(drawer).getByRole("link", { name: "Domains" }))
+    expect(router.visits).toEqual(["/settings/domains"])
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+})
+
+describe("data table", () => {
+  const table = (props: Partial<ComponentProps<typeof DataTable<{ id: string; name: string }>>>) => (
+    <DataTable
+      label="Orders"
+      columns={[
+        { key: "id", header: "Order" },
+        { key: "name", header: "Name", sortable: true },
+      ]}
+      rows={[{ id: "A1", name: "Oru" }]}
+      rowKey={(row) => row.id}
+      total={25}
+      page={2}
+      pageSize={10}
+      searchPlaceholder="Search orders"
+      filterOptions={[{ key: "status", label: "Status", options: [{ value: "paid", label: "Paid" }] }]}
+      {...props}
+    />
+  )
+  const hrefOf = (name: string | RegExp) => screen.getByRole("link", { name }).getAttribute("href")
+
+  beforeEach(() => {
+    router.path = "/orders"
+  })
+
+  it.each([
+    [undefined, "/orders?status=paid&sort=name", null],
+    ["name", "/orders?status=paid&sort=-name", "ascending"],
+    ["-name", "/orders?status=paid", "descending"],
+  ])("cycles sort %s and returns to page 1", (sort, href, direction) => {
+    render(table({ sort, filters: { status: "paid" } }))
+    expect(hrefOf("Name")).toBe(href)
+    expect(screen.getByRole("columnheader", { name: "Name" }).getAttribute("aria-sort")).toBe(direction)
+  })
+
+  it("pages through links that keep sort and filters", () => {
+    render(table({ sort: "-name", filters: { q: "or u", status: "" } }))
+    expect(hrefOf("Previous")).toBe("/orders?q=or+u&sort=-name")
+    expect(hrefOf("Next")).toBe("/orders?q=or+u&sort=-name&page=3")
+    expect(screen.getByText("11–11 of 25")).toBeTruthy()
+  })
+
+  it("has no previous link on the first page and no next link on the last", () => {
+    const { rerender } = render(table({ page: 1 }))
+    expect(screen.queryByRole("link", { name: "Previous" })).toBeNull()
+    rerender(table({ page: 3 }))
+    expect(screen.queryByRole("link", { name: "Next" })).toBeNull()
+  })
+
+  it("keeps other query parameters on links without counting them as filters", () => {
+    render(table({ query: { tab: "invoices" }, filters: {} }))
+    expect(hrefOf("Name")).toBe("/orders?tab=invoices&sort=name")
+    expect(hrefOf("Next")).toBe("/orders?tab=invoices&page=3")
+    expect(screen.queryByRole("link", { name: "Clear filters" })).toBeNull()
+  })
+
+  it("draws a border on outline link buttons", () => {
+    render(table({}))
+    const link = screen.getByRole("link", { name: "Next" })
+    expect(link.classList.contains("border-input")).toBe(true)
+    expect(link.classList.contains("border-transparent")).toBe(false)
+  })
+
+  it("searches on enter and drops an emptied search", async () => {
+    const user = userEvent.setup()
+    render(table({ sort: "name", filters: { q: "oru" } }))
+    const box = screen.getByRole("searchbox", { name: "Search orders" })
+    await user.clear(box)
+    await user.type(box, " pine {Enter}")
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders?q=pine&sort=name", { preserveScroll: true })
+    await user.clear(box)
+    await user.type(box, "{Enter}")
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders?sort=name", { preserveScroll: true })
+  })
+
+  it("filters through navigation and can reset to any", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(table({}))
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Paid" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders?status=paid", { preserveScroll: true })
+    rerender(table({ filters: { status: "paid" } }))
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Any status" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/orders", { preserveScroll: true })
+  })
+
+  it("shows loading instead of old rows", () => {
+    render(table({ loading: true }))
+    expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true")
+    expect(screen.queryByText("Oru")).toBeNull()
+    expect(screen.getByRole("status").textContent).toBe("Loading results")
+  })
+
+  it("shows a failure with a way to retry", async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    render(table({ error: "Orders could not be loaded.", onRetry }))
+    expect(screen.getByRole("alert").textContent).toBe("Orders could not be loaded.")
+    expect(screen.queryByText("Oru")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Try again" }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [{ rows: [], total: 0, page: 1 }, "Nothing here yet.", null],
+    [{ rows: [], total: 0, page: 1, filters: { q: "zz" } }, "No results match these filters.", "Clear filters"],
+    [{ rows: [], total: 25, page: 9 }, "This page is empty.", "Go to the first page"],
+  ])("explains an empty result %#", (props, text, action) => {
+    render(table(props))
+    expect(screen.getByText(text)).toBeTruthy()
+    if (action) expect(screen.getAllByRole("link", { name: action })[0].getAttribute("href")).toBe("/orders")
+  })
+
+  it("preview server query filters, sorts and pages the whole set", () => {
+    const first = queryInvoices({ sort: "-amount", status: "paid" })
+    const second = queryInvoices({ sort: "-amount", status: "paid", page: "2" })
+    const amounts = [...first.rows, ...second.rows].map((row) => row.amount)
+    expect(amounts).toEqual([...amounts].sort((a, b) => b - a))
+    expect(first.rows).toHaveLength(pageSize)
+    expect(first.total).toBeGreaterThan(pageSize)
+    expect(queryInvoices({ q: "ORU" }).rows.every((row) => row.customer === "Oru Studio")).toBe(true)
+    expect(queryInvoices({ page: "-3", sort: "nope" }).page).toBe(1)
+  })
+})
+
+describe("settings form", () => {
+  function Form({ save }: { save: (values: { name: string }) => Promise<void> }) {
+    const form = useSettingsForm({ name: "Oru" }, save)
+    return (
+      <SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
+        <input aria-label="Name" value={form.values.name} onChange={(event) => form.set("name", event.target.value)} />
+      </SettingsForm>
+    )
+  }
+  const name = () => screen.getByRole<HTMLInputElement>("textbox", { name: "Name" })
+  const bar = () => screen.queryByRole("region", { name: "Unsaved changes" })
+
+  it("shows the save bar only while something differs", async () => {
+    const user = userEvent.setup()
+    render(<Form save={vi.fn()} />)
+    expect(bar()).toBeNull()
+    await user.type(name(), "x")
+    expect(bar()?.classList.contains("dark")).toBe(true)
+    await user.type(name(), "{Backspace}")
+    expect(bar()).toBeNull()
+  })
+
+  it("cancel restores the original values without saving", async () => {
+    const user = userEvent.setup()
+    const save = vi.fn()
+    render(<Form save={save} />)
+    await user.type(name(), " Studio")
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(name().value).toBe("Oru")
+    expect(bar()).toBeNull()
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it("saves once even when clicked twice, then treats the saved values as original", async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const save = vi.fn(() => new Promise<void>((done) => (finish = done)))
+    render(<Form save={save} />)
+    await user.type(name(), " Studio")
+    await user.dblClick(screen.getByRole("button", { name: "Save changes" }))
+    fireEvent.submit(name().form!)
+    expect(save).toHaveBeenCalledExactlyOnceWith({ name: "Oru Studio" })
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Saving…" }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Cancel" }).disabled).toBe(true)
+    await act(async () => finish())
+    expect(bar()).toBeNull()
+    expect(name().value).toBe("Oru Studio")
+    await user.type(name(), "!")
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(name().value).toBe("Oru Studio")
+  })
+
+  it("treats a Next redirect from the save as saved, and never submits by address bar", async () => {
+    const user = userEvent.setup()
+    render(<Form save={() => Promise.reject(Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;push;/;307;" }))} />)
+    expect(name().form?.method).toBe("post")
+    await user.type(name(), "x{Enter}")
+    expect(bar()).toBeNull()
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("forgets a failure once the change is undone", async () => {
+    const user = userEvent.setup()
+    render(<Form save={() => Promise.reject(new Error("Nope."))} />)
+    await user.type(name(), "x{Enter}")
+    await screen.findByRole("alert")
+    await user.type(name(), "{Backspace}y")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("saves with the enter key", async () => {
+    const user = userEvent.setup()
+    const save = vi.fn(async () => {})
+    render(<Form save={save} />)
+    await user.type(name(), "x{Enter}")
+    expect(save).toHaveBeenCalledOnce()
+  })
+
+  it.each([
+    [new Error("That name is taken."), "That name is taken."],
+    [new TypeError("Failed to fetch"), "Changes could not be saved. Try again."],
+    ["boom", "Changes could not be saved. Try again."],
+    [
+      Object.assign(new Error("Minified React error #441; visit https://react.dev/errors/441"), { digest: "2201" }),
+      "Changes could not be saved. Try again.",
+    ],
+  ])("keeps the input and explains a failed save %#", async (reason, message) => {
+    const user = userEvent.setup()
+    render(<Form save={() => Promise.reject(reason)} />)
+    await user.type(name(), " Studio")
+    await user.click(screen.getByRole("button", { name: "Save changes" }))
+    expect((await screen.findByRole("alert")).textContent).toBe(message)
+    expect(name().value).toBe("Oru Studio")
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save changes" }).disabled).toBe(false)
+  })
+})
+
+describe("login form", () => {
+  const email = () => screen.getByLabelText<HTMLInputElement>("Email")
+  const password = () => screen.getByLabelText<HTMLInputElement>("Password")
+  const button = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Sign(ing)? in/ })
+  async function fill(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(email(), "ana@oru.example")
+    await user.type(password(), "secret")
+  }
+
+  it("submits the typed values with the button and with enter", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<LoginForm onSubmit={onSubmit} />)
+    await fill(user)
+    await user.click(button())
+    expect(onSubmit).toHaveBeenLastCalledWith({ email: "ana@oru.example", password: "secret", remember: false })
+    await user.click(screen.getByRole("switch", { name: "Keep me signed in" }))
+    await user.type(password(), "{Enter}")
+    expect(onSubmit).toHaveBeenLastCalledWith({ email: "ana@oru.example", password: "secret", remember: true })
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not submit empty fields and never puts a password in the address bar", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<LoginForm onSubmit={onSubmit} />)
+    await user.click(button())
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(email().form?.method).toBe("post")
+  })
+
+  it("cannot be submitted twice while pending", async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const onSubmit = vi.fn(() => new Promise<void>((done) => (finish = done)))
+    render(<LoginForm onSubmit={onSubmit} />)
+    await fill(user)
+    await user.dblClick(button())
+    fireEvent.submit(email().form!)
+    expect(onSubmit).toHaveBeenCalledOnce()
+    expect(button().disabled).toBe(true)
+    expect(button().textContent).toBe("Signing in…")
+    await act(async () => finish())
+    expect(button().disabled).toBe(false)
+  })
+
+  it("follows the loading prop", () => {
+    const onSubmit = vi.fn()
+    render(<LoginForm loading onSubmit={onSubmit} />)
+    expect(button().disabled).toBe(true)
+    fireEvent.submit(email().form!)
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it("shows the app's error and keeps the inputs", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<LoginForm onSubmit={() => {}} />)
+    await fill(user)
+    rerender(<LoginForm onSubmit={() => {}} error="Email or password is incorrect." />)
+    expect(screen.getByRole("alert").textContent).toBe("Email or password is incorrect.")
+    expect(email().value).toBe("ana@oru.example")
+    expect(password().value).toBe("secret")
+  })
+
+  it("explains a request that failed outright, without leaking its message", async () => {
+    const user = userEvent.setup()
+    render(<LoginForm onSubmit={() => Promise.reject(new Error("ECONNREFUSED 10.0.0.1"))} />)
+    await fill(user)
+    await user.click(button())
+    expect((await screen.findByRole("alert")).textContent).toBe("Could not sign in. Try again.")
+    expect(password().value).toBe("secret")
+    expect(button().disabled).toBe(false)
+  })
+
+  it("stays quiet when the sign in action redirects", async () => {
+    const user = userEvent.setup()
+    render(<LoginForm onSubmit={() => Promise.reject(Object.assign(new Error(), { digest: "NEXT_REDIRECT;push;/;307;" }))} />)
+    await fill(user)
+    await user.click(button())
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("links to password reset through ui-router", async () => {
+    const user = userEvent.setup()
+    render(<LoginForm onSubmit={() => {}} forgotPasswordHref="/forgot-password" />)
+    await user.click(screen.getByRole("link", { name: "Forgot password?" }))
+    expect(router.visits).toEqual(["/forgot-password"])
+  })
+})
+
+describe("block install paths", () => {
+  it("keeps every block in its own folder so it never replaces an app's file", () => {
+    const blocks = registry.items.filter((item) => item.type === "registry:block")
+    expect(blocks).toHaveLength(4)
+    for (const { name, files = [] } of blocks)
+      expect((files[0] as { target?: string }).target).toBe(`@components/blocks/${name}.tsx`)
+  })
+})

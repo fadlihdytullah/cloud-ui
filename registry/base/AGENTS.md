@@ -26,6 +26,17 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 `asChild` is the Radix API. It does not exist here.
 
+## Page blocks
+
+Blocks live in `components/blocks/`; import them from `@/components/blocks/<name>`.
+
+Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<name>`.
+
+- `app-shell`: the app frame. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.
+- `data-table`: pass the current `page`, `sort` and `filters` from the URL and let the server query. Do not sort or filter rows in the browser. In Next.js declare `columns` in a client component.
+- `settings-form`: one `SettingsForm` per save action. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
+- `login-form`: put auth in the app's `onSubmit`, never in the block. Return the request's promise from `onSubmit` so the button stays disabled until it ends.
+
 ## Component notes
 
 - Toast: mount `<Toaster />` once in the root layout, then call `toast.add({ title, description, type: "success" })`.
@@ -47,6 +58,7 @@ const path = useActivePath()
 ```
 
 - `useActivePath()` is a hook. In Next.js the file that calls it needs `"use client"`.
+- Navigate from code with `useNavigate()`: `navigate("/orders?page=2", { preserveScroll: true })`.
 - Do not import `next/link`, `next/navigation` or the Inertia `Link` in UI components.
 - Extra props pass through to the framework link (`preserveScroll`, `method` in Inertia; `prefetch`, `replace` in Next.js).
 - A link that looks like a button is an `AppLink` with `buttonVariants()`, not a `Button`.

@@ -341,6 +341,91 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App shell",
+      "description": "Breadcrumb switcher, ⌘K search, horizontal tabs and a quiet sub-navigation.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/dialog",
+        "@cloud-ui/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/app-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/app-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data table",
+      "description": "Server-side sort, filters and pagination driven by the URL, with loading, empty and failed states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/input",
+        "@cloud-ui/select",
+        "@cloud-ui/table"
+      ],
+      "docs": "Needs useNavigate from ui-router. If your lib/ui-router.tsx has none, run: npx shadcn@latest add @cloud-ui/ui-router-next --overwrite (or ui-router-inertia).",
+      "files": [
+        {
+          "path": "registry/blocks/data-table.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings-form",
+      "type": "registry:block",
+      "title": "Settings form",
+      "description": "Settings sections with a dark save bar that appears when something changed.",
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/card"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/settings-form.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/settings-form.tsx"
+        }
+      ]
+    },
+    {
+      "name": "login-form",
+      "type": "registry:block",
+      "title": "Login form",
+      "description": "Email and password sign-in screen with loading and error states. No auth logic.",
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/card",
+        "@cloud-ui/input",
+        "@cloud-ui/switch"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/login-form.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/login-form.tsx"
+        }
+      ]
     }
   ]
 }
