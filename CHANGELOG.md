@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/fadlihdytullah/cloud-ui/compare/v1.0.1...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* app shell, data table, settings form and login form blocks ([#11](https://github.com/fadlihdytullah/cloud-ui/issues/11)) ([e1b0fe0](https://github.com/fadlihdytullah/cloud-ui/commit/e1b0fe03247fcfbb7e746e308f3d5d5771ef74cc))
+
 ## [1.0.1](https://github.com/fadlihdytullah/cloud-ui/compare/v1.0.0...v1.0.1) (2026-12-07)
 
 
