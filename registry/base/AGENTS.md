@@ -65,3 +65,28 @@ const path = useActivePath()
 - `href` is a string. With Laravel Wayfinder pass `edit().url`.
 - Extra props pass through to the framework link (`preserveScroll`, `method` in Inertia; `prefetch`, `replace` in Next.js).
 - A link that looks like a button is an `AppLink` with `buttonVariants()`, not a `Button`.
+
+## Laravel React starter kit: adapt once
+
+Only for an app made from the Laravel React starter kit that still has its own Radix components. In any other app, or once it is done, delete this section. Cloud UI components win: there is one button in the app, not two.
+
+1. Commit, so the change can be reviewed.
+2. Delete the `/AGENTS.md` line from `.gitignore`.
+3. Replace the starter's components. This is the one time `--overwrite` is expected:
+
+```bash
+npx shadcn@latest add @cloud-ui/button @cloud-ui/input @cloud-ui/card @cloud-ui/badge @cloud-ui/select @cloud-ui/dialog @cloud-ui/dropdown-menu @cloud-ui/tooltip --overwrite
+```
+
+4. Run `npm run types:check` (or `pnpm`) and fix every error:
+   - `DialogTrigger`, `DialogClose`, `DropdownMenuTrigger`, `DropdownMenuItem`, `TooltipTrigger`: `<X asChild><Y a="1">text</Y></X>` becomes `<X render={<Y a="1" />}>text</X>`.
+   - The Log out item wraps `<Link as="button">`: use `<DropdownMenuItem nativeButton render={<Link … />}>`.
+   - `<Button asChild><Link …>` becomes `<Link className={buttonVariants({ variant, size, className })} …>`.
+   - `<Button asChild><button type="submit">` becomes `<Button type="submit">`.
+   - `<TooltipProvider delayDuration={0}>` becomes `<TooltipProvider delay={0}>`.
+   - Keep `asChild` on starter components Cloud UI does not ship (`SidebarMenuButton`, `SheetTrigger`, `BreadcrumbLink`, `CollapsibleTrigger`): they are still Radix.
+5. Fix what no check reports:
+   - Add `type="submit"` to every `<Button>` that submits a form, or clicking it does nothing. Open every file with `<Form` or `<form` and look at each `<Button` without a `type`. In the starter: `pages/settings/profile`, `pages/settings/security`, `pages/auth/confirm-password`, `pages/auth/forgot-password`, `pages/auth/verify-email`.
+   - Wrap `DropdownMenuLabel` in `DropdownMenuGroup` (`components/user-menu-content`), or the user menu crashes when opened.
+   - In `components/nav-user`: `data-[state=open]:` becomes `data-popup-open:`, and `--radix-dropdown-menu-trigger-width` becomes `--anchor-width`.
+6. Check: `types:check` and `build` pass, then click login, the user menu, profile save, password save and delete account.
