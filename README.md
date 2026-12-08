@@ -23,7 +23,7 @@ Know before you run it:
 - An existing `lib/utils.ts` is kept.
 - The Laravel starter kit already has a `components.json` (hence `--force`) and lists `/AGENTS.md` in `.gitignore`. Remove that line, or the rules never reach your repo.
 - The Laravel starter kit ships its own Radix components. Cloud UI's replace them, and a few starter screens need editing afterwards, including submit buttons that otherwise do nothing without any error. Follow "Laravel React starter kit: adapt once" at the end of the `AGENTS.md` you just got.
-- Dark mode is the `dark` class on `<html>`. The Laravel starter kit already toggles it. In Next.js use `next-themes` with `attribute="class"`.
+- Dark mode is the `dark` class on `<html>`. The Laravel starter kit already toggles it. In Next.js: `pnpm add next-themes`, put `suppressHydrationWarning` on `<html>` and wrap the body in `<ThemeProvider attribute="class">`.
 
 ### Picked the wrong framework?
 
@@ -47,7 +47,7 @@ Give the agent the catalogue through the shadcn MCP server:
 npx shadcn@latest mcp init --client claude   # or cursor, vscode, codex, opencode
 ```
 
-For Claude Code that writes `.mcp.json`:
+It adds `shadcn` as a dev dependency. For Claude Code it also writes `.mcp.json`:
 
 ```json
 { "mcpServers": { "shadcn": { "command": "npx", "args": ["shadcn@latest", "mcp"] } } }
@@ -83,11 +83,37 @@ npx shadcn@latest add @cloud-ui/app-shell
 Blocks come with the primitives they use. They need `lib/ui-router.tsx` from your base preset.
 
 - `app-shell`: breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
+
+```tsx
+<AppShell
+  brand={<span className="font-semibold">Acme</span>}
+  breadcrumbs={[{ label: "Harbor", href: "/harbor", options: [{ label: "Oru", href: "/oru" }] }]}
+  tabs={[{ label: "Projects", href: "/projects" }]}
+  subNav={[{ label: "Workspace", items: [{ label: "General", href: "/settings" }] }]}
+  searchItems={[{ label: "Projects", href: "/projects" }]}
+  actions={<Button size="sm">Invite</Button>}
+>
+  {children}
+</AppShell>
+```
+
 - `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
 
 ```tsx
-<DataTable label="Invoices" columns={columns} rowKey={(row) => row.id} rows={rows} total={total} page={page} pageSize={20} sort={sort} filters={{ q, status }} />
+const columns: DataTableColumn<Invoice>[] = [
+  { key: "customer", header: "Customer", sortable: true },
+  { key: "amount", header: "Amount", sortable: true, align: "right", cell: (row) => money(row.amount) },
+]
+
+<DataTable
+  label="Invoices" columns={columns} rowKey={(row) => row.id}
+  rows={rows} total={total} page={page} pageSize={20} sort={sort} filters={{ q, status }}
+  searchPlaceholder="Search invoices"
+  filterOptions={[{ key: "status", label: "Status", options: [{ value: "paid", label: "Paid" }] }]}
+/>
 ```
+
+The search box and filters only show when you pass `searchPlaceholder` and `filterOptions`; the search value is the `q` filter. On the server, accept only the columns you list for `sort` and clamp `page`: both come from the address bar.
 
 In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page. Reading `searchParams` there needs a `<Suspense>` boundary when `cacheComponents` is on.
 
@@ -133,7 +159,7 @@ const form = useForm(workspace)
 // Next.js: signIn is yours
 <LoginForm error={error} onSubmit={async (values) => setError(await signIn(values))} />
 
-// Inertia
+// Inertia: router from "@inertiajs/react", errors from usePage().props
 <LoginForm
   error={errors.email}
   onSubmit={(values) => new Promise<void>((done) => router.post("/login", values, { onFinish: () => done() }))}

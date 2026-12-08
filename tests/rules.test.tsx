@@ -6,6 +6,8 @@ import { join } from "node:path"
 
 import { afterAll, describe, expect, it } from "vitest"
 
+import registry from "@/registry.json"
+
 const folder = mkdtempSync(join(tmpdir(), "cloudui-rules-"))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
 
@@ -45,5 +47,12 @@ function ProjectTable() {
 `)
     expect(result.stderr).toBe("")
     expect(result.status).toBe(0)
+  })
+})
+
+describe("base presets", () => {
+  it("keeps use client lines in Laravel apps, so the CLI does not ask to overwrite untouched files", () => {
+    const preset = registry.items.find((item) => item.name === "base-inertia") as { config?: { rsc?: boolean } }
+    expect(preset.config?.rsc).toBe(true)
   })
 })

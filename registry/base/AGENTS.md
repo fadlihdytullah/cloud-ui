@@ -71,7 +71,7 @@ const path = useActivePath()
 Only for an app made from the Laravel React starter kit that still has its own Radix components. In any other app, or once it is done, delete this section. Cloud UI components win: there is one button in the app, not two.
 
 1. Commit, so the change can be reviewed.
-2. Delete the `/AGENTS.md` line from `.gitignore`.
+2. Delete the `/AGENTS.md`, `/CLAUDE.md` and `/.mcp.json` lines from `.gitignore`.
 3. Replace the starter's components. This is the one time `--overwrite` is expected:
 
 ```bash
@@ -79,7 +79,7 @@ npx shadcn@latest add @cloud-ui/button @cloud-ui/input @cloud-ui/card @cloud-ui/
 ```
 
 4. Run `npm run types:check` (or `pnpm`) and fix every error:
-   - `DialogTrigger`, `DialogClose`, `DropdownMenuTrigger`, `DropdownMenuItem`, `TooltipTrigger`: `<X asChild><Y a="1">text</Y></X>` becomes `<X render={<Y a="1" />}>text</X>`.
+   - `DialogTrigger`, `DialogClose`, `DropdownMenuTrigger`, `DropdownMenuItem`, `TooltipTrigger` (also in `components/ui/sidebar`): `<X asChild><Y a="1">text</Y></X>` becomes `<X render={<Y a="1" />}>text</X>`.
    - The Log out item wraps `<Link as="button">`: use `<DropdownMenuItem nativeButton render={<Link … />}>`.
    - `<Button asChild><Link …>` becomes `<Link className={buttonVariants({ variant, size, className })} …>`.
    - `<Button asChild><button type="submit">` becomes `<Button type="submit">`.
@@ -88,5 +88,8 @@ npx shadcn@latest add @cloud-ui/button @cloud-ui/input @cloud-ui/card @cloud-ui/
 5. Fix what no check reports:
    - Add `type="submit"` to every `<Button>` that submits a form, or clicking it does nothing. Open every file with `<Form` or `<form` and look at each `<Button` without a `type`. In the starter: `pages/settings/profile`, `pages/settings/security`, `pages/auth/confirm-password`, `pages/auth/forgot-password`, `pages/auth/verify-email`.
    - Wrap `DropdownMenuLabel` in `DropdownMenuGroup` (`components/user-menu-content`), or the user menu crashes when opened.
-   - In `components/nav-user`: `data-[state=open]:` becomes `data-popup-open:`, and `--radix-dropdown-menu-trigger-width` becomes `--anchor-width`.
-6. Check: `types:check` and `build` pass, then click login, the user menu, profile save, password save and delete account.
+   - In `components/nav-user` and `components/ui/sidebar`: `data-[state=open]:` becomes `data-popup-open:` on menu triggers. In `nav-user` also `--radix-dropdown-menu-trigger-width` becomes `--anchor-width`.
+6. Run `check:fix` once: the registry writes files in a different code style.
+7. Check: `types:check`, `check` and `build` pass, then click login, the user menu, profile save, password save and delete account.
+
+The starter wraps every page in its sidebar layout. A page that uses the `app-shell` or `login-form` block opts out in `app.tsx`, next to `case name === 'welcome'`, where the layout is `null`.

@@ -65,7 +65,8 @@
         },
         "registries": {
           "@cloud-ui": "__REGISTRY_URL__/r/{name}.json"
-        }
+        },
+        "rsc": true
       },
       "files": [
         {
@@ -380,7 +381,7 @@
         "@cloud-ui/select",
         "@cloud-ui/table"
       ],
-      "docs": "Needs useNavigate from ui-router. If your lib/ui-router.tsx has none, run: npx shadcn@latest add @cloud-ui/ui-router-next --overwrite (or ui-router-inertia).",
+      "docs": "Only for apps set up before v1.1.0, whose lib/ui-router.tsx has no useNavigate: npx shadcn@latest add @cloud-ui/ui-router-next --overwrite (or ui-router-inertia).",
       "files": [
         {
           "path": "registry/blocks/data-table.tsx",

@@ -48,8 +48,8 @@ function LoginForm({
     setFailed(false)
     try {
       await onSubmit({
-        email: String(data.get("email")),
-        password: String(data.get("password")),
+        email: data.get("email") as string,
+        password: data.get("password") as string,
         remember: data.has("remember"),
       })
     } catch (reason) {
