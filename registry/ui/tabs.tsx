@@ -5,11 +5,11 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cn } from "@/lib/utils"
 
 function Tabs({ className, ...props }: TabsPrimitive.Root.Props) {
-  return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col gap-3", className)} {...props} />
+  return <TabsPrimitive.Root data-slot="tabs" className={cn("flex flex-col gap-4", className)} {...props} />
 }
 
 function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
-  return <TabsPrimitive.List data-slot="tabs-list" className={cn("flex gap-1 overflow-x-auto p-1 pb-0 shadow-[inset_0_-1px_0_var(--border)]", className)} {...props} />
+  return <TabsPrimitive.List data-slot="tabs-list" className={cn("flex gap-0.5 overflow-x-auto", className)} {...props} />
 }
 
 function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
@@ -17,7 +17,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "cursor-pointer rounded-t-sm border-b-2 border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-active:border-primary data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
+        "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out outline-none active:scale-[0.97] hover:bg-hover hover:text-foreground hover:[transition-duration:0ms,0ms,150ms] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-active:bg-pressed data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 max-md:pointer-coarse:h-9 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -29,7 +29,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("rounded-sm text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+      className={cn("rounded-sm text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring", className)}
       {...props}
     />
   )

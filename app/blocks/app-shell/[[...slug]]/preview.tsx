@@ -2,6 +2,7 @@
 
 import { useActivePath } from "@/lib/ui-router"
 import { AppShell } from "@/registry/blocks/app-shell"
+import { CloudLogo } from "../../../(docs)/logo"
 
 import { searchItems, settingsNav, tabs } from "./menu"
 
@@ -21,7 +22,7 @@ export function AppShellPreview() {
 
   return (
     <AppShell
-      brand={<span aria-hidden className="size-5 shrink-0 rounded-sm bg-primary" />}
+      brand={<CloudLogo size={20} className="shrink-0" />}
       breadcrumbs={[
         { ...teams[0], options: teams },
         { ...projects[0], options: projects },

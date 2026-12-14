@@ -1,3 +1,5 @@
+<img src="app/icon.svg" width="40" height="40" alt="">
+
 # Cloud UI
 
 A shadcn registry on [Base UI](https://base-ui.com) for new Laravel Inertia and Next.js apps (React 19, Tailwind v4).
@@ -24,6 +26,10 @@ Know before you run it:
 - The Laravel starter kit already has a `components.json` (hence `--force`) and lists `/AGENTS.md` in `.gitignore`. Remove that line, or the rules never reach your repo.
 - The Laravel starter kit ships its own Radix components. Cloud UI's replace them, and a few starter screens need editing afterwards, including submit buttons that otherwise do nothing without any error. Follow "Laravel React starter kit: adapt once" at the end of the `AGENTS.md` you just got.
 - Dark mode is the `dark` class on `<html>`. The Laravel starter kit already toggles it. In Next.js: `pnpm add next-themes`, put `suppressHydrationWarning` on `<html>` and wrap the body in `<ThemeProvider attribute="class">`.
+
+### Already set up before the redesign?
+
+The components use tokens the old preset did not have (`frame`, `inset`, `hover`, `pressed`, `tonal`, `tonal-hover`, `solid`, `solid-foreground`, `shade`). Run the same `init` once more to take the new tokens, then update components with `--diff` as described under Add components.
 
 ### Picked the wrong framework?
 
@@ -63,7 +69,14 @@ Then ask it "which components does @cloud-ui have?" to confirm it sees them.
 npx shadcn@latest add @cloud-ui/button
 ```
 
-`button`, `input`, `select`, `switch`, `badge`, `card`, `dialog`, `sheet`, `dropdown-menu`, `tabs`, `table`, `toast`, `tooltip`.
+| Group | Components |
+| --- | --- |
+| Actions | `button`, `toggle-group`, `dropdown-menu` |
+| Forms | `field`, `input`, `password-input`, `textarea`, `select`, `combobox`, `checkbox`, `radio-group`, `switch` |
+| Overlays | `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip` |
+| Feedback | `alert`, `toast`, `empty`, `skeleton`, `badge` |
+| Data | `table`, `description-list`, `card`, `item`, `avatar`, `tabs` |
+
 Dependencies come with each one.
 
 A file you changed is never replaced without asking. To take an update, read it first, then decide:
@@ -97,6 +110,23 @@ Blocks come with the primitives they use. They need `lib/ui-router.tsx` from you
 </AppShell>
 ```
 
+- `sidebar-shell`: a left sidebar with grouped sections, icons and counts, an account menu at the bottom, and breadcrumbs above the page. On small screens the sidebar becomes a drawer. Use it instead of `app-shell` when the app has many sections.
+
+```tsx
+<SidebarShell
+  brand={<span className="px-1.5 text-sm font-semibold">Ledger</span>}
+  nav={[
+    { items: [{ label: "Dashboard", href: "/", icon: <HomeIcon /> }] },
+    { label: "Sales", items: [{ label: "Customers", href: "/customers", icon: <UsersIcon />, badge: 128 }] },
+  ]}
+  footer={<UserMenu />}
+  breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: "Oru Studio" }]}
+  actions={<Button variant="primary">New invoice</Button>}
+>
+  {children}
+</SidebarShell>
+```
+
 - `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
 
 ```tsx
@@ -123,7 +153,7 @@ In Next.js, `columns` holds functions, so declare them in a client component and
 npx shadcn@latest add @cloud-ui/ui-router-next --overwrite   # or ui-router-inertia
 ```
 
-- `settings-form`: `SettingsForm` shows a dark save bar only while there are changes, `SettingsSection` groups fields, and `useSettingsForm` handles the values.
+- `settings-form`: `SettingsForm` shows a dark save bar only while there are changes, `SettingsSection` is one grouped card, `SettingsRow` is a row in it (label and description left, control right), and `useSettingsForm` handles the values.
 
 ```tsx
 const form = useSettingsForm(workspace, async (values) => {
@@ -132,7 +162,9 @@ const form = useSettingsForm(workspace, async (values) => {
 })
 
 <SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
-  <SettingsSection title="Workspace">…</SettingsSection>
+  <SettingsSection title="Workspace">
+    <SettingsRow label="Name"><Input … /></SettingsRow>
+  </SettingsSection>
 </SettingsForm>
 ```
 

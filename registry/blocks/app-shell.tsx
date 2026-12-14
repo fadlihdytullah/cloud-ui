@@ -8,6 +8,7 @@ import { AppLink, useActivePath } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,36 +53,61 @@ const withActivePath = (render: PathRender) => (
   </Suspense>
 )
 
+const focusRing = "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+const pill = cn(
+  "flex items-center rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out hover:bg-hover hover:text-foreground hover:duration-0 aria-[current]:bg-pressed aria-[current]:text-foreground",
+  focusRing
+)
+
 function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-      <ol className="flex items-center gap-1 text-sm">
+      <ol className="flex items-center gap-0.5 text-sm">
         {items.map((crumb, index) => (
           <li key={index} className="flex min-w-0 items-center gap-0.5">
             {index > 0 && (
-              <span aria-hidden className="px-1 text-muted-foreground">
+              <span aria-hidden className="px-1 text-muted-foreground/60">
                 /
               </span>
             )}
             <AppLink
               href={crumb.href}
-              className="truncate rounded-sm px-1 py-0.5 font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(
+                "flex h-7 min-w-0 items-center gap-2 rounded-md px-1.5 font-medium transition-colors duration-150 hover:bg-hover hover:duration-0",
+                focusRing
+              )}
             >
-              {crumb.label}
+              {crumb.options && (
+                <span
+                  aria-hidden
+                  className="grid size-5 shrink-0 place-items-center rounded-sm bg-foreground/10 text-[10px] font-bold uppercase"
+                >
+                  {crumb.label.charAt(0)}
+                </span>
+              )}
+              <span className="truncate">{crumb.label}</span>
             </AppLink>
             {crumb.options && (
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Switch from ${crumb.label}`} />}>
-                  <ChevronsUpDownIcon />
+                <DropdownMenuTrigger
+                  render={<Button variant="ghost" size="icon-sm" aria-label={`Switch from ${crumb.label}`} />}
+                >
+                  <ChevronsUpDownIcon className="size-3.5" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   {crumb.options.map((option) => (
                     <DropdownMenuLinkItem
                       key={option.href}
                       aria-current={option.label === crumb.label ? "true" : undefined}
-                      className="aria-[current]:font-semibold"
+                      className="aria-[current]:font-medium aria-[current]:after:ml-auto aria-[current]:after:size-1.5 aria-[current]:after:rounded-full aria-[current]:after:bg-primary"
                       render={<AppLink href={option.href} />}
                     >
+                      <span
+                        aria-hidden
+                        className="grid size-5 shrink-0 place-items-center rounded-sm bg-foreground/10 text-[10px] font-bold text-foreground uppercase"
+                      >
+                        {option.label.charAt(0)}
+                      </span>
                       {option.label}
                     </DropdownMenuLinkItem>
                   ))}
@@ -113,14 +139,22 @@ function Search({ items }: { items: NavItem[] }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" aria-label="Search" />}>
+      <DialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            aria-label="Search"
+            className="size-8 rounded-lg bg-tonal px-0 hover:bg-tonal-hover md:w-60 md:justify-start md:gap-2 md:px-2.5 max-md:pointer-coarse:size-9"
+          />
+        }
+      >
         <SearchIcon />
-        <span className="hidden text-muted-foreground sm:inline">Search</span>
-        <kbd className="hidden rounded-sm border px-1 font-sans text-xs text-muted-foreground sm:inline">
+        <span className="hidden flex-1 text-left font-normal md:inline">Search</span>
+        <kbd className="hidden rounded-sm bg-foreground/10 px-1.5 font-sans text-[10px] leading-4 font-medium md:inline">
           {mac ? "⌘K" : "Ctrl K"}
         </kbd>
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="top-[12dvh] translate-y-0 gap-0 p-0">
+      <DialogContent showCloseButton={false} className="top-[12dvh] max-w-lg translate-y-0 gap-0 p-0 duration-0 data-ending-style:duration-0">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <Autocomplete.Root
           open
@@ -130,22 +164,25 @@ function Search({ items }: { items: NavItem[] }) {
           autoHighlight="always"
           keepHighlight
         >
-          <Autocomplete.Input
-            aria-label="Search"
-            placeholder="Search pages"
-            className="h-11 w-full border-b bg-transparent px-4 text-base outline-none placeholder:text-muted-foreground md:text-sm"
-          />
+          <div className="relative border-b">
+            <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Autocomplete.Input
+              aria-label="Search"
+              placeholder="Search pages"
+              className="h-12 w-full bg-transparent pr-4 pl-10 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+            />
+          </div>
           <Autocomplete.Empty>
-            <p className="px-4 py-6 text-sm text-muted-foreground">No page matches. Try another word.</p>
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">No page matches. Try another word.</p>
           </Autocomplete.Empty>
-          <Autocomplete.List className="max-h-72 overflow-y-auto p-1 empty:p-0">
+          <Autocomplete.List className="max-h-80 overflow-y-auto p-1.5 empty:p-0">
             {(item: NavItem) => (
               <Autocomplete.Item
                 key={item.href}
                 value={item}
                 render={<AppLink href={item.href} />}
                 onClick={() => setOpen(false)}
-                className="flex rounded-sm px-3 py-2 text-sm outline-none data-highlighted:bg-primary data-highlighted:text-primary-foreground"
+                className="flex min-h-8 items-center rounded-md px-3 text-sm outline-none data-highlighted:bg-hover max-md:pointer-coarse:min-h-10"
               >
                 {item.label}
               </Autocomplete.Item>
@@ -169,18 +206,18 @@ function SubNavList({
   onNavigate?: () => void
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {sections.map((section, index) => (
-        <div key={section.label ?? index}>
+        <div key={section.label ?? index} className="flex flex-col gap-0.5">
           {section.label && <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{section.label}</p>}
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => (
               <li key={item.href}>
                 <AppLink
                   href={item.href}
                   aria-current={current(item, active, path)}
                   onClick={onNavigate}
-                  className="block rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:font-medium aria-[current]:text-foreground"
+                  className={cn(pill, "h-8 px-2 max-md:pointer-coarse:h-10")}
                 >
                   {item.label}
                 </AppLink>
@@ -198,9 +235,9 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
   const subItems = subNav.flatMap((section) => section.items)
 
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <header className={cn("bg-card", tabs.length ? "shadow-[inset_0_-1px_0_var(--border)]" : "border-b")}>
-        <div className="flex h-14 items-center gap-2 px-4 md:px-6">
+    <div className="flex min-h-dvh flex-col bg-frame text-foreground md:px-2 md:pb-2">
+      <header className="flex flex-col">
+        <div className="flex h-12 items-center gap-2 px-3 md:px-1.5">
           {brand}
           <Breadcrumbs items={breadcrumbs} />
           {searchItems && <Search items={searchItems} />}
@@ -210,14 +247,14 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
           withActivePath((path) => {
             const active = activeHref(tabs, path)
             return (
-              <nav aria-label="Sections" className="overflow-x-auto px-2 md:px-4">
-                <ul className="flex w-max">
+              <nav aria-label="Sections" className="overflow-x-auto px-2 pb-2 md:px-0.5">
+                <ul className="flex w-max gap-0.5">
                   {tabs.map((tab) => (
                     <li key={tab.href}>
                       <AppLink
                         href={tab.href}
                         aria-current={current(tab, active, path)}
-                        className="block rounded-t-sm border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current]:border-primary aria-[current]:font-medium aria-[current]:text-foreground"
+                        className={cn(pill, "h-7 px-2.5 max-md:pointer-coarse:h-9")}
                       >
                         {tab.label}
                       </AppLink>
@@ -228,35 +265,37 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
             )
           })}
       </header>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 md:flex-row md:gap-8 md:px-6">
+      <div className="flex flex-1 flex-col bg-background md:flex-row md:rounded-xl md:border">
         {subItems.length > 0 &&
           withActivePath((path) => {
             const active = activeHref(subItems, path)
             const menuLabel = subItems.find((item) => item.href === active)?.label ?? "Menu"
             return (
               <>
-                <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-                  <DialogTrigger
-                    render={<Button variant="outline" size="sm" className="self-start md:hidden" />}
+                <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                  <SheetTrigger
+                    render={<Button variant="outline" className="mx-4 mt-4 self-start md:hidden" />}
                     aria-label={`Section menu: ${menuLabel}`}
                   >
                     <MenuIcon />
                     {menuLabel}
-                  </DialogTrigger>
-                  <DialogContent className="top-0 left-0 h-dvh max-h-dvh w-72 max-w-[85%] translate-x-0 translate-y-0 content-start rounded-none border-y-0 border-l-0">
-                    <DialogTitle>Menu</DialogTitle>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="w-72 max-w-[85%] p-3">
+                    <SheetTitle className="px-2 pt-1">Menu</SheetTitle>
                     <nav aria-label="Section">
                       <SubNavList sections={subNav} active={active} path={path} onNavigate={() => setMenuOpen(false)} />
                     </nav>
-                  </DialogContent>
-                </Dialog>
-                <nav aria-label="Section" className="hidden w-52 shrink-0 md:block">
+                  </SheetContent>
+                </Sheet>
+                <nav aria-label="Section" className="hidden w-56 shrink-0 px-3 py-8 md:block">
                   <SubNavList sections={subNav} active={active} path={path} />
                 </nav>
               </>
             )
           })}
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-8">
+          <div className="mx-auto w-full max-w-5xl">{children}</div>
+        </main>
       </div>
     </div>
   )

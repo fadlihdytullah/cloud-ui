@@ -28,6 +28,9 @@ describe("app rule check", () => {
     ["<button onClick={save}>Save</button>", "raw element"],
     ["<input\n  value={name} />", "raw element"],
     ["<table>", "raw element"],
+    ['<input type="checkbox" checked={on} />', "raw element"],
+    ["<textarea rows={3} />", "raw element"],
+    ["function Combobox() {}", "component the registry has"],
     ["function DataTable() {}", "component the registry has"],
     ["export const Button = () => null", "component the registry has"],
     ['import {\n  Link,\n  router,\n} from "@inertiajs/react"', "framework router"],
@@ -45,11 +48,11 @@ import { router } from "@inertiajs/react"
 import { Button } from "@/components/ui/button"
 import { DataTable } from "@/components/blocks/data-table"
 function ProjectTable() {
-  return <label><input
-    checked={on}
-    onChange={(event) => set(event.target.checked)}
-    type="checkbox"
-  /><Button className="bg-primary">Save</Button></label>
+  return <form><input
+    name="token"
+    value={token}
+    type="hidden"
+  /><Button className="bg-primary">Save</Button></form>
 }
 `)
     expect(result.stderr).toBe("")

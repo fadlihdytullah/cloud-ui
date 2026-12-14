@@ -37,16 +37,16 @@ export function DataTablePreview({ state, ...result }: ReturnType<typeof queryIn
   const navigate = useNavigate()
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8">
+    <div className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight">Invoices</h1>
-        <nav aria-label="Preview state" className="flex gap-3 text-sm">
+        <nav aria-label="Preview state" className="flex gap-0.5">
           {states.map((item) => (
             <AppLink
               key={item.value}
               href={item.value ? `${path}?state=${item.value}` : path}
               aria-current={state === item.value ? "true" : undefined}
-              className="text-muted-foreground underline-offset-4 hover:underline aria-current:font-medium aria-current:text-foreground"
+              className="flex h-7 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-current:bg-pressed aria-current:text-foreground"
             >
               {item.label}
             </AppLink>

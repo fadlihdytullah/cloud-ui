@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { demos } from "@/app/demos"
 import registry from "@/registry.json"
 import { toast } from "@/components/ui/toast"
+import { passwordStrength } from "@/components/ui/password-input"
 
 afterEach(cleanup)
 
@@ -16,8 +17,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 13 primitives, each with a demo", () => {
-    expect(names).toHaveLength(13)
+  it("has the 28 primitives, each with a demo", () => {
+    expect(names).toHaveLength(28)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 
@@ -119,6 +120,62 @@ describe("keyboard", () => {
     act(() => toast.close())
   })
 
+  it("checkbox toggles with space and reports its group value", async () => {
+    const user = setup("checkbox")
+    await user.tab()
+    const daily = screen.getByRole("checkbox", { name: "Daily sales summary" })
+    expect(document.activeElement).toBe(daily)
+    expect(daily.getAttribute("aria-checked")).toBe("true")
+    await user.keyboard(" ")
+    expect(daily.getAttribute("aria-checked")).toBe("false")
+  })
+
+  it("radio group moves the choice with arrows", async () => {
+    const user = setup("radio-group")
+    await user.tab()
+    await user.keyboard("{ArrowDown}")
+    expect(screen.getByRole("radio", { name: /Yearly/ }).getAttribute("aria-checked")).toBe("true")
+  })
+
+  it("combobox filters as you type and picks with enter", async () => {
+    const user = setup("combobox")
+    const input = screen.getByRole("combobox", { name: "Customer" })
+    await user.click(input)
+    await user.keyboard("oru")
+    const options = await screen.findAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual(["Oru Studio"])
+    await user.keyboard("{ArrowDown}{Enter}")
+    await waitFor(() => expect((input as HTMLInputElement).value).toBe("Oru Studio"))
+    await user.clear(input)
+    await user.keyboard("zzz")
+    expect(await screen.findByText("No customer matches.")).toBeTruthy()
+  })
+
+  it("alert dialog closes only through its buttons, then returns focus", async () => {
+    const user = setup("alert-dialog")
+    await user.tab()
+    await user.keyboard("{Enter}")
+    const dialog = await screen.findByRole("alertdialog")
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+    await user.click(screen.getByRole("button", { name: "Keep invoice" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Void invoice" })))
+  })
+
+  it("field shows its error and marks the control invalid", () => {
+    render(demos.field)
+    const tax = screen.getByRole("textbox", { name: "Tax number" })
+    expect(tax.getAttribute("aria-invalid")).toBe("true")
+    expect(screen.getByText("Use the 15-digit number on the tax card.")).toBeTruthy()
+  })
+
+  it("toggle group keeps one period pressed", async () => {
+    const user = setup("toggle-group")
+    await user.click(screen.getByRole("button", { name: "7 days" }))
+    expect(screen.getByRole("button", { name: "7 days" }).getAttribute("aria-pressed")).toBe("true")
+    expect(screen.getByRole("button", { name: "30 days" }).getAttribute("aria-pressed")).toBe("false")
+  })
+
   it("tooltip shows on keyboard focus", async () => {
     vi.spyOn(HTMLElement.prototype, "matches").mockImplementation(function (this: HTMLElement, selector: string) {
       return selector === ":focus-visible" ? this === document.activeElement : Element.prototype.matches.call(this, selector)
@@ -127,5 +184,37 @@ describe("keyboard", () => {
     await user.tab()
     expect(await screen.findByText("Builds the latest commit on main.")).toBeTruthy()
     vi.restoreAllMocks()
+  })
+})
+
+describe("password", () => {
+  it("shows and hides the password", async () => {
+    const user = setup("password-input")
+    const [field] = screen.getAllByLabelText("Password")
+    expect(field.getAttribute("type")).toBe("password")
+    await user.click(screen.getAllByRole("button", { name: "Show password" })[0])
+    expect(field.getAttribute("type")).toBe("text")
+    expect(screen.getAllByRole("button", { name: "Hide password" })).toHaveLength(1)
+  })
+
+  it("marks each rule met or not met as the user types", async () => {
+    const user = setup("password-input")
+    const [field] = screen.getAllByLabelText("New password")
+    const rules = () => field.closest("[data-slot=field]")!.querySelectorAll("li")
+    expect([...rules()].map((rule) => rule.dataset.met)).toEqual([undefined, undefined])
+    await user.type(field, "harborpine")
+    expect([...rules()].map((rule) => rule.textContent)).toEqual(["Met: At least 10 characters", "Not met: One uppercase letter, number, or symbol"])
+    await user.type(field, "!")
+    expect([...rules()].map((rule) => rule.dataset.met)).toEqual(["true", "true"])
+  })
+
+  it("scores strength from length and variety", () => {
+    expect(passwordStrength("")).toBe(0)
+    expect(passwordStrength("abc")).toBe(1)
+    expect(passwordStrength("aaaaaaaaaaaa")).toBe(1)
+    expect(passwordStrength("password")).toBe(1)
+    expect(passwordStrength("harborpine1")).toBe(2)
+    expect(passwordStrength("Harborpine1")).toBe(3)
+    expect(passwordStrength("Harbor-pine-26")).toBe(4)
   })
 })

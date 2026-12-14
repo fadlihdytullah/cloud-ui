@@ -11,6 +11,7 @@ const rules = [
   ],
   ["raw link, use AppLink from @/lib/ui-router", /<a(?=[\s>]|$)/, /^registry\/adapters\//],
   ["asChild is Radix, Base UI uses render", /\basChild\b/],
+  ["motion: transition named properties, ease-out, 300ms at most", /\btransition-all\b|\bease-in\b(?!-)|\bease-linear\b|\bduration-(?:[4-9]\d\d|\d{4})\b/],
   ["Radix is not allowed, Base UI only", /from ["'](?:@radix-ui\/|radix-ui)/],
   ["framework router outside ui-router, import @/lib/ui-router", /from ["'](?:next\/(?:link|navigation|router)|@inertiajs\/)/, /^registry\/adapters\//],
 ]
@@ -24,11 +25,11 @@ const appRules = [
   ],
   [
     "raw element the registry has, add it from @cloud-ui",
-    /<(?:button|select|table|dialog)(?=[\s>/])|<input(?=[\s>/])(?!(?:(?!\/>|<\/input>)[\s\S])*?type=["'](?:hidden|file|checkbox|radio)["'])/,
+    /<(?:button|select|table|dialog|textarea)(?=[\s>/])|<input(?=[\s>/])(?!(?:(?!\/>|<\/input>)[\s\S])*?type=["'](?:hidden|file)["'])/,
   ],
   [
     "component the registry has, add it from @cloud-ui",
-    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|AppShell|DataTable|SettingsForm|LoginForm)\b/,
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|DataTable|SettingsForm|LoginForm)\b/,
   ],
 ]
 

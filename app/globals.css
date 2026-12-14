@@ -1,2 +1,20 @@
 @import "tailwindcss";
 @import "./tokens.generated.css";
+
+/* Preview stage: a centred dot grid that fades out behind the demo, so dots never cross its text. */
+@utility bg-dots {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: radial-gradient(circle, color-mix(in oklab, var(--color-foreground) 22%, transparent) 1px, transparent 1.5px);
+    background-size: 14px 14px;
+    background-position: center;
+    mask-image: radial-gradient(ellipse 75% 80% at center, transparent 30%, black 95%);
+  }
+}

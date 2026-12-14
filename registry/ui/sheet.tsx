@@ -32,11 +32,11 @@ function SheetContent({
 }: SheetPrimitive.Popup.Props & { side?: keyof typeof sides }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Backdrop className="fixed inset-0 z-50 bg-overlay transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+      <SheetPrimitive.Backdrop className="fixed inset-0 z-50 bg-overlay transition-opacity duration-300 ease-drawer data-ending-style:duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex max-h-dvh flex-col gap-4 overflow-y-auto bg-popover text-popover-foreground shadow-lg outline-none transition-transform",
+          "fixed z-50 flex max-h-dvh flex-col gap-2 overflow-y-auto bg-background text-foreground shadow-lg outline-none transition-transform duration-300 ease-drawer data-ending-style:duration-200",
           sides[side],
           className
         )}
@@ -44,7 +44,7 @@ function SheetContent({
       >
         {children}
         <SheetPrimitive.Close
-          render={<Button variant="ghost" size="icon-sm" className="absolute top-3 right-3" />}
+          render={<Button variant="ghost" size="icon-sm" className="absolute top-3.5 right-3.5" />}
           aria-label="Close"
         >
           <XIcon />
@@ -55,7 +55,7 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 p-4", className)} {...props} />
+  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1 p-4 pr-12", className)} {...props} />
 }
 
 function SheetFooter({ className, ...props }: ComponentProps<"div">) {
@@ -63,7 +63,7 @@ function SheetFooter({ className, ...props }: ComponentProps<"div">) {
 }
 
 function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
-  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("font-semibold leading-snug", className)} {...props} />
+  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("text-md leading-snug font-semibold", className)} {...props} />
 }
 
 function SheetDescription({ className, ...props }: SheetPrimitive.Description.Props) {

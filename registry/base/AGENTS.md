@@ -6,16 +6,21 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 1. Check the registry before writing any component. With the `shadcn` MCP server: `list_items_in_registries` or `search_items_in_registries` for `@cloud-ui`, then `view_items_in_registries` to read an item's code and props. Without it: `npx shadcn@latest search @cloud-ui`.
 2. Add what you need, always with the namespace: `npx shadcn@latest add @cloud-ui/<name>`. A bare name such as `add button` installs the official shadcn component over this one.
-3. Never rebuild a component the registry has: no hand-made button, input, select, switch, table, dialog, sheet, menu, tabs, toast or tooltip, and no hand-made app frame, data table, settings form or login form.
-4. Something the registry lacks (label, checkbox, textarea): use the native element with semantic tokens. Do not add it from `@shadcn`.
+3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton or description list, and no hand-made app frame, sidebar, data table, settings form or login form.
+4. Something the registry lacks: use the native element with semantic tokens. Do not add it from `@shadcn`. Only hidden and file inputs stay native.
 5. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
 
 ## Colour and type
 
 - Semantic tokens only: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary text-primary-foreground`, `border-border`, `ring-ring`.
+- Surfaces step up: `bg-frame` (outer shell) → `bg-background` (page) → `bg-card` (cards, the frame of a framed card) → `bg-inset` (the raised panel inside a framed card); `bg-popover` is for menus, popovers and toasts. Hover a row with `bg-hover`, mark the selected item with `bg-pressed`.
+- Colour is rare: cobalt `primary` for focus, selection and switches (the main action is the solid `primary` button, not a coloured one); `success`, `warning`, `destructive` for status only.
 - No hex, `rgb()` or palette classes such as `bg-blue-500` or `text-zinc-400`.
 - Dark mode is the `dark` class on `<html>`. Tokens switch on their own, so do not write `dark:` colour overrides.
 - The font is Inter, already set as `font-sans`.
+- Radius: controls and items `rounded-md` (`rounded-sm` for small buttons, checkboxes and items inside a popup); surfaces and popups `rounded-lg`; dialogs and frames `rounded-xl`.
+- Focus: fields swap to a `border-ring` with `ring-1`; standalone controls use `outline-2 outline-offset-2 outline-ring`; items inside a list or group use `-outline-offset-2`.
+- Motion is built in: 150ms with the `ease-out` curve, popups scale from 0.97 at their trigger, sheets use `ease-drawer`. Do not add `transition-all`, `ease-in` or durations over 300ms. Reduced motion is handled by the base theme.
 
 ## Composition: Base UI `render`, never `asChild`
 
@@ -34,16 +39,34 @@ Blocks live in `components/blocks/`; import them from `@/components/blocks/<name
 
 Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<name>`.
 
-- `app-shell`: the app frame. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.
+- `app-shell`: the app frame with top tabs, for apps with a few areas. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.
+- `sidebar-shell`: the app frame with a left sidebar, for apps with many sections (CRM, admin). Pass `nav` as sections of `{ label, href, icon, badge }`, plus `brand`, `footer` (account menu), `breadcrumbs` and `actions`. Use one shell per app, not both.
 - `data-table`: pass the current `page`, `sort` and `filters` from the URL and let the server query. Do not sort or filter rows in the browser. In Next.js declare `columns` in a client component.
-- `settings-form`: one `SettingsForm` per save action. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
+- `settings-form`: one `SettingsForm` per save action. Put fields in `SettingsSection` (one grouped card) as `SettingsRow` (label and description left, control right). A page with one section leaves out its `title`. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
 - `login-form`: put auth in the app's `onSubmit`, never in the block. Return the request's promise from `onSubmit` so the button stays disabled until it ends.
 
 ## Component notes
 
+- Button variants:
+  - `primary`: the solid button for the one main action on a screen (Save, Create account, Sign in).
+  - `default`: the quiet tonal button for everything else.
+  - `outline`: a raised surface for actions that sit side by side as equals, such as sign-in providers, pagination and toolbars.
+  - `ghost`: Cancel, toolbars and icon buttons.
+  - `destructive`: only the confirm button of a destructive dialog. Inside menus and rows, use a ghost button with destructive text.
+  - `link`: inline text actions.
+  - There is no coloured button. Cobalt is kept for focus, switches and selection.
 - Toast: mount `<Toaster />` once in the root layout, then call `toast.add({ title, description, type: "success" })`.
+- Form fields: wrap a control in `Field` with `FieldLabel`, `FieldDescription` and `FieldError`. The label, description and `aria-invalid` wire up on their own. Set `invalid` on `Field` and `match` on `FieldError`; do not add `id`/`htmlFor` by hand.
+- Destructive confirmations use `AlertDialog`, not `Dialog`. Its confirm button is `AlertDialogClose render={<Button variant="destructive" />}` with a verb ("Delete note"), never "OK".
+- Pick one: `Select` for a short fixed list, `Combobox` when the user types to search, `RadioGroup` for 2 to 5 options that should all be visible, `ToggleGroup` for a view or period switch.
+- `Alert` sits in the page for a lasting state (overdue, read-only). A toast is for the result of an action. `Empty` replaces a list or table with no rows and offers the next step.
+- Show `Skeleton` only while data loads, in the shape of the content. Wrap the group in `role="status"` with an `aria-label`.
+- Every password field uses `PasswordInput`, which has a Show/Hide toggle. A new-password field adds `PasswordRules`, and can add `PasswordMeter`. The server enforces the same rules; pass custom `rules` to both if yours differ. Use `autoComplete="current-password"` to sign in and `"new-password"` to sign up or reset.
+- `DescriptionList` with `DescriptionItem` for read-only record details; `SettingsRow` is for editable settings.
+- A titled list of rows (usage, resources, members) is `Card variant="framed"`: `CardHeader` with `CardTitle`, `CardDescription` and `CardAction` on the frame, and `CardContent` as the inset that holds `Item` rows (`ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`) or an `Empty` with `className="border-0"`. A plain `Card` is for one standalone block of content.
 - `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group`.
-- An icon-only button needs an `aria-label`. A tooltip is visual only and does not replace it.
+- Icons come from `lucide-react`: `size-4` beside text, `size-3.5` in dense rows, in the text colour. The base theme draws them at a 1.75 stroke, so do not pass `strokeWidth`.
+- An icon-only button needs an `aria-label`. A tooltip is visual only and does not replace it. Mount `<TooltipProvider>` once near the root so a second tooltip opens at once.
 - Give `Select` an `items` list (`{ value, label }[]`), or the trigger shows the raw value.
 - `Button` defaults to `type="button"`. Pass `type="submit"` in a form.
 

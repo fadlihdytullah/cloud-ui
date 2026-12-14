@@ -1,9 +1,33 @@
 "use client"
 
-import type { ReactNode } from "react"
-import { MoreHorizontalIcon, PlusIcon } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { FilterIcon, InboxIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Avatar, AvatarFallback, AvatarImage, initials } from "@/components/ui/avatar"
+import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
+import { PasswordInput, PasswordMeter, PasswordRules } from "@/components/ui/password-input"
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
+import { DescriptionItem, DescriptionList } from "@/components/ui/description-list"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+import { Empty } from "@/components/ui/empty"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -50,14 +74,54 @@ const invoices = [
   { id: "INV-0145", customer: "Quill Freight", amount: "$88.10", status: "Overdue", variant: "destructive" },
 ] as const
 
+
+const customers = [
+  { value: "harbor", label: "Harbor & Pine" },
+  { value: "meridian", label: "Meridian Seed Cooperative" },
+  { value: "oru", label: "Oru Studio" },
+  { value: "quill", label: "Quill Freight" },
+  { value: "tanjung", label: "Tanjung Logistics" },
+  { value: "kopi", label: "Kopi Kenangan Senja" },
+]
+
+function PasswordDemo() {
+  const [rules, setRules] = useState("")
+  const [full, setFull] = useState("harbor-pine")
+  return (
+    <div className="grid w-full max-w-sm gap-6">
+      <Field>
+        <FieldLabel>Password</FieldLabel>
+        <PasswordInput autoComplete="current-password" />
+      </Field>
+      <Field>
+        <FieldLabel>New password</FieldLabel>
+        <PasswordInput autoComplete="new-password" value={rules} onChange={(event) => setRules(event.target.value)} />
+        <PasswordRules value={rules} />
+      </Field>
+      <Field>
+        <FieldLabel>New password</FieldLabel>
+        <PasswordInput autoComplete="new-password" value={full} onChange={(event) => setFull(event.target.value)} />
+        <PasswordMeter value={full} />
+        <PasswordRules value={full} />
+      </Field>
+    </div>
+  )
+}
+
+const people = [
+  { name: "Rani Wulandari", src: "" },
+  { name: "Bima Saputra", src: "" },
+  { name: "Sekar Ayu", src: "" },
+]
+
 export const demos: Record<string, ReactNode> = {
   button: (
     <div className="flex flex-wrap items-center gap-3">
-      <Button>
+      <Button variant="primary">
         <PlusIcon />
         Create invoice
       </Button>
-      <Button variant="secondary">Duplicate</Button>
+      <Button>Save draft</Button>
       <Button variant="outline">Export CSV</Button>
       <Button variant="ghost">Cancel</Button>
       <Button variant="destructive">Delete draft</Button>
@@ -68,7 +132,7 @@ export const demos: Record<string, ReactNode> = {
     </div>
   ),
   input: (
-    <div className="grid max-w-sm gap-4">
+    <div className="grid w-full max-w-sm gap-4">
       <label className="grid gap-1.5 text-sm font-medium">
         Project name
         <Input placeholder="harbor-storefront" />
@@ -129,11 +193,35 @@ export const demos: Record<string, ReactNode> = {
       </CardHeader>
       <CardContent className="text-sm">2 instances in Singapore, 512 MB each.</CardContent>
       <CardFooter>
-        <Button size="sm">Deploy</Button>
-        <Button size="sm" variant="ghost">
-          View logs
-        </Button>
+        <Button variant="ghost">View logs</Button>
+        <Button>Deploy</Button>
       </CardFooter>
+    </Card>
+  ),
+  item: (
+    <Card variant="framed" className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle>Instances</CardTitle>
+        <CardDescription>harbor-storefront, Singapore</CardDescription>
+        <CardAction>
+          <Button variant="outline" size="sm">Add</Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        {[
+          { name: "web-1", detail: "512 MB, 171 hours", cost: "$3.05" },
+          { name: "web-2", detail: "512 MB, 173 hours", cost: "$3.11" },
+          { name: "worker", detail: "1 GB, 274 hours", cost: "$10.60" },
+        ].map((row) => (
+          <Item key={row.name}>
+            <ItemContent>
+              <ItemTitle>{row.name}</ItemTitle>
+              <ItemDescription>{row.detail}</ItemDescription>
+            </ItemContent>
+            <ItemActions className="font-medium">{row.cost}</ItemActions>
+          </Item>
+        ))}
+      </CardContent>
     </Card>
   ),
   dialog: (
@@ -253,6 +341,184 @@ export const demos: Record<string, ReactNode> = {
       <TooltipTrigger render={<Button variant="outline" />}>Redeploy</TooltipTrigger>
       <TooltipContent>Builds the latest commit on main.</TooltipContent>
     </Tooltip>
+  ),
+  field: (
+    <div className="grid w-full max-w-sm gap-4">
+      <Field>
+        <FieldLabel>Company name</FieldLabel>
+        <Input required placeholder="Harbor & Pine" />
+        <FieldDescription>Printed on every invoice.</FieldDescription>
+        <FieldError match="valueMissing">Enter the company name.</FieldError>
+      </Field>
+      <Field invalid>
+        <FieldLabel>Tax number</FieldLabel>
+        <Input defaultValue="01.234" />
+        <FieldError match>Use the 15-digit number on the tax card.</FieldError>
+      </Field>
+    </div>
+  ),
+  textarea: (
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Delivery note</FieldLabel>
+      <Textarea placeholder="Leave at the loading dock after 10:00." />
+      <FieldDescription>The driver sees this on the delivery order.</FieldDescription>
+    </Field>
+  ),
+  checkbox: (
+    <CheckboxGroup aria-label="Send reports" defaultValue={["daily"]}>
+      {[
+        { value: "daily", label: "Daily sales summary" },
+        { value: "weekly", label: "Weekly stock report" },
+        { value: "monthly", label: "Monthly invoice export" },
+      ].map((item) => (
+        <label key={item.value} className="flex items-center gap-2.5 text-sm">
+          <Checkbox value={item.value} />
+          {item.label}
+        </label>
+      ))}
+    </CheckboxGroup>
+  ),
+  "radio-group": (
+    <RadioGroup aria-label="Billing cycle" defaultValue="monthly">
+      {[
+        { value: "monthly", label: "Monthly", note: "Billed on the 1st" },
+        { value: "yearly", label: "Yearly", note: "Two months free" },
+      ].map((item) => (
+        <label key={item.value} className="flex items-start gap-2.5 text-sm">
+          <RadioGroupItem value={item.value} className="mt-0.5" />
+          <span className="flex flex-col">
+            {item.label}
+            <span className="text-xs text-muted-foreground">{item.note}</span>
+          </span>
+        </label>
+      ))}
+    </RadioGroup>
+  ),
+  "alert-dialog": (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="ghost" className="text-destructive hover:text-destructive" />}>Void invoice</AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Void INV-0144?</AlertDialogTitle>
+          <AlertDialogDescription>Oru Studio can no longer pay it. You can issue a new invoice afterwards.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose render={<Button variant="ghost" />}>Keep invoice</AlertDialogClose>
+          <AlertDialogClose render={<Button variant="destructive" />}>Void invoice</AlertDialogClose>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ),
+  "password-input": <PasswordDemo />,
+  combobox: (
+    <Field className="w-full max-w-xs">
+      <FieldLabel>Customer</FieldLabel>
+      <Combobox items={customers}>
+        <ComboboxInput placeholder="Search customers" />
+        <ComboboxContent>
+          <ComboboxEmpty>No customer matches.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: (typeof customers)[number]) => (
+              <ComboboxItem key={item.value} value={item}>
+                {item.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
+  ),
+  popover: (
+    <Popover>
+      <PopoverTrigger render={<Button variant="outline" />}>
+        <FilterIcon />
+        Filter
+      </PopoverTrigger>
+      <PopoverContent>
+        <div className="flex flex-col gap-0.5">
+          <PopoverTitle>Filter invoices</PopoverTitle>
+          <PopoverDescription>Applies to the table below.</PopoverDescription>
+        </div>
+        <CheckboxGroup aria-label="Status" defaultValue={["due", "overdue"]} className="gap-2">
+          {["Paid", "Due", "Overdue"].map((label) => (
+            <label key={label} className="flex items-center gap-2.5">
+              <Checkbox value={label.toLowerCase()} />
+              {label}
+            </label>
+          ))}
+        </CheckboxGroup>
+        <div className="flex justify-end gap-1.5 border-t pt-3">
+          <PopoverClose render={<Button variant="ghost" />}>Reset</PopoverClose>
+          <PopoverClose render={<Button />}>Apply</PopoverClose>
+        </div>
+      </PopoverContent>
+    </Popover>
+  ),
+  alert: (
+    <div className="grid w-full max-w-md gap-3">
+      <Alert>
+        <AlertTitle>Prices change on 1 January</AlertTitle>
+        <AlertDescription>New prices apply to invoices issued from then on.</AlertDescription>
+      </Alert>
+      <Alert variant="warning">
+        <AlertTitle>Stock is low for 3 products</AlertTitle>
+        <AlertDescription>Reorder before Friday to keep deliveries on time.</AlertDescription>
+      </Alert>
+      <Alert variant="destructive">
+        <AlertTitle>The bank import failed</AlertTitle>
+        <AlertDescription>Row 18 has no amount. Fix the file and upload it again.</AlertDescription>
+      </Alert>
+    </div>
+  ),
+  empty: (
+    <Empty
+      className="w-full max-w-md"
+      icon={<InboxIcon />}
+      title="No invoices yet"
+      description="Invoices show up here after the first sale."
+      action={<Button>Create invoice</Button>}
+    />
+  ),
+  "description-list": (
+    <DescriptionList className="w-full max-w-md">
+      <DescriptionItem label="Customer">Oru Studio</DescriptionItem>
+      <DescriptionItem label="Status">
+        <Badge variant="warning">Due Friday</Badge>
+      </DescriptionItem>
+      <DescriptionItem label="Amount">$4,970.25</DescriptionItem>
+      <DescriptionItem label="Issued">12 Dec 2026</DescriptionItem>
+    </DescriptionList>
+  ),
+  avatar: (
+    <div className="flex items-center gap-4">
+      <div className="flex -space-x-1.5">
+        {people.map((person) => (
+          <Avatar key={person.name} className="ring-2 ring-card">
+            <AvatarImage src={person.src || undefined} alt="" />
+            <AvatarFallback>{initials(person.name)}</AvatarFallback>
+          </Avatar>
+        ))}
+      </div>
+      <Avatar className="size-9 rounded-md text-sm">
+        <AvatarFallback>{initials("Harbor Pine")}</AvatarFallback>
+      </Avatar>
+    </div>
+  ),
+  skeleton: (
+    <div className="flex w-full max-w-sm items-center gap-3" aria-label="Loading customer" role="status">
+      <Skeleton className="size-9 rounded-full" />
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton className="h-3.5 w-2/3" />
+        <Skeleton className="h-3 w-1/3" />
+      </div>
+    </div>
+  ),
+  "toggle-group": (
+    <ToggleGroup aria-label="Period" defaultValue={["30d"]}>
+      <ToggleGroupItem value="7d">7 days</ToggleGroupItem>
+      <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
+      <ToggleGroupItem value="90d">90 days</ToggleGroupItem>
+    </ToggleGroup>
   ),
 }
 
