@@ -3,11 +3,10 @@ import { ArrowRightIcon, LayersIcon, MousePointerClickIcon, SquareDashedMousePoi
 import { AppLink } from "@/lib/ui-router"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { Command, DocPage, DocSection } from "./doc"
 import { NavIcon } from "./icons"
-import { blocks, components, examples } from "./nav"
+import { blocks, components, examples, registryUrl } from "./nav"
 
 const principles = [
   { icon: LayersIcon, title: "Quiet surfaces", text: "Neutral greys step from frame to page to card. Hairline borders, no glow." },
@@ -47,19 +46,12 @@ export default function Page() {
         ))}
       </ul>
 
-      <DocSection id="install" title="Installation" description="Run once in a new app. It writes the tokens, Inter, the router adapter and the agent rules.">
-        <Tabs defaultValue="next" className="gap-3">
-          <TabsList aria-label="Framework">
-            <TabsTrigger value="next">Next.js</TabsTrigger>
-            <TabsTrigger value="laravel">Laravel Inertia</TabsTrigger>
-          </TabsList>
-          <TabsContent value="next">
-            <Command>npx shadcn@latest init https://&lt;registry-domain&gt;/r/base-next.json</Command>
-          </TabsContent>
-          <TabsContent value="laravel">
-            <Command>npx shadcn@latest init https://&lt;registry-domain&gt;/r/base-inertia.json --force --no-reinstall</Command>
-          </TabsContent>
-        </Tabs>
+      <DocSection id="install" title="Installation" description="Run once in a new Next.js app. Laravel, existing apps and the agent setup are on the Installation page.">
+        <Command>{`npx shadcn@latest init ${registryUrl}/r/base-next.json`}</Command>
+        <AppLink href="/docs/installation" className="flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          Full installation guide
+          <ArrowRightIcon aria-hidden className="size-3.5" />
+        </AppLink>
       </DocSection>
 
       <DocSection id="components" title="Components" description={`${components.length} primitives. Add one with npx shadcn@latest add @cloud-ui/<name>.`}>

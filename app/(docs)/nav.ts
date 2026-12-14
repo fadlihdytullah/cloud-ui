@@ -4,6 +4,10 @@ export type NavLink = { title: string; href: string; icon: string; description?:
 export type NavGroup = { label: string; items: NavLink[] }
 export type Example = NavLink & { src: string }
 
+// Same order as scripts/build-registry.mjs, so the docs show the address the manifests were built for.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
+export const registryUrl = (process.env.REGISTRY_URL || (host ? `https://${host}` : "http://localhost:3000")).replace(/\/$/, "")
+
 export const components = registry.items.filter((item) => item.type === "registry:ui")
 export const blocks = registry.items.filter((item) => item.type === "registry:block")
 
@@ -21,6 +25,7 @@ export const nav: NavGroup[] = [
     label: "Get started",
     items: [
       { title: "Introduction", href: "/", icon: "book" },
+      { title: "Installation", href: "/docs/installation", icon: "download" },
       { title: "Foundations", href: "/docs/foundations", icon: "palette" },
       { title: "Typography", href: "/docs/typography", icon: "type" },
       { title: "Brand", href: "/docs/brand", icon: "brand" },

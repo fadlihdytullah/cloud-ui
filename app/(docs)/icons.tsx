@@ -17,6 +17,7 @@ import {
   AppWindowIcon,
   BellRingIcon,
   BookOpenIcon,
+  DownloadIcon,
   TypeIcon,
   ChevronsUpDownIcon,
   FolderKanbanIcon,
@@ -47,6 +48,7 @@ import {
 
 const icons: Record<string, LucideIcon> = {
   book: BookOpenIcon,
+  download: DownloadIcon,
   palette: PaletteIcon,
   type: TypeIcon,
   brand: LayersIcon,
