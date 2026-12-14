@@ -29,7 +29,7 @@ breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navi
 
 ## `sidebar-shell`
 
-a left sidebar with grouped sections, icons and counts, an account menu at the bottom, and breadcrumbs above the page. On small screens the sidebar becomes a drawer. Use it instead of `app-shell` when the app has many sections.
+a left sidebar with grouped sections, icons and counts, an account menu at the bottom, and breadcrumbs above the page. On small screens the sidebar becomes a drawer. `bottomNav` pins items such as Settings above the account menu, and a header button hides the sidebar on desktop. Use it instead of `app-shell` when the app has many sections.
 
 ```tsx
 <SidebarShell
@@ -38,6 +38,7 @@ a left sidebar with grouped sections, icons and counts, an account menu at the b
     { items: [{ label: "Dashboard", href: "/", icon: <HomeIcon /> }] },
     { label: "Sales", items: [{ label: "Customers", href: "/customers", icon: <UsersIcon />, badge: 128 }] },
   ]}
+  bottomNav={[{ label: "Settings", href: "/settings", icon: <SettingsIcon /> }]}
   footer={<UserMenu user={user} items={[{ label: "Settings", href: "/settings" }]} onSignOut={signOut} />}
   breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: "Oru Studio" }]}
   actions={<Button variant="primary">New invoice</Button>}

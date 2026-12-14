@@ -1,7 +1,7 @@
 "use client"
 
 import { Suspense, useState, type ReactNode } from "react"
-import { MenuIcon } from "lucide-react"
+import { MenuIcon, PanelLeftIcon } from "lucide-react"
 
 import { AppLink, useActivePath } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
@@ -15,6 +15,7 @@ type Crumb = { label: string; href?: string }
 type SidebarShellProps = {
   brand?: ReactNode
   nav: SidebarSection[]
+  bottomNav?: SidebarItem[]
   footer?: ReactNode
   breadcrumbs?: Crumb[]
   actions?: ReactNode
@@ -39,13 +40,13 @@ const withActivePath = (render: (path: string) => ReactNode) => (
   </Suspense>
 )
 
-function SidebarNav({ sections, onNavigate }: { sections: SidebarSection[]; onNavigate?: () => void }) {
+function SidebarNav({ sections, label, onNavigate }: { sections: SidebarSection[]; label: string; onNavigate?: () => void }) {
   const items = sections.flatMap((section) => section.items)
 
   return withActivePath((path) => {
     const active = activeHref(items, path)
     return (
-      <nav aria-label="Main" className="flex flex-col gap-5">
+      <nav aria-label={label} className="flex flex-col gap-5">
         {sections.map((section, index) => (
           <div key={section.label ?? index} className="flex flex-col gap-0.5">
             {section.label && <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">{section.label}</p>}
@@ -74,40 +75,56 @@ function SidebarNav({ sections, onNavigate }: { sections: SidebarSection[]; onNa
   })
 }
 
-function SidebarBody({ brand, nav, footer, onNavigate }: Pick<SidebarShellProps, "brand" | "nav" | "footer"> & { onNavigate?: () => void }) {
+function SidebarBody({ brand, nav, bottomNav, footer, onNavigate }: Pick<SidebarShellProps, "brand" | "nav" | "bottomNav" | "footer"> & { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col gap-4">
       {brand && <div className="flex h-9 shrink-0 items-center px-1 [[data-slot=sheet-content]_&]:pr-9">{brand}</div>}
       <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2 [scrollbar-color:var(--pressed)_transparent] [scrollbar-width:none] hover:[scrollbar-width:thin]">
-        <SidebarNav sections={nav} onNavigate={onNavigate} />
+        <SidebarNav sections={nav} label="Main" onNavigate={onNavigate} />
       </div>
-      {footer && <div className="-mx-2 shrink-0 border-t px-2 pt-2">{footer}</div>}
+      {bottomNav?.length ? <SidebarNav sections={[{ items: bottomNav }]} label="Secondary" onNavigate={onNavigate} /> : null}
+      {footer && <div className="shrink-0">{footer}</div>}
     </div>
   )
 }
 
-function SidebarShell({ brand, nav, footer, breadcrumbs = [], actions, children }: SidebarShellProps) {
+function SidebarShell({ brand, nav, bottomNav, footer, breadcrumbs = [], actions, children }: SidebarShellProps) {
   const [open, setOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const body = { brand, nav, bottomNav, footer }
 
   return (
-    <div className="flex min-h-dvh bg-frame text-foreground md:gap-2 md:p-2">
-      <aside className="sticky top-2 hidden h-[calc(100dvh-1rem)] w-60 shrink-0 px-2 py-1 md:block">
-        <SidebarBody brand={brand} nav={nav} footer={footer} />
+    <div className="flex min-h-dvh bg-frame text-foreground md:p-2">
+      <aside
+        inert={collapsed}
+        className={cn(
+          "sticky top-2 hidden h-[calc(100dvh-1rem)] shrink-0 overflow-hidden transition-[width,opacity] duration-200 ease-out md:block",
+          collapsed ? "w-0 opacity-0" : "w-62 opacity-100"
+        )}
+      >
+        <div className="h-full w-60 px-2 py-1">
+          <SidebarBody {...body} />
+        </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-background md:rounded-xl md:border">
-        <header
-          className={cn(
-            "sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background/90 px-2 backdrop-blur md:static md:rounded-t-xl md:px-4",
-            !breadcrumbs.length && !actions && "md:hidden"
-          )}
-        >
+        <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-background/90 px-2 backdrop-blur md:static md:rounded-t-xl md:px-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={collapsed ? "Show sidebar" : "Hide sidebar"}
+            aria-expanded={!collapsed}
+            onClick={() => setCollapsed(!collapsed)}
+            className="max-md:hidden"
+          >
+            <PanelLeftIcon />
+          </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden" />}>
               <MenuIcon />
             </SheetTrigger>
             <SheetContent side="left" className="w-72 bg-frame p-3 pt-2">
               <SheetTitle className="sr-only">Menu</SheetTitle>
-              <SidebarBody brand={brand} nav={nav} footer={footer} onNavigate={() => setOpen(false)} />
+              <SidebarBody {...body} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
           <nav aria-label="Breadcrumb" className="min-w-0 flex-1">

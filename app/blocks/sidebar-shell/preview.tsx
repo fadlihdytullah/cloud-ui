@@ -28,8 +28,8 @@ export function SidebarPreview() {
             { label: "Products", href: "/blocks/sidebar-shell/products", icon: <BoxIcon /> },
           ],
         },
-        { items: [{ label: "Settings", href: "/blocks/sidebar-shell/settings", icon: <SettingsIcon /> }] },
       ]}
+      bottomNav={[{ label: "Settings", href: "/blocks/sidebar-shell/settings", icon: <SettingsIcon /> }]}
       footer={<UserMenu user={previewUser} items={previewUserItems} onSignOut={() => {}} />}
       breadcrumbs={[{ label: "Ledger", href: "/blocks/sidebar-shell" }, { label: "Home" }]}
     >
