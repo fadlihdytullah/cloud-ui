@@ -21,7 +21,7 @@ function Empty({
           {icon}
         </span>
       )}
-      <p className="text-sm font-medium">{title}</p>
+      <h3 className="text-sm font-medium">{title}</h3>
       {description && <p className="max-w-sm text-sm text-pretty text-muted-foreground">{description}</p>}
       {action && <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>

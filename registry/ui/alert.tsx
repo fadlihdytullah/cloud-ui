@@ -20,7 +20,7 @@ function Alert({
   return (
     <div
       data-slot="alert"
-      role={variant === "destructive" ? "alert" : "status"}
+      role={variant === "destructive" ? "alert" : undefined}
       className={cn("flex items-start gap-2.5 rounded-lg border bg-card px-3 py-2.5 text-sm", tone, className)}
       {...props}
     >

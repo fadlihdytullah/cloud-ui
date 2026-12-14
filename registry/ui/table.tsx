@@ -43,7 +43,7 @@ function TableHead({ className, ...props }: ComponentProps<"th">) {
 }
 
 function TableCell({ className, ...props }: ComponentProps<"td">) {
-  return <td data-slot="table-cell" className={cn("h-11 px-3 align-middle whitespace-nowrap first:pl-4 last:pr-4", className)} {...props} />
+  return <td data-slot="table-cell" className={cn("h-11 px-3 py-2 align-middle whitespace-nowrap first:pl-4 last:pr-4", className)} {...props} />
 }
 
 function TableCaption({ className, ...props }: ComponentProps<"caption">) {
