@@ -22,6 +22,7 @@ export const nav: NavGroup[] = [
     items: [
       { title: "Introduction", href: "/", icon: "book" },
       { title: "Foundations", href: "/docs/foundations", icon: "palette" },
+      { title: "Typography", href: "/docs/typography", icon: "type" },
       { title: "Brand", href: "/docs/brand", icon: "brand" },
     ],
   },

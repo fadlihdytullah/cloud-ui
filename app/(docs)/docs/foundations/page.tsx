@@ -1,7 +1,9 @@
 import theme from "@/registry/base/theme.json"
 
 import { Card, CardContent } from "@/components/ui/card"
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+
+import { AppLink } from "@/lib/ui-router"
 
 import { DocPage, DocSection, Pager } from "../../doc"
 import { pages } from "../../nav"
@@ -15,14 +17,6 @@ const swatchGroups = [
   { title: "Status", description: "Only for state: never for decoration.", names: ["success", "warning", "destructive"] },
 ] satisfies { title: string; description: string; names: (keyof typeof tokens)[] }[]
 
-const type = [
-  { role: "Page title", spec: "20 · 600", className: "text-xl font-semibold tracking-tight", sample: "Workspace settings" },
-  { role: "Section title", spec: "15 · 600", className: "text-[0.9375rem] font-semibold", sample: "Notifications" },
-  { role: "Body and controls", spec: "13 · 440", className: "text-sm", sample: "Deploys run on every push to main." },
-  { role: "Label", spec: "13 · 530", className: "text-sm font-medium", sample: "Billing email" },
-  { role: "Caption", spec: "12 · 440", className: "text-xs text-muted-foreground", sample: "Last deployed 12 minutes ago" },
-  { role: "Numbers", spec: "tabular", className: "text-sm tabular-nums", sample: "1,284.50 · 32.4 GB · 08:41" },
-]
 
 const radii = [
   { name: "sm", value: "4px", className: "rounded-sm", use: "Small buttons, kbd" },
@@ -47,10 +41,17 @@ export default function Page() {
     <DocPage
       eyebrow="Get started"
       title="Foundations"
-      description="Tokens every component reads. They come with the base preset and switch with the dark class on their own."
+      description={
+        <>
+          Tokens every component reads. They come with the base preset and switch with the dark class on their own. Type has its own page:{" "}
+          <AppLink href="/docs/typography" className="text-foreground underline underline-offset-4">
+            Typography
+          </AppLink>
+          .
+        </>
+      }
       toc={[
         ...swatchGroups.map((group) => ({ id: group.title.toLowerCase(), title: group.title })),
-        { id: "typography", title: "Typography" },
         { id: "radius", title: "Radius and density" },
         { id: "motion", title: "Motion" },
       ]}
@@ -74,22 +75,6 @@ export default function Page() {
           </ul>
         </DocSection>
       ))}
-
-      <DocSection id="typography" title="Typography" description="Inter at optical weights 440 and 530. Controls are 13 px and grow to 15 px on touch screens.">
-        <Card variant="framed">
-          <CardContent>
-            {type.map((row) => (
-              <Item key={row.role} className="items-baseline gap-x-6">
-                <span className={row.className}>{row.sample}</span>
-                <ItemActions className="gap-3 text-xs text-muted-foreground">
-                  <span>{row.role}</span>
-                  <span className="font-mono">{row.spec}</span>
-                </ItemActions>
-              </Item>
-            ))}
-          </CardContent>
-        </Card>
-      </DocSection>
 
       <DocSection id="radius" title="Radius and density" description="A 4 px grid. Rows are 44 px, controls 28 to 30 px, 36 to 40 px on touch.">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
