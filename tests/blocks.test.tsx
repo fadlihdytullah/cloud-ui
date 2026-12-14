@@ -327,6 +327,15 @@ describe("sidebar shell", () => {
     expect(crumbs.getByText("Oru Studio").getAttribute("aria-current")).toBe("page")
   })
 
+  it("hides and shows the desktop sidebar", async () => {
+    const user = userEvent.setup()
+    render(<SidebarShell nav={nav} bottomNav={[{ label: "Settings", href: "/settings" }]}>content</SidebarShell>)
+    expect(screen.getByRole("navigation", { name: "Secondary" })).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Hide sidebar" }))
+    expect(screen.getByRole("button", { name: "Show sidebar" }).getAttribute("aria-expanded")).toBe("false")
+    expect(screen.getByRole("navigation", { name: "Main", hidden: true }).closest("aside")?.hasAttribute("inert")).toBe(true)
+  })
+
   it("opens the menu in a drawer and closes it after navigating", async () => {
     const user = userEvent.setup()
     render(<SidebarShell nav={nav}>content</SidebarShell>)

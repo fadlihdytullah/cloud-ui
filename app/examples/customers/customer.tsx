@@ -62,7 +62,6 @@ const nav = [
     ],
   },
   { label: "Insights", items: [{ label: "Reports", href: "/examples/dashboard?view=reports", icon: <ChartColumnIcon /> }] },
-  { items: [{ label: "Settings", href: "/examples/settings", icon: <SettingsIcon /> }] },
 ]
 
 const managers = [
@@ -417,6 +416,7 @@ export function Customer() {
         </AppLink>
       }
       nav={nav}
+      bottomNav={[{ label: "Settings", href: "/examples/settings", icon: <SettingsIcon /> }]}
       footer={
         <UserMenu
           user={{ name: "Rani Wulandari", email: "rani@harbor.example" }}
