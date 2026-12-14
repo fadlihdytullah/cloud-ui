@@ -1,5 +1,8 @@
 import theme from "@/registry/base/theme.json"
 
+import { Card, CardContent } from "@/components/ui/card"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
+
 import { DocPage, DocSection, Pager } from "../../doc"
 import { pages } from "../../nav"
 
@@ -73,17 +76,19 @@ export default function Page() {
       ))}
 
       <DocSection id="typography" title="Typography" description="Inter at optical weights 440 and 530. Controls are 13 px and grow to 15 px on touch screens.">
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-          {type.map((row) => (
-            <li key={row.role} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3">
-              <span className={row.className}>{row.sample}</span>
-              <span className="flex gap-3 text-xs text-muted-foreground">
-                <span>{row.role}</span>
-                <span className="font-mono tabular-nums">{row.spec}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Card variant="framed">
+          <CardContent>
+            {type.map((row) => (
+              <Item key={row.role} className="items-baseline gap-x-6">
+                <span className={row.className}>{row.sample}</span>
+                <ItemActions className="gap-3 text-xs text-muted-foreground">
+                  <span>{row.role}</span>
+                  <span className="font-mono">{row.spec}</span>
+                </ItemActions>
+              </Item>
+            ))}
+          </CardContent>
+        </Card>
       </DocSection>
 
       <DocSection id="radius" title="Radius and density" description="A 4 px grid. Rows are 44 px, controls 28 to 30 px, 36 to 40 px on touch.">
@@ -102,14 +107,18 @@ export default function Page() {
       </DocSection>
 
       <DocSection id="motion" title="Motion" description="Motion explains a change. It never decorates.">
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-          {motion.map((item) => (
-            <li key={item.rule} className="flex flex-col gap-0.5 px-4 py-3">
-              <span className="text-sm font-medium">{item.rule}</span>
-              <span className="text-xs text-muted-foreground">{item.detail}</span>
-            </li>
-          ))}
-        </ul>
+        <Card variant="framed">
+          <CardContent>
+            {motion.map((item) => (
+              <Item key={item.rule}>
+                <ItemContent>
+                  <ItemTitle className="whitespace-normal">{item.rule}</ItemTitle>
+                  <ItemDescription>{item.detail}</ItemDescription>
+                </ItemContent>
+              </Item>
+            ))}
+          </CardContent>
+        </Card>
       </DocSection>
 
       <Pager previous={pages[index - 1]} next={pages[index + 1]} />

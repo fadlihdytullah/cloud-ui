@@ -1,6 +1,8 @@
 import { ArrowRightIcon, LayersIcon, MousePointerClickIcon, SquareDashedMousePointerIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { Command, DocPage, DocSection } from "./doc"
@@ -31,12 +33,16 @@ export default function Page() {
     >
       <ul className="grid gap-3 sm:grid-cols-3">
         {principles.map((item) => (
-          <li key={item.title} className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-            <span className="grid size-8 place-items-center rounded-md bg-foreground/10">
-              <item.icon aria-hidden className="size-4" />
-            </span>
-            <span className="text-sm font-medium">{item.title}</span>
-            <span className="text-xs leading-5 text-muted-foreground">{item.text}</span>
+          <li key={item.title} className="contents">
+            <Card>
+              <CardHeader className="gap-1">
+                <span className="mb-1 grid size-8 place-items-center rounded-md bg-foreground/10">
+                  <item.icon aria-hidden className="size-4" />
+                </span>
+                <CardTitle>{item.title}</CardTitle>
+                <CardDescription className="leading-5">{item.text}</CardDescription>
+              </CardHeader>
+            </Card>
           </li>
         ))}
       </ul>
@@ -78,23 +84,26 @@ export default function Page() {
       </DocSection>
 
       <DocSection id="blocks" title="Blocks" description="Whole screens. They install into components/blocks; each page shows one live on a desktop, tablet or phone screen.">
-        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-          {blocks.map((item) => (
-            <li key={item.name}>
+        <Card variant="framed">
+          <CardContent>
+            {blocks.map((item) => (
               <AppLink
+                key={item.name}
                 href={`/docs/blocks/${item.name}`}
-                className="group flex items-center gap-3 px-4 py-3 outline-none transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="group block outline-none transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
-                <NavIcon name={item.name} className="size-4 shrink-0 text-muted-foreground" />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-medium">{item.title}</span>
-                  <span className="truncate text-xs text-muted-foreground">{item.description}</span>
-                </span>
-                <ArrowRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+                <Item className="flex-nowrap">
+                  <NavIcon name={item.name} className="size-4 shrink-0 text-muted-foreground" />
+                  <ItemContent>
+                    <ItemTitle>{item.title}</ItemTitle>
+                    <ItemDescription className="truncate">{item.description}</ItemDescription>
+                  </ItemContent>
+                  <ArrowRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+                </Item>
               </AppLink>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </CardContent>
+        </Card>
       </DocSection>
 
       <DocSection id="examples" title="Sample pages" description="A small app built only from the blocks and components above.">

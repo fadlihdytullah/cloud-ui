@@ -116,14 +116,15 @@ function Sidebar({ nav, version, onNavigate }: { nav: NavGroup[]; version: strin
       </nav>
 
       <div className="-mx-2 border-t px-2 pt-2">
-        <a
+        <AppLink
           href="/r/registry.json"
+          target="_blank"
           className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           <BracesIcon aria-hidden className="size-4" />
           <span className="flex-1">Registry JSON</span>
           <ArrowUpRightIcon aria-hidden className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-        </a>
+        </AppLink>
       </div>
     </div>
   )

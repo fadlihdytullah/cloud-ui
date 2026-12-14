@@ -18,3 +18,11 @@
     mask-image: radial-gradient(ellipse 75% 80% at center, transparent 30%, black 95%);
   }
 }
+
+/* Code blocks: shiki writes both theme colours as variables; pick one per mode. */
+pre span {
+  color: var(--shiki-light);
+}
+.dark pre span {
+  color: var(--shiki-dark);
+}

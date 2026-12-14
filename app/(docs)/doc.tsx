@@ -1,8 +1,12 @@
 import type { ReactNode } from "react"
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CodeIcon, XIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
+import { buttonVariants } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Item } from "@/components/ui/item"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 import { CopyButton } from "./copy-button"
 import { Toc } from "./toc"
@@ -68,7 +72,19 @@ export function Command({ children }: { children: string }) {
   )
 }
 
-export function Code({ children, title }: { children: string; title?: string }) {
+const pre =
+  "max-h-[28rem] overflow-auto p-3 font-mono text-xs leading-5 [font-variant-ligatures:none] [scrollbar-color:var(--pressed)_transparent] [scrollbar-width:thin]"
+
+// ponytail: one highlighter for the whole build; colours switch with .dark in globals.css.
+const highlighter = import("shiki").then(({ createHighlighter }) => createHighlighter({ themes: ["github-light-default", "github-dark-default"], langs: ["tsx", "xml"] }))
+
+export async function Code({ children, title }: { children: string; title?: string }) {
+  const html = (await highlighter).codeToHtml(children, {
+    lang: title?.endsWith(".svg") ? "xml" : "tsx",
+    themes: { light: "github-light-default", dark: "github-dark-default" },
+    defaultColor: false,
+    transformers: [{ pre: (node) => void (node.properties = { class: pre }) }],
+  })
   return (
     <div className="overflow-hidden rounded-lg border bg-frame">
       {title && (
@@ -77,9 +93,7 @@ export function Code({ children, title }: { children: string; title?: string }) 
           <CopyButton text={children} />
         </div>
       )}
-      <pre className="max-h-[28rem] overflow-auto p-3 font-mono text-xs leading-5 [font-variant-ligatures:none] [scrollbar-color:var(--pressed)_transparent] [scrollbar-width:thin]">
-        <code>{children}</code>
-      </pre>
+      <div dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   )
 }
@@ -104,7 +118,7 @@ export function ImportCode({ source, from }: { source: string; from: string }) {
 export function SourceDetails({ source, path }: { source: string; path: string }) {
   return (
     <details className="group rounded-lg">
-      <summary className="flex h-8 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <summary className={cn(buttonVariants({ variant: "ghost" }), "w-fit list-none [&::-webkit-details-marker]:hidden")}>
         <span className="group-open:hidden">Show {path.split("/").pop()}</span>
         <span className="hidden group-open:inline">Hide source</span>
       </summary>
@@ -145,5 +159,105 @@ export function Pager({ previous, next }: { previous: Neighbour; next: Neighbour
         <span className="flex-1" />
       )}
     </nav>
+  )
+}
+
+/** A live example with its source one click away. */
+export function Example({ id, title, description, code, children }: { id?: string; title?: string; description?: string; code: string; children: ReactNode }) {
+  return (
+    <div id={id} className="flex scroll-mt-16 flex-col gap-3">
+      {title && (
+        <header className="flex flex-col gap-0.5">
+          <h3 className="text-sm font-semibold">{title}</h3>
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        </header>
+      )}
+      <div className="bg-dots flex min-h-48 items-center justify-center rounded-xl border bg-card p-6 sm:p-10">
+        <div className="flex w-full flex-col items-center">{children}</div>
+      </div>
+      <details className="group -mt-1">
+        <summary className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-fit list-none [&::-webkit-details-marker]:hidden")}>
+          <CodeIcon aria-hidden />
+          <span className="group-open:hidden">View code</span>
+          <span className="hidden group-open:inline">Hide code</span>
+        </summary>
+        <div className="mt-2">
+          <Code title="Example">{code}</Code>
+        </div>
+      </details>
+    </div>
+  )
+}
+
+export type PropRow = [name: string, type: string, defaultValue: string, description: string]
+
+export function PropsTable({ name, base, rows }: { name: string; base?: string; rows: PropRow[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-mono text-sm font-semibold">{name}</h3>
+        {base && (
+          <AppLink href={base} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+            Base UI props
+            <ArrowUpRightIcon aria-hidden className="size-3" />
+          </AppLink>
+        )}
+      </div>
+      {rows.length > 0 ? (
+        <div className="overflow-hidden rounded-lg border bg-card">
+          <Table className="table-fixed">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-28 sm:w-40">Prop</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead className="w-20 sm:w-24">Default</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map(([prop, type, value, description]) => (
+                <TableRow key={prop}>
+                  <TableCell className="align-top font-mono text-xs whitespace-normal [overflow-wrap:anywhere]">{prop}</TableCell>
+                  <TableCell className="align-top whitespace-normal">
+                    <code className="font-mono text-xs text-muted-foreground">{type}</code>
+                    <p className="mt-1 text-xs">{description}</p>
+                  </TableCell>
+                  <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground">{value}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">No props of its own. Everything passes through.</p>
+      )}
+    </div>
+  )
+}
+
+export function Guidelines({ dos, donts }: { dos: string[]; donts: string[] }) {
+  const list = (title: string, items: string[], good: boolean) => (
+    <Card variant="framed">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {items.map((text) => (
+          <Item key={text} className="flex-nowrap items-start">
+            {good ? (
+              <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+            ) : (
+              <XIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
+            )}
+            <span>{text}</span>
+          </Item>
+        ))}
+      </CardContent>
+    </Card>
+  )
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {list("Do", dos, true)}
+      {list("Don't", donts, false)}
+    </div>
   )
 }
