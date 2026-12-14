@@ -313,7 +313,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Table that scrolls sideways on narrow screens.",
+      "description": "Table that scrolls sideways on narrow screens. The framed variant puts the rows on an inset panel.",
       "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils"
@@ -672,6 +672,29 @@
           "path": "registry/blocks/sidebar-shell.tsx",
           "type": "registry:component",
           "target": "@components/blocks/sidebar-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:block",
+      "title": "User menu",
+      "description": "The signed-in account: avatar, name and email, links and Sign out. A row for the sidebar footer or an avatar for a top bar.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/avatar",
+        "@cloud-ui/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/user-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/user-menu.tsx"
         }
       ]
     },

@@ -104,7 +104,7 @@ Blocks come with the primitives they use. They need `lib/ui-router.tsx` from you
   tabs={[{ label: "Projects", href: "/projects" }]}
   subNav={[{ label: "Workspace", items: [{ label: "General", href: "/settings" }] }]}
   searchItems={[{ label: "Projects", href: "/projects" }]}
-  actions={<Button size="sm">Invite</Button>}
+  actions={<UserMenu variant="avatar" user={user} onSignOut={signOut} />}
 >
   {children}
 </AppShell>
@@ -119,13 +119,15 @@ Blocks come with the primitives they use. They need `lib/ui-router.tsx` from you
     { items: [{ label: "Dashboard", href: "/", icon: <HomeIcon /> }] },
     { label: "Sales", items: [{ label: "Customers", href: "/customers", icon: <UsersIcon />, badge: 128 }] },
   ]}
-  footer={<UserMenu />}
+  footer={<UserMenu user={user} items={[{ label: "Settings", href: "/settings" }]} onSignOut={signOut} />}
   breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: "Oru Studio" }]}
   actions={<Button variant="primary">New invoice</Button>}
 >
   {children}
 </SidebarShell>
 ```
+
+- `user-menu`: the signed-in account. `variant="row"` (default) shows avatar, name and email for the sidebar footer; `variant="avatar"` is the avatar alone for a top bar. `items` are links; `onSignOut` runs your sign-out, for example `() => router.post(logout())` in Laravel.
 
 - `data-table`: sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
 

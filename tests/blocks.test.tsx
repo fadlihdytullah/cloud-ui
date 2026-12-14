@@ -11,6 +11,7 @@ import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
+import { UserMenu } from "@/registry/blocks/user-menu"
 import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
@@ -434,6 +435,29 @@ describe("settings form", () => {
   })
 })
 
+describe("user menu", () => {
+  const user = { name: "Rani Wulandari", email: "rani@harbor.example" }
+
+  it("shows the account in the row and signs out from the menu", async () => {
+    const onSignOut = vi.fn()
+    const events = userEvent.setup()
+    render(<UserMenu user={user} items={[{ label: "Settings", href: "/settings" }]} onSignOut={onSignOut} />)
+    expect(screen.getByText("rani@harbor.example")).toBeTruthy()
+    await events.click(screen.getByRole("button", { name: /Rani Wulandari/ }))
+    expect((await screen.findByRole("menuitem", { name: "Settings" })).getAttribute("href")).toBe("/settings")
+    await events.click(screen.getByRole("menuitem", { name: "Sign out" }))
+    expect(onSignOut).toHaveBeenCalledOnce()
+  })
+
+  it("names the avatar trigger and hides Sign out without a handler", async () => {
+    const events = userEvent.setup()
+    render(<UserMenu variant="avatar" user={user} items={[{ label: "Settings", href: "/settings" }]} />)
+    await events.click(screen.getByRole("button", { name: "Account: Rani Wulandari" }))
+    await screen.findByRole("menuitem", { name: "Settings" })
+    expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull()
+  })
+})
+
 describe("login form", () => {
   const email = () => screen.getByLabelText<HTMLInputElement>("Email")
   const password = () => screen.getByLabelText<HTMLInputElement>("Password")
@@ -527,7 +551,7 @@ describe("login form", () => {
 describe("block install paths", () => {
   it("keeps every block in its own folder so it never replaces an app's file", () => {
     const blocks = registry.items.filter((item) => item.type === "registry:block")
-    expect(blocks).toHaveLength(5)
+    expect(blocks).toHaveLength(6)
     for (const { name, files = [] } of blocks)
       expect((files[0] as { target?: string }).target).toBe(`@components/blocks/${name}.tsx`)
   })

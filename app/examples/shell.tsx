@@ -2,8 +2,11 @@
 
 import type { ReactNode } from "react"
 
-import { AppLink } from "@/lib/ui-router"
+import { BellIcon } from "lucide-react"
+
+import { AppLink, useNavigate } from "@/lib/ui-router"
 import { AppShell, type NavSection } from "@/registry/blocks/app-shell"
+import { UserMenu } from "@/registry/blocks/user-menu"
 
 import { CloudLogo } from "../(docs)/logo"
 import { ThemeToggle } from "../theme-toggle"
@@ -36,6 +39,7 @@ const teams = [
 const searchItems = [...tabs, ...settingsNav.flatMap((section) => section.items).slice(1)]
 
 export function ExampleShell({ subNav, children }: { subNav?: NavSection[]; children: ReactNode }) {
+  const navigate = useNavigate()
   return (
     <AppShell
       brand={
@@ -51,7 +55,17 @@ export function ExampleShell({ subNav, children }: { subNav?: NavSection[]; chil
       tabs={tabs}
       subNav={subNav}
       searchItems={searchItems}
-      actions={<ThemeToggle />}
+      actions={
+        <>
+          <ThemeToggle />
+          <UserMenu
+            variant="avatar"
+            user={{ name: "Rani Wulandari", email: "rani@harbor.example" }}
+            items={[{ label: "Notifications", href: `${root}/settings/notifications`, icon: <BellIcon /> }]}
+            onSignOut={() => navigate(`${root}/sign-in`)}
+          />
+        </>
+      }
     >
       {children}
     </AppShell>

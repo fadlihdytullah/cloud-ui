@@ -6,7 +6,7 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 1. Check the registry before writing any component. With the `shadcn` MCP server: `list_items_in_registries` or `search_items_in_registries` for `@cloud-ui`, then `view_items_in_registries` to read an item's code and props. Without it: `npx shadcn@latest search @cloud-ui`.
 2. Add what you need, always with the namespace: `npx shadcn@latest add @cloud-ui/<name>`. A bare name such as `add button` installs the official shadcn component over this one.
-3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton or description list, and no hand-made app frame, sidebar, data table, settings form or login form.
+3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton or description list, and no hand-made app frame, sidebar, account menu, data table, settings form or login form.
 4. Something the registry lacks: use the native element with semantic tokens. Do not add it from `@shadcn`. Only hidden and file inputs stay native.
 5. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
 
@@ -17,7 +17,11 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 - Colour is rare: cobalt `primary` for focus, selection and switches (the main action is the solid `primary` button, not a coloured one); `success`, `warning`, `destructive` for status only.
 - No hex, `rgb()` or palette classes such as `bg-blue-500` or `text-zinc-400`.
 - Dark mode is the `dark` class on `<html>`. Tokens switch on their own, so do not write `dark:` colour overrides.
-- The font is Inter, already set as `font-sans`.
+- The font is Inter, already set as `font-sans`. Pick the type role, not a size:
+  - page title (the h1, once per page) `text-xl font-semibold tracking-tight`; stat `text-2xl font-semibold tracking-tight tabular-nums`;
+  - section heading, dialog and sheet title `text-md font-semibold`; card title `text-sm font-semibold`;
+  - label `text-sm font-medium`; body `text-sm`; caption `text-xs text-muted-foreground`.
+  - Numbers use `tabular-nums` and align right. No `font-bold`, `text-base` or `text-lg`, no ALL CAPS or Title Case; sentence case everywhere.
 - Radius: controls and items `rounded-md` (`rounded-sm` for small buttons, checkboxes and items inside a popup); surfaces and popups `rounded-lg`; dialogs and frames `rounded-xl`.
 - Focus: fields swap to a `border-ring` with `ring-1`; standalone controls use `outline-2 outline-offset-2 outline-ring`; items inside a list or group use `-outline-offset-2`.
 - Motion is built in: 150ms with the `ease-out` curve, popups scale from 0.97 at their trigger, sheets use `ease-drawer`. Do not add `transition-all`, `ease-in` or durations over 300ms. Reduced motion is handled by the base theme.
@@ -40,7 +44,8 @@ Blocks live in `components/blocks/`; import them from `@/components/blocks/<name
 Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<name>`.
 
 - `app-shell`: the app frame with top tabs, for apps with a few areas. Pass `breadcrumbs`, `tabs`, `subNav` and `searchItems` from the app; never write menu items into the block file.
-- `sidebar-shell`: the app frame with a left sidebar, for apps with many sections (CRM, admin). Pass `nav` as sections of `{ label, href, icon, badge }`, plus `brand`, `footer` (account menu), `breadcrumbs` and `actions`. Use one shell per app, not both.
+- `sidebar-shell`: the app frame with a left sidebar, for apps with many sections (CRM, admin). Pass `nav` as sections of `{ label, href, icon, badge }`, plus `brand`, `footer` (the `user-menu` block), `breadcrumbs` and `actions`. Use one shell per app, not both.
+- `user-menu`: the signed-in account menu. Put it in `sidebar-shell`'s `footer` (default `row`) or `app-shell`'s `actions` (`variant="avatar"`). Pass `user`, link `items` and `onSignOut`; sign-out is a POST in the app (Laravel `router.post(logout())`), never a link.
 - `data-table`: pass the current `page`, `sort` and `filters` from the URL and let the server query. Do not sort or filter rows in the browser. In Next.js declare `columns` in a client component.
 - `settings-form`: one `SettingsForm` per save action. Put fields in `SettingsSection` (one grouped card) as `SettingsRow` (label and description left, control right). A page with one section leaves out its `title`. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
 - `login-form`: put auth in the app's `onSubmit`, never in the block. Return the request's promise from `onSubmit` so the button stays disabled until it ends.
@@ -62,6 +67,7 @@ Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<n
 - `Alert` sits in the page for a lasting state (overdue, read-only). A toast is for the result of an action. `Empty` replaces a list or table with no rows and offers the next step.
 - Show `Skeleton` only while data loads, in the shape of the content. Wrap the group in `role="status"` with an `aria-label`.
 - Every password field uses `PasswordInput`, which has a Show/Hide toggle. A new-password field adds `PasswordRules`, and can add `PasswordMeter`. The server enforces the same rules; pass custom `rules` to both if yours differ. Use `autoComplete="current-password"` to sign in and `"new-password"` to sign up or reset.
+- `Table variant="framed"` for a table that stands on its own in a page: header on the frame, rows on an inset panel. Inside a card or a data table use the default variant.
 - `DescriptionList` with `DescriptionItem` for read-only record details; `SettingsRow` is for editable settings.
 - A titled list of rows (usage, resources, members) is `Card variant="framed"`: `CardHeader` with `CardTitle`, `CardDescription` and `CardAction` on the frame, and `CardContent` as the inset that holds `Item` rows (`ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`) or an `Empty` with `className="border-0"`. A plain `Card` is for one standalone block of content.
 - `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group`.

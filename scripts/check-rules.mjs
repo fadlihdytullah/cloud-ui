@@ -29,7 +29,7 @@ const appRules = [
   ],
   [
     "component the registry has, add it from @cloud-ui",
-    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|DataTable|SettingsForm|LoginForm)\b/,
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm)\b/,
   ],
 ]
 

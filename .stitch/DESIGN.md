@@ -71,7 +71,13 @@ typography:
     fontWeight: '600'
     lineHeight: 32px
     letterSpacing: -0.025em
-  section-title:
+  section-heading:
+    fontFamily: Inter
+    fontSize: 15px
+    fontWeight: '600'
+    lineHeight: 22px
+    letterSpacing: '0'
+  card-title:
     fontFamily: Inter
     fontSize: 13px
     fontWeight: '600'
@@ -161,7 +167,8 @@ One family: **Inter** (variable), a neutral grotesque with a tall x-height that 
 |:--|:--|:--|:--|
 | Page title | 20 / 28px, tracking -0.025em | 600 | One per page, left aligned with an optional muted description below |
 | Stat | 24 / 32px, tracking -0.025em, tabular numbers | 600 | Dashboard numbers, revenue |
-| Section / card title | 13 / 20px | 600 | Card headers, settings sections, dialog titles |
+| Section heading | 15 / 22px | 600 | Page sections, dialog and sheet titles |
+| Card title | 13 / 20px | 600 | Card headers, settings sections |
 | Body & controls | 13 / 20px | 440 | Default text, table cells, inputs |
 | Label | 13 / 20px | 530 | Buttons, row titles, field labels |
 | Caption | 12 / 16px | 440, muted | Descriptions, metadata, timestamps |
@@ -184,12 +191,14 @@ Every button presses down to 97% scale. Hover colour changes are instant; the pr
 ### Cards & Framed Lists
 - **Card** — 8px radius, Soft Card Grey fill, hairline border, no shadow, 16px padding.
 - **Framed card** — the signature container for titled lists (settings sections, usage, resources, activity). A 12px-radius outer frame in Soft Card Grey holds the header (title, muted description, an action or total on the right); below it, inset by 4px, sits a raised 8px-radius panel (white in light mode, a step lighter than the frame in dark) with its own hairline border and the faintest shadow, so the panel reads as lifted in both themes. Rows inside are separated by full-width hairlines.
+- **Framed table** — the same frame for tables: column headers sit on the 12px outer frame, the rows on the raised inset panel below, separated by hairlines.
 - **Item (row)** — 44px minimum height, 16px side padding: a bold-ish title with muted detail, and a right-aligned value or control in tabular figures.
 - **Empty state** — centred title, one muted sentence, optional action; inside a framed panel it drops its dashed border.
 
 ### Navigation
 - **Top-tab shell** — a Mist Frame chrome with brand, workspace switcher and search on top, text tabs below; the active tab gets a Pressed Wash pill. The page floats inside as a white rounded sheet.
 - **Sidebar shell** — a 240px left rail with grouped sections, small muted group labels, icons at 16px and counts on the right; the active item uses the Pressed Wash. On phones it becomes a sheet.
+- **Account menu** — the signed-in user: avatar, name and email as a row at the foot of the sidebar, or the avatar alone at the right of the top bar. It opens links and Sign out.
 - **Settings sub-nav** — a left list of section links in the same pill style; collapses to a menu button on small screens.
 
 ### Inputs & Forms

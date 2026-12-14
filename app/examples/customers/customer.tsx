@@ -5,7 +5,6 @@ import {
   ChartColumnIcon,
   FilterIcon,
   LayoutDashboardIcon,
-  LogOutIcon,
   MoreHorizontalIcon,
   PackageIcon,
   PlusIcon,
@@ -16,8 +15,9 @@ import {
   UsersIcon,
 } from "lucide-react"
 
-import { AppLink } from "@/lib/ui-router"
+import { AppLink, useNavigate } from "@/lib/ui-router"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
+import { UserMenu } from "@/registry/blocks/user-menu"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   AlertDialog,
@@ -37,7 +37,7 @@ import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
 import { DescriptionItem, DescriptionList } from "@/components/ui/description-list"
 import { Item, ItemActions, ItemContent } from "@/components/ui/item"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLinkItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Empty } from "@/components/ui/empty"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
@@ -407,6 +407,7 @@ function Notes() {
 }
 
 export function Customer() {
+  const navigate = useNavigate()
   return (
     <SidebarShell
       brand={
@@ -417,31 +418,11 @@ export function Customer() {
       }
       nav={nav}
       footer={
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" className="h-auto w-full justify-start gap-2.5 p-1.5 text-left font-normal data-popup-open:bg-pressed" />
-            }
-          >
-            <Avatar className="size-7">
-              <AvatarFallback>{initials("Rani Wulandari")}</AvatarFallback>
-            </Avatar>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium">Rani Wulandari</span>
-              <span className="truncate text-xs text-muted-foreground">rani@harbor.example</span>
-            </span>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" className="w-(--anchor-width)">
-            <DropdownMenuLinkItem render={<AppLink href="/examples/settings/notifications" />}>
-              <SettingsIcon />
-              Preferences
-            </DropdownMenuLinkItem>
-            <DropdownMenuLinkItem render={<AppLink href="/examples/sign-in" />}>
-              <LogOutIcon />
-              Sign out
-            </DropdownMenuLinkItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <UserMenu
+          user={{ name: "Rani Wulandari", email: "rani@harbor.example" }}
+          items={[{ label: "Preferences", href: "/examples/settings/notifications", icon: <SettingsIcon /> }]}
+          onSignOut={() => navigate("/examples/sign-in")}
+        />
       }
       breadcrumbs={[{ label: "Customers", href: "/examples/customers" }, { label: "Oru Studio" }]}
       actions={
