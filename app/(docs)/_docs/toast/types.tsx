@@ -29,7 +29,7 @@ export default function ToastTypes() {
         >
           Error
         </Button>
-        <Button variant="outline" onClick={() => toast.add({ title: "Invite sent to nadia@harbor.dev" })}>
+        <Button variant="outline" onClick={() => toast.add({ title: "Invite sent to nadia@harbor.example" })}>
           Neutral
         </Button>
       </div>

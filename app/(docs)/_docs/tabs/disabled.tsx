@@ -11,7 +11,7 @@ export default function TabsDisabled() {
         </TabsTrigger>
       </TabsList>
       <TabsContent value="general">Name, region and build settings.</TabsContent>
-      <TabsContent value="domains">harbor.dev and www.harbor.dev.</TabsContent>
+      <TabsContent value="domains">harbor.example and www.harbor.example.</TabsContent>
       <TabsContent value="sso">Available on the Team plan.</TabsContent>
     </Tabs>
   )

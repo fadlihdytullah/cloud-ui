@@ -7,8 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 
 const members = [
-  { name: "Nadia Rahma", initials: "NR", email: "nadia@harbor.dev", role: "Owner" },
-  { name: "Bima Saputra", initials: "BS", email: "bima@harbor.dev", role: "Member" },
+  { name: "Nadia Rahma", initials: "NR", email: "nadia@harbor.example", role: "Owner" },
+  { name: "Bima Saputra", initials: "BS", email: "bima@harbor.example", role: "Member" },
 ]
 
 export default function ItemAvatar() {

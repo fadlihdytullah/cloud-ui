@@ -18,7 +18,7 @@ export default function Page() {
   const [tried, setTried] = useState(false)
   const [creating, setCreating] = useState(false)
   const weak = !passwordRules.every((rule) => rule.test(password))
-  const emailError = !email.trim() ? "Enter your work email." : /^\S+@\S+\.\S+$/.test(email.trim()) ? "" : "Enter an email such as you@company.com."
+  const emailError = !email.trim() ? "Enter your work email." : /^\S+@\S+\.\S+$/.test(email.trim()) ? "" : "Enter an email such as you@company.example."
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -70,7 +70,7 @@ export default function Page() {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@company.com"
+                  placeholder="you@company.example"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                 />

@@ -2,8 +2,15 @@
 
 # Cloud UI
 
-A shadcn registry on [Base UI](https://base-ui.com) for new Laravel Inertia and Next.js apps (React 19, Tailwind v4).
-This repo is both the preview site and the registry: `/r/*.json` and the preview are built from the same files in `registry/`.
+An open-source shadcn registry on [Base UI](https://base-ui.com) for Laravel Inertia and Next.js apps (React 19, Tailwind v4). MIT licensed.
+
+You copy the code into your app with the shadcn CLI and own it from there. There is no npm package to keep up with.
+
+- 28 components and 6 page blocks (app shells, user menu, data table, settings form, login form) in one quiet, compact visual language, light and dark.
+- One router adapter (`lib/ui-router.tsx`) is the only file that differs between Next.js and Laravel.
+- Made for AI agents: an `AGENTS.md` rulebook ships with the preset, every component has examples the shadcn MCP server can pull, and the docs serve `llms.txt`.
+
+This repo is both the docs site and the registry: `/r/*.json` and the docs are built from the same files in `registry/`.
 
 ## Start an app
 
@@ -204,6 +211,16 @@ const form = useForm(workspace)
 />
 ```
 
+## Contributing
+
+Issues and pull requests are welcome.
+
+1. Fork, branch from `main`, and run `pnpm install && pnpm dev`.
+2. Keep to the rules `pnpm check` enforces: semantic tokens only, Base UI `render` instead of a slot prop, navigation through `ui-router`, and no transition over 300 ms.
+3. A new component touches eight places (file, catalogue, demo, docs, icon, tests, README, `AGENTS.md`). `CLAUDE.md` lists them, so an AI agent can do it too.
+4. Write commits as [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`): release-please turns them into the changelog.
+5. Open the pull request against `main`. `pnpm check` must pass, and every box in the data-leak checklist must be ticked, because the repo and its preview are public.
+
 ## Develop
 
 ```bash
@@ -237,14 +254,12 @@ GitHub Actions runs the same command plus `pnpm audit`.
 
 When connecting the Vercel project, set `ENABLE_EXPERIMENTAL_COREPACK=1` so the build uses the pnpm version in `package.json`. Without it Vercel falls back to an older pnpm that may ignore the lockfile.
 
-Go public only after the data-leak checklist in the pull request template passes for the whole history.
-
 ## If the hosted registry is down
 
 Serve it from a clone:
 
 ```bash
-git clone <this repo> cloud-ui && cd cloud-ui
+git clone https://github.com/fadlihdytullah/cloud-ui.git && cd cloud-ui
 pnpm install && pnpm build && pnpm start
 ```
 
@@ -258,3 +273,11 @@ In the app, point `registries["@cloud-ui"]` in `components.json` there, and put 
 
 Apps own the code they copied, so a registry rollback changes nothing in a running app.
 An app that already pulled a broken item pulls the fixed one again and reviews the diff.
+
+## Credits
+
+Built on [Base UI](https://base-ui.com), the [shadcn CLI and registry](https://ui.shadcn.com), [Tailwind CSS](https://tailwindcss.com), [Lucide](https://lucide.dev) icons and the [Inter](https://rsms.me/inter/) typeface.
+
+## License
+
+[MIT](LICENSE). Code you copy into your app is yours to change.

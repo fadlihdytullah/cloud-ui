@@ -11,7 +11,7 @@ export default function AlertFormError() {
       </Alert>
       <Field invalid>
         <FieldLabel>Email</FieldLabel>
-        <Input type="email" defaultValue="rani@harbor.store" />
+        <Input type="email" defaultValue="rani@shop.harbor.example" />
       </Field>
       <Button type="button" variant="primary">
         Sign in

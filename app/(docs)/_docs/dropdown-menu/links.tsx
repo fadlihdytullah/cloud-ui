@@ -22,7 +22,7 @@ export default function DropdownMenuLinks() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>nadia@harbor.dev</DropdownMenuLabel>
+          <DropdownMenuLabel>nadia@harbor.example</DropdownMenuLabel>
           <DropdownMenuLinkItem render={<AppLink href="#links" />}>Profile</DropdownMenuLinkItem>
           <DropdownMenuLinkItem render={<AppLink href="#links" />}>Billing</DropdownMenuLinkItem>
         </DropdownMenuGroup>

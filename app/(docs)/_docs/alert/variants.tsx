@@ -9,7 +9,7 @@ export default function AlertVariants() {
       </Alert>
       <Alert variant="success">
         <AlertTitle>Domain verified</AlertTitle>
-        <AlertDescription>harbor.store now points to this project.</AlertDescription>
+        <AlertDescription>shop.harbor.example now points to this project.</AlertDescription>
       </Alert>
       <Alert variant="warning">
         <AlertTitle>90% of your bandwidth is used</AlertTitle>
