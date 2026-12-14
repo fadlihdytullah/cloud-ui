@@ -63,6 +63,10 @@ The rules are in `AGENTS.md`. Claude Code reads `CLAUDE.md`, so add one with the
 
 Then ask it "which components does @cloud-ui have?" to confirm it sees them.
 
+Every component has examples the agent can pull: `<name>-demo`, plus `<name>-demo-<case>` (for example `@cloud-ui/dialog-demo-controlled`). They are the docs examples, built from `app/(docs)/_docs`.
+
+Agents without MCP can read `/llms.txt`, or `/llms-full.txt` for the rules and every component's usage, guidelines and examples in one file.
+
 ## Add components
 
 ```bash

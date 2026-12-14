@@ -30,6 +30,7 @@ pnpm registry:build      # regenerate public/r and app/tokens.generated.css only
 - Preview site:
   - `app/(docs)/` is the docs shell; its nav is derived from `registry.json`.
   - `app/demos.tsx` holds one demo per primitive (`data-demo`).
+  - `app/(docs)/_docs/<name>/` holds each component's docs: example files plus `index.ts` (usage, API, guidelines). `build-registry.mjs` also publishes every example as a `registry:example` item (`<name>-demo`, `<name>-demo-<slug>`), and `app/llms-full.txt` serves them as text.
   - `app/blocks/*/preview.tsx` renders blocks (`data-block`).
   - `app/examples/*` are full sample pages, shown in docs inside an iframe "virtual screen" (`app/(docs)/screen.tsx`).
   - `scripts/check-preview.mjs` fails the build if any primitive or block marker renders empty.

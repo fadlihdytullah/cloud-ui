@@ -5,6 +5,7 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 ## Before writing UI
 
 1. Check the registry before writing any component. With the `shadcn` MCP server: `list_items_in_registries` or `search_items_in_registries` for `@cloud-ui`, then `view_items_in_registries` to read an item's code and props. Without it: `npx shadcn@latest search @cloud-ui`.
+   Every component has a working example: `get_item_examples_from_registries` for `<name>-demo` (or `npx shadcn@latest view @cloud-ui/<name>-demo`), and more as `<name>-demo-<case>`. Copy its composition instead of guessing.
 2. Add what you need, always with the namespace: `npx shadcn@latest add @cloud-ui/<name>`. A bare name such as `add button` installs the official shadcn component over this one.
 3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton or description list, and no hand-made app frame, sidebar, account menu, data table, settings form or login form.
 4. Something the registry lacks: use the native element with semantic tokens. Do not add it from `@shadcn`. Only hidden and file inputs stay native.
