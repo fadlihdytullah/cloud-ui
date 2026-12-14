@@ -1,23 +1,45 @@
 "use client"
 
-import { useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Item, ItemActions, ItemContent } from "@/components/ui/item"
 
 const isNextRedirect = (reason: unknown) =>
   String((reason as { digest?: unknown } | null)?.digest).startsWith("NEXT_REDIRECT")
 
-function SettingsSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function SettingsSection({ title, description, children }: { title?: string; description?: string; children: ReactNode }) {
+  const id = useId()
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">{children}</CardContent>
+    <Card variant="framed" role={title ? "region" : undefined} aria-labelledby={title ? id : undefined}>
+      {(title || description) && (
+        <CardHeader>
+          <CardTitle id={id} role="heading" aria-level={2}>
+            {title}
+          </CardTitle>
+          {description && <CardDescription>{description}</CardDescription>}
+        </CardHeader>
+      )}
+      <CardContent>{children}</CardContent>
     </Card>
+  )
+}
+
+// A Field around the row wires the label and description to the control (Input, Select, Switch) for screen readers.
+function SettingsRow({ label, description, children }: { label: ReactNode; description?: ReactNode; children: ReactNode }) {
+  return (
+    <Item data-slot="settings-row" className="gap-x-6">
+      <Field className="contents">
+        <ItemContent>
+          <FieldLabel>{label}</FieldLabel>
+          {description && <FieldDescription>{description}</FieldDescription>}
+        </ItemContent>
+        <ItemActions className="max-sm:grow">{children}</ItemActions>
+      </Field>
+    </Item>
   )
 }
 
@@ -34,7 +56,7 @@ function SettingsForm({ dirty, saving, error, onSave, onCancel, className, child
     <form
       method="post"
       {...props}
-      className={cn("flex flex-col gap-4", className)}
+      className={cn("flex flex-col gap-8", className)}
       onSubmit={(event) => {
         event.preventDefault()
         if (dirty && !saving) onSave()
@@ -43,19 +65,23 @@ function SettingsForm({ dirty, saving, error, onSave, onCancel, className, child
       {children}
       {dirty && (
         <div data-slot="save-bar" role="region" aria-label="Unsaved changes" className="dark sticky bottom-4 z-10">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg">
+          <div className="mx-auto flex w-full max-w-xl flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-popover py-2 pr-2 pl-4 text-sm text-popover-foreground shadow-lg">
             {error ? (
-              <p role="alert" className="text-destructive">
+              <p role="alert" className="flex items-center gap-2 text-destructive">
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-destructive" />
                 {error}
               </p>
             ) : (
-              <p>You have unsaved changes.</p>
+              <p className="flex items-center gap-2">
+                <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
+                Unsaved changes
+              </p>
             )}
-            <div className="ml-auto flex gap-2">
-              <Button variant="ghost" size="sm" disabled={saving} onClick={onCancel}>
+            <div className="ml-auto flex gap-1.5">
+              <Button variant="ghost" disabled={saving} onClick={onCancel}>
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={saving}>
+              <Button type="submit" variant="primary" disabled={saving}>
                 {saving ? "Saving…" : "Save changes"}
               </Button>
             </div>
@@ -111,4 +137,4 @@ function useSettingsForm<Values extends Record<string, unknown>>(
   }
 }
 
-export { SettingsForm, SettingsSection, useSettingsForm }
+export { SettingsForm, SettingsRow, SettingsSection, useSettingsForm }

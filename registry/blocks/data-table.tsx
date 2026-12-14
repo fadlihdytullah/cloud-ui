@@ -1,12 +1,13 @@
 "use client"
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react"
-import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon, SearchIcon } from "lucide-react"
 
 import { AppLink, useActivePath, useNavigate } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
@@ -65,14 +66,19 @@ function SearchBox({
   return (
     <form
       role="search"
-      className="w-full sm:w-64"
+      className="relative w-full sm:w-64"
       onSubmit={(event: FormEvent) => {
         event.preventDefault()
         onSearch(draft.trim())
       }}
     >
+      <SearchIcon
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+      />
       <Input
         type="search"
+        className="pl-8"
         enterKeyHint="search"
         aria-label={placeholder}
         placeholder={placeholder}
@@ -118,7 +124,7 @@ function DataTable<Row>({
 
   const message = (children: ReactNode) => (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns.length} className="py-10 text-center whitespace-normal">
+      <TableCell colSpan={columns.length} className="h-auto py-12 text-center whitespace-normal">
         <div className="flex flex-col items-center gap-2 text-muted-foreground">{children}</div>
       </TableCell>
     </TableRow>
@@ -130,7 +136,7 @@ function DataTable<Row>({
         <TableRow key={index} aria-hidden className="hover:bg-transparent">
           {columns.map((column) => (
             <TableCell key={column.key}>
-              <span className="block h-4 animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
+              <Skeleton className="h-3.5 max-w-32 rounded-sm" />
             </TableCell>
           ))}
         </TableRow>
@@ -217,7 +223,7 @@ function DataTable<Row>({
         })}
         {filtered && clearLink}
       </div>
-      <div className="rounded-lg border bg-card">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <Table aria-label={label} aria-busy={loading || undefined}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -232,7 +238,7 @@ function DataTable<Row>({
                         href={href({ sort: next })}
                         preserveScroll
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                          "inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                           direction && "text-foreground"
                         )}
                       >
@@ -254,34 +260,41 @@ function DataTable<Row>({
         {loading ? "Loading results" : ""}
       </p>
       {!loading && !error && rows.length > 0 && (
-        <nav aria-label="Pagination" className="flex items-center justify-between gap-3 text-sm">
-          <p className="text-muted-foreground tabular-nums">
+        <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground tabular-nums">
             {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + rows.length} of {total}
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             {[
               { text: "Previous", to: page - 1, enabled: page > 1 },
               { text: "Next", to: page + 1, enabled: page < lastPage },
-            ].map(({ text, to, enabled }) =>
-              enabled ? (
-                <AppLink
-                  key={text}
-                  href={href({ page: to })}
-                  preserveScroll
-                  className={buttonVariants({ variant: "outline", size: "sm" })}
-                >
-                  {text}
+            ].map(({ text, to, enabled }) => {
+              const content =
+                text === "Previous" ? (
+                  <>
+                    <ChevronLeftIcon aria-hidden />
+                    {text}
+                  </>
+                ) : (
+                  <>
+                    {text}
+                    <ChevronRightIcon aria-hidden />
+                  </>
+                )
+              return enabled ? (
+                <AppLink key={text} href={href({ page: to })} preserveScroll className={buttonVariants({ variant: "outline" })}>
+                  {content}
                 </AppLink>
               ) : (
                 <span
                   key={text}
                   aria-disabled="true"
-                  className={buttonVariants({ variant: "outline", size: "sm", className: "pointer-events-none opacity-50" })}
+                  className={buttonVariants({ variant: "outline", className: "pointer-events-none opacity-40" })}
                 >
-                  {text}
+                  {content}
                 </span>
               )
-            )}
+            })}
           </div>
         </nav>
       )}

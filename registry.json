@@ -65,7 +65,8 @@
         },
         "registries": {
           "@cloud-ui": "__REGISTRY_URL__/r/{name}.json"
-        }
+        },
+        "rsc": true
       },
       "files": [
         {
@@ -87,7 +88,7 @@
       "name": "ui-router-next",
       "type": "registry:lib",
       "title": "ui-router for Next.js",
-      "description": "AppLink and useActivePath for Next.js.",
+      "description": "AppLink, useActivePath and useNavigate for Next.js.",
       "files": [
         {
           "path": "registry/adapters/next/ui-router.tsx",
@@ -99,7 +100,7 @@
       "name": "ui-router-inertia",
       "type": "registry:lib",
       "title": "ui-router for Laravel Inertia",
-      "description": "AppLink and useActivePath for Laravel Inertia.",
+      "description": "AppLink, useActivePath and useNavigate for Laravel Inertia.",
       "files": [
         {
           "path": "registry/adapters/inertia/ui-router.tsx",
@@ -219,7 +220,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Bordered surface with header, content and footer.",
+      "description": "Bordered surface with header, content and footer. The framed variant holds an inset list of rows.",
       "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils"
@@ -252,6 +253,26 @@
       ]
     },
     {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Panel that slides in from a screen edge, with focus trap.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown menu",
@@ -274,7 +295,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Underlined horizontal tabs.",
+      "description": "Tabs that switch panels in place; the active one sits on a pill.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -292,7 +313,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Table that scrolls sideways on narrow screens.",
+      "description": "Table that scrolls sideways on narrow screens. The framed variant puts the rows on an inset panel.",
       "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils"
@@ -343,6 +364,272 @@
       ]
     },
     {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, help text and error for one control, wired for screen readers.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Multi-line text that grows with its content.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password input",
+      "description": "Password field with show and hide, a rule checklist and a strength meter.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/password-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Checkbox with an indeterminate state, and a group for several.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice from a few options that stay visible.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "Confirmation that only closes through its buttons.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable select for long lists.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Floating panel for filters and short forms.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Inline message for information, success, warnings and errors.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Replaces a list or table that has no rows yet, or no results for a search, and offers the next step.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/empty.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description list",
+      "description": "Label and value rows for detail pages.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/description-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item",
+      "description": "A row with a title, muted details and actions or a value on the right.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/item.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Picture with an initials fallback.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Placeholder shape while content loads.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle group",
+      "description": "Segmented control for switching a view or a period.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "app-shell",
       "type": "registry:block",
       "title": "App shell",
@@ -355,13 +642,59 @@
         "@cloud-ui/utils",
         "@cloud-ui/button",
         "@cloud-ui/dialog",
-        "@cloud-ui/dropdown-menu"
+        "@cloud-ui/dropdown-menu",
+        "@cloud-ui/sheet"
       ],
       "files": [
         {
           "path": "registry/blocks/app-shell.tsx",
           "type": "registry:component",
           "target": "@components/blocks/app-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-shell",
+      "type": "registry:block",
+      "title": "Sidebar shell",
+      "description": "Vertical navigation with icons and counts, breadcrumbs, and a drawer on small screens.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/sidebar-shell.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/sidebar-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "user-menu",
+      "type": "registry:block",
+      "title": "User menu",
+      "description": "The signed-in account: avatar, name and email, links and Sign out. A row for the sidebar footer or an avatar for a top bar.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/avatar",
+        "@cloud-ui/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/user-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/user-menu.tsx"
         }
       ]
     },
@@ -378,9 +711,10 @@
         "@cloud-ui/button",
         "@cloud-ui/input",
         "@cloud-ui/select",
-        "@cloud-ui/table"
+        "@cloud-ui/table",
+        "@cloud-ui/skeleton"
       ],
-      "docs": "Needs useNavigate from ui-router. If your lib/ui-router.tsx has none, run: npx shadcn@latest add @cloud-ui/ui-router-next --overwrite (or ui-router-inertia).",
+      "docs": "Only for apps set up before v1.1.0, whose lib/ui-router.tsx has no useNavigate: npx shadcn@latest add @cloud-ui/ui-router-next --overwrite (or ui-router-inertia).",
       "files": [
         {
           "path": "registry/blocks/data-table.tsx",
@@ -397,7 +731,9 @@
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
-        "@cloud-ui/card"
+        "@cloud-ui/card",
+        "@cloud-ui/field",
+        "@cloud-ui/item"
       ],
       "files": [
         {
@@ -415,9 +751,11 @@
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
-        "@cloud-ui/card",
         "@cloud-ui/input",
-        "@cloud-ui/switch"
+        "@cloud-ui/checkbox",
+        "@cloud-ui/password-input",
+        "@cloud-ui/alert",
+        "@cloud-ui/field"
       ],
       "files": [
         {

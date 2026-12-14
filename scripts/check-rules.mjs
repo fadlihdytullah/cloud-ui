@@ -11,26 +11,55 @@ const rules = [
   ],
   ["raw link, use AppLink from @/lib/ui-router", /<a(?=[\s>]|$)/, /^registry\/adapters\//],
   ["asChild is Radix, Base UI uses render", /\basChild\b/],
+  ["motion: transition named properties, ease-out, 300ms at most", /\btransition-all\b|\bease-in\b(?!-)|\bease-linear\b|\bduration-(?:[4-9]\d\d|\d{4})\b/],
   ["Radix is not allowed, Base UI only", /from ["'](?:@radix-ui\/|radix-ui)/],
   ["framework router outside ui-router, import @/lib/ui-router", /from ["'](?:next\/(?:link|navigation|router)|@inertiajs\/)/, /^registry\/adapters\//],
 ]
 
-const files = readdirSync("registry", { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile() && /\.(tsx?|css)$/.test(entry.name))
-  .map((entry) => join(entry.parentPath, entry.name))
+const appRules = [
+  ...rules.filter(([message]) => !message.startsWith("framework router")),
+  ["hardcoded colour, use a semantic token", /\b(?:oklch|oklab|lch|lab)\(/, /\.css$/],
+  [
+    "framework router, import @/lib/ui-router",
+    /from\s*["']next\/(?:link|router)["']|\b(?:useRouter|usePathname)\b[^;"']*?from\s*["']next\/navigation["']|\bLink\b[^;"']*?from\s*["']@inertiajs\//,
+  ],
+  [
+    "raw element the registry has, add it from @cloud-ui",
+    /<(?:button|select|table|dialog|textarea)(?=[\s>/])|<input(?=[\s>/])(?!(?:(?!\/>|<\/input>)[\s\S])*?type=["'](?:hidden|file)["'])/,
+  ],
+  [
+    "component the registry has, add it from @cloud-ui",
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm)\b/,
+  ],
+]
 
-const failures = files.flatMap((file) =>
-  readFileSync(file, "utf8")
-    .split("\n")
-    .flatMap((line, index) =>
-      rules
-        .filter(([, pattern, allowed]) => pattern.test(line) && !allowed?.test(file))
-        .map(([message]) => `${file}:${index + 1} ${message}`)
+const [mode, ...appFiles] = process.argv.slice(2)
+const checked = mode === "--app" ? appRules : rules
+if (mode === "--app" && !appFiles.length) {
+  console.error("usage: check-rules.mjs --app <files written for the app, without components/ui, components/blocks and lib>")
+  process.exit(1)
+}
+
+const files =
+  mode === "--app"
+    ? appFiles
+    : readdirSync("registry", { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile() && /\.(tsx?|css)$/.test(entry.name))
+        .map((entry) => join(entry.parentPath, entry.name))
+
+const failures = files.flatMap((file) => {
+  const source = readFileSync(file, "utf8")
+  return checked
+    .filter(([, , allowed]) => !allowed?.test(file))
+    .flatMap(([message, pattern]) =>
+      [...source.matchAll(new RegExp(pattern.source, "g"))].map(
+        (match) => `${file}:${source.slice(0, match.index).split("\n").length} ${message}`
+      )
     )
-)
+})
 
 if (failures.length) {
   console.error(failures.join("\n"))
   process.exit(1)
 }
-console.log(`registry rules: ${files.length} files clean`)
+console.log(`${mode === "--app" ? "app" : "registry"} rules: ${files.length} files clean`)

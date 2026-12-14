@@ -9,7 +9,9 @@ import registry from "@/registry.json"
 import { pageSize, queryInvoices } from "@/app/blocks/data-table/data"
 import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
+import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
+import { UserMenu } from "@/registry/blocks/user-menu"
 import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
@@ -222,11 +224,10 @@ describe("data table", () => {
     expect(screen.queryByRole("link", { name: "Clear filters" })).toBeNull()
   })
 
-  it("draws a border on outline link buttons", () => {
+  it("raises outline link buttons with a hairline ring", () => {
     render(table({}))
     const link = screen.getByRole("link", { name: "Next" })
-    expect(link.classList.contains("border-input")).toBe(true)
-    expect(link.classList.contains("border-transparent")).toBe(false)
+    expect(link.classList.contains("ring-foreground/20")).toBe(true)
   })
 
   it("searches on enter and drops an emptied search", async () => {
@@ -289,6 +290,51 @@ describe("data table", () => {
     expect(first.total).toBeGreaterThan(pageSize)
     expect(queryInvoices({ q: "ORU" }).rows.every((row) => row.customer === "Oru Studio")).toBe(true)
     expect(queryInvoices({ page: "-3", sort: "nope" }).page).toBe(1)
+  })
+})
+
+describe("sidebar shell", () => {
+  const nav = [
+    { items: [{ label: "Overview", href: "/" }] },
+    {
+      label: "Sales",
+      items: [
+        { label: "Customers", href: "/customers", badge: 12 },
+        { label: "Invoices", href: "/invoices" },
+      ],
+    },
+  ]
+
+  it.each([
+    ["/", ["Overview:page"]],
+    ["/customers", ["Customers12:page"]],
+    ["/customers/42", ["Customers12:true"]],
+    ["/customersx", []],
+  ])("marks the active item for %s", (path, expected) => {
+    router.path = path
+    render(<SidebarShell nav={nav}>content</SidebarShell>)
+    expect(currentIn("Main")).toEqual(expected)
+  })
+
+  it("shows breadcrumbs with the last one as the current page", () => {
+    render(
+      <SidebarShell nav={nav} breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: "Oru Studio" }]}>
+        content
+      </SidebarShell>
+    )
+    const crumbs = within(screen.getByRole("navigation", { name: "Breadcrumb" }))
+    expect(crumbs.getByRole("link", { name: "Customers" }).getAttribute("href")).toBe("/customers")
+    expect(crumbs.getByText("Oru Studio").getAttribute("aria-current")).toBe("page")
+  })
+
+  it("opens the menu in a drawer and closes it after navigating", async () => {
+    const user = userEvent.setup()
+    render(<SidebarShell nav={nav}>content</SidebarShell>)
+    await user.click(screen.getByRole("button", { name: "Open menu" }))
+    const drawer = await screen.findByRole("dialog")
+    await user.click(within(drawer).getByRole("link", { name: "Invoices" }))
+    expect(router.visits).toEqual(["/invoices"])
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 })
 
@@ -389,6 +435,29 @@ describe("settings form", () => {
   })
 })
 
+describe("user menu", () => {
+  const user = { name: "Rani Wulandari", email: "rani@harbor.example" }
+
+  it("shows the account in the row and signs out from the menu", async () => {
+    const onSignOut = vi.fn()
+    const events = userEvent.setup()
+    render(<UserMenu user={user} items={[{ label: "Settings", href: "/settings" }]} onSignOut={onSignOut} />)
+    expect(screen.getByText("rani@harbor.example")).toBeTruthy()
+    await events.click(screen.getByRole("button", { name: /Rani Wulandari/ }))
+    expect((await screen.findByRole("menuitem", { name: "Settings" })).getAttribute("href")).toBe("/settings")
+    await events.click(screen.getByRole("menuitem", { name: "Sign out" }))
+    expect(onSignOut).toHaveBeenCalledOnce()
+  })
+
+  it("names the avatar trigger and hides Sign out without a handler", async () => {
+    const events = userEvent.setup()
+    render(<UserMenu variant="avatar" user={user} items={[{ label: "Settings", href: "/settings" }]} />)
+    await events.click(screen.getByRole("button", { name: "Account: Rani Wulandari" }))
+    await screen.findByRole("menuitem", { name: "Settings" })
+    expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull()
+  })
+})
+
 describe("login form", () => {
   const email = () => screen.getByLabelText<HTMLInputElement>("Email")
   const password = () => screen.getByLabelText<HTMLInputElement>("Password")
@@ -405,7 +474,7 @@ describe("login form", () => {
     await fill(user)
     await user.click(button())
     expect(onSubmit).toHaveBeenLastCalledWith({ email: "ana@oru.example", password: "secret", remember: false })
-    await user.click(screen.getByRole("switch", { name: "Keep me signed in" }))
+    await user.click(screen.getByRole("checkbox", { name: "Keep me signed in" }))
     await user.type(password(), "{Enter}")
     expect(onSubmit).toHaveBeenLastCalledWith({ email: "ana@oru.example", password: "secret", remember: true })
     expect(onSubmit).toHaveBeenCalledTimes(2)
@@ -482,7 +551,7 @@ describe("login form", () => {
 describe("block install paths", () => {
   it("keeps every block in its own folder so it never replaces an app's file", () => {
     const blocks = registry.items.filter((item) => item.type === "registry:block")
-    expect(blocks).toHaveLength(4)
+    expect(blocks).toHaveLength(6)
     for (const { name, files = [] } of blocks)
       expect((files[0] as { target?: string }).target).toBe(`@components/blocks/${name}.tsx`)
   })

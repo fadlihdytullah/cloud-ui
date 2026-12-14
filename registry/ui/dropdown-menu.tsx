@@ -9,7 +9,7 @@ const DropdownMenu = MenuPrimitive.Root
 const DropdownMenuGroup = MenuPrimitive.Group
 
 const itemClass =
-  "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-primary data-highlighted:text-primary-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+  "relative flex min-h-7.5 cursor-default items-center gap-2 rounded-sm px-3 text-sm outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-hover max-md:pointer-coarse:min-h-10 [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
 
 function DropdownMenuTrigger(props: MenuPrimitive.Trigger.Props) {
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
@@ -28,7 +28,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none transition-[opacity,scale] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+            "max-h-(--available-height) min-w-44 origin-(--transform-origin) overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg outline-none transition-[opacity,scale] duration-150 ease-out data-ending-style:duration-100 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
             className
           )}
           {...props}
@@ -42,7 +42,7 @@ function DropdownMenuLabel({ className, ...props }: MenuPrimitive.GroupLabel.Pro
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
-      className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", className)}
+      className={cn("px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground", className)}
       {...props}
     />
   )
@@ -59,7 +59,7 @@ function DropdownMenuItem({
       className={cn(
         itemClass,
         variant === "destructive" &&
-          "text-destructive data-highlighted:bg-destructive data-highlighted:text-destructive-foreground",
+          "text-destructive data-highlighted:bg-destructive/10 [&>svg]:text-destructive",
         className
       )}
       {...props}
@@ -83,7 +83,7 @@ function DropdownMenuCheckboxItem({ className, children, ...props }: MenuPrimiti
     <MenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn(itemClass, "pr-8", className)} {...props}>
       {children}
       <MenuPrimitive.CheckboxItemIndicator className="absolute right-2">
-        <CheckIcon />
+        <CheckIcon className="size-3.5" />
       </MenuPrimitive.CheckboxItemIndicator>
     </MenuPrimitive.CheckboxItem>
   )

@@ -1,0 +1,68 @@
+// @vitest-environment node
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
+import { afterAll, describe, expect, it } from "vitest"
+
+import registry from "@/registry.json"
+
+const folder = mkdtempSync(join(tmpdir(), "cloudui-rules-"))
+afterAll(() => rmSync(folder, { recursive: true, force: true }))
+
+function check(source: string) {
+  const file = join(folder, "page.tsx")
+  writeFileSync(file, source)
+  return spawnSync("node", ["scripts/check-rules.mjs", "--app", file], { encoding: "utf8" })
+}
+
+describe("app rule check", () => {
+  it.each([
+    ['<div className="bg-[#0f172a]" />', "hardcoded colour"],
+    ['<p className="text-zinc-500" />', "raw palette class"],
+    ["<DialogTrigger asChild />", "asChild"],
+    ['import Link from "next/link"', "framework router"],
+    ['import { useRouter } from "next/navigation"', "framework router"],
+    ['import { Link, router } from "@inertiajs/react"', "framework router"],
+    ["<button onClick={save}>Save</button>", "raw element"],
+    ["<input\n  value={name} />", "raw element"],
+    ["<table>", "raw element"],
+    ['<input type="checkbox" checked={on} />', "raw element"],
+    ["<textarea rows={3} />", "raw element"],
+    ["function Combobox() {}", "component the registry has"],
+    ["function DataTable() {}", "component the registry has"],
+    ["export const Button = () => null", "component the registry has"],
+    ['import {\n  Link,\n  router,\n} from "@inertiajs/react"', "framework router"],
+    ['import {\n  useRouter,\n} from "next/navigation"', "framework router"],
+    ["<div style={{ color: 'oklch(0.7 0.1 200)' }} />", "hardcoded colour"],
+  ])("rejects %s", (source, message) => {
+    const result = check(source)
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain(message)
+  })
+
+  it("accepts a screen built from the registry", () => {
+    const result = check(`import { redirect, useSearchParams } from "next/navigation"
+import { router } from "@inertiajs/react"
+import { Button } from "@/components/ui/button"
+import { DataTable } from "@/components/blocks/data-table"
+function ProjectTable() {
+  return <form><input
+    name="token"
+    value={token}
+    type="hidden"
+  /><Button className="bg-primary">Save</Button></form>
+}
+`)
+    expect(result.stderr).toBe("")
+    expect(result.status).toBe(0)
+  })
+})
+
+describe("base presets", () => {
+  it("keeps use client lines in Laravel apps, so the CLI does not ask to overwrite untouched files", () => {
+    const preset = registry.items.find((item) => item.name === "base-inertia") as { config?: { rsc?: boolean } }
+    expect(preset.config?.rsc).toBe(true)
+  })
+})
