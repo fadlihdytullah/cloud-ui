@@ -2,6 +2,7 @@ import type { ComponentDoc } from "../types"
 import TableBasic from "./basic"
 import TableEmpty from "./empty"
 import TableFooterExample from "./footer"
+import TableFramed from "./framed"
 import TableSelection from "./selection"
 
 export const table: ComponentDoc = {
@@ -21,6 +22,7 @@ export const table: ComponentDoc = {
 </Table>`,
   examples: [
     { slug: "basic", title: "Basic", Component: TableBasic },
+    { slug: "framed", title: "Framed", description: "The header sits on the frame and the rows on an inset panel, like a framed Card. Use it for a titled table in a page.", Component: TableFramed },
     { slug: "footer", title: "Caption and footer", description: "A total row goes in TableFooter; the caption names the table.", Component: TableFooterExample },
     { slug: "selection", title: "Selectable rows", description: "Set aria-selected on the row and it takes the pressed background.", Component: TableSelection },
     { slug: "empty", title: "No rows", description: "Replace the rows with an Empty that spans every column.", Component: TableEmpty },
@@ -28,7 +30,7 @@ export const table: ComponentDoc = {
   api: [
     {
       name: "Table",
-      rows: [["…table props", "ComponentProps<\"table\">", "", "Wrapped in a div that scrolls sideways on narrow screens. Numbers use tabular figures."]],
+      rows: [["variant", `"default" | "framed"`, `"default"`, "framed draws the frame and the inset panel itself; don't add a border around it."], ["…table props", "ComponentProps<\"table\">", "", "Wrapped in a div that scrolls sideways on narrow screens. Numbers use tabular figures."]],
     },
     {
       name: "TableRow",

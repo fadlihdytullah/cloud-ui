@@ -2,10 +2,23 @@ import type { ComponentProps } from "react"
 
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: ComponentProps<"table">) {
-  return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+// framed: the header sits on the outer frame, the rows on an inset panel drawn behind them (as Card variant="framed").
+const framed = [
+  "relative rounded-xl border bg-card px-1 pb-1",
+  "before:pointer-events-none before:absolute before:inset-x-1 before:top-10 before:bottom-1 before:rounded-lg before:border before:border-border before:bg-inset before:shadow-xs",
+  "[&_th]:h-10 [&_thead_tr]:border-0 [&_thead_tr]:hover:bg-transparent",
+].join(" ")
+
+function Table({ className, variant = "default", ...props }: ComponentProps<"table"> & { variant?: "default" | "framed" }) {
+  const table = (
+    <div data-slot="table-container" className={cn("relative w-full overflow-x-auto", variant === "framed" && "rounded-b-lg")}>
       <table data-slot="table" className={cn("w-full caption-bottom text-sm tabular-nums", className)} {...props} />
+    </div>
+  )
+  if (variant === "default") return table
+  return (
+    <div data-slot="table-frame" data-variant={variant} className={framed}>
+      {table}
     </div>
   )
 }

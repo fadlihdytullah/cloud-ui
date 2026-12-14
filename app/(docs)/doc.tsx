@@ -204,29 +204,27 @@ export function PropsTable({ name, base, rows }: { name: string; base?: string; 
         )}
       </div>
       {rows.length > 0 ? (
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <Table className="table-fixed">
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-28 sm:w-40">Prop</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead className="w-20 sm:w-24">Default</TableHead>
+        <Table variant="framed" className="table-fixed">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-28 sm:w-40">Prop</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead className="w-20 sm:w-24">Default</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map(([prop, type, value, description]) => (
+              <TableRow key={prop}>
+                <TableCell className="align-top font-mono text-xs whitespace-normal [overflow-wrap:anywhere]">{prop}</TableCell>
+                <TableCell className="align-top whitespace-normal">
+                  <code className="font-mono text-xs text-muted-foreground">{type}</code>
+                  <p className="mt-1 text-xs">{description}</p>
+                </TableCell>
+                <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground">{value}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map(([prop, type, value, description]) => (
-                <TableRow key={prop}>
-                  <TableCell className="align-top font-mono text-xs whitespace-normal [overflow-wrap:anywhere]">{prop}</TableCell>
-                  <TableCell className="align-top whitespace-normal">
-                    <code className="font-mono text-xs text-muted-foreground">{type}</code>
-                    <p className="mt-1 text-xs">{description}</p>
-                  </TableCell>
-                  <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground">{value}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       ) : (
         <p className="text-sm text-muted-foreground">No props of its own. Everything passes through.</p>
       )}
