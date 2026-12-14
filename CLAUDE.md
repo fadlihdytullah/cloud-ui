@@ -63,9 +63,9 @@ Touch all of these, or `pnpm check` fails or the docs drift:
 7. the README components table
 8. guidance in `registry/base/AGENTS.md`
 
-A new block touches `registry/blocks/<name>.tsx`, its `registry.json` entry, `app/blocks/<name>/page.tsx` (with `data-block`) and `preview.tsx`, an icon, the name regex in `scripts/check-rules.mjs`, the block count in `tests/blocks.test.tsx`, the README and `registry/base/AGENTS.md`.
+A new block touches `registry/blocks/<name>.tsx`, its `registry.json` entry, `app/blocks/<name>/page.tsx` (with `data-block`) and `preview.tsx`, an icon, the name regex in `scripts/check-rules.mjs`, the block count in `tests/blocks.test.tsx`, the README table, `docs/blocks.md` and `registry/base/AGENTS.md`.
 
-New tokens go in `theme.json` (light and dark) and in the README token list.
+New tokens go in `theme.json` (light and dark).
 
 ## Design conventions (see `.stitch/DESIGN.md` for the full system)
 
