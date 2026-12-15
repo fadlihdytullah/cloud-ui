@@ -43,7 +43,10 @@ export const nav: NavGroup[] = [
   },
   {
     label: "Blocks",
-    items: blocks.map((item) => ({ title: item.title, href: `/docs/blocks/${item.name}`, icon: item.name, description: item.description })),
+    items: [
+      ...blocks.map((item) => ({ title: item.title, href: `/docs/blocks/${item.name}`, icon: item.name, description: item.description })),
+      { title: "Charts", href: "/docs/charts", icon: "chart", description: "Usage, area, bar, line and donut charts." },
+    ],
   },
   { label: "Sample pages", items: examples },
 ]

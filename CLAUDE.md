@@ -32,6 +32,7 @@ pnpm registry:build      # regenerate public/r and app/tokens.generated.css only
   - `app/demos.tsx` holds one demo per primitive (`data-demo`).
   - `app/(docs)/_docs/<name>/` holds each component's docs: example files plus `index.ts` (usage, API, guidelines). `build-registry.mjs` also publishes every example as a `registry:example` item (`<name>-demo`, `<name>-demo-<slug>`), and `app/llms-full.txt` serves them as text.
   - `app/blocks/*/preview.tsx` renders blocks (`data-block`).
+  - Charts live in `registry/charts/` (`@/components/charts/*`) and are listed in `app/(docs)/docs/charts/gallery.ts`; `build-registry.mjs` reads that list and publishes each as `chart-<slug>`. Adding a chart means a file plus a gallery line.
   - Sample pages live in `registry/pages/` (`@/components/pages/*`); `app/examples/*` are thin Next entries for them and `registry/pages/inertia/` the Laravel entries. `build-registry.mjs` publishes each as `<name>-page` and `<name>-page-inertia`. Docs show them inside an iframe "virtual screen" (`app/(docs)/screen.tsx`).
   - `scripts/check-preview.mjs` fails the build if any primitive or block marker renders empty.
 

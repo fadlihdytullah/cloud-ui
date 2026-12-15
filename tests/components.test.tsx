@@ -19,8 +19,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 29 primitives, each with a demo", () => {
-    expect(names).toHaveLength(29)
+  it("has the 34 primitives, each with a demo", () => {
+    expect(names).toHaveLength(34)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 

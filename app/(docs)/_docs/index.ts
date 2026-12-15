@@ -2,8 +2,10 @@ import { alert } from "./alert"
 import { alertDialog } from "./alert-dialog"
 import { avatar } from "./avatar"
 import { badge } from "./badge"
+import { barList } from "./bar-list"
 import { button } from "./button"
 import { card } from "./card"
+import { chart } from "./chart"
 import { checkbox } from "./checkbox"
 import { combobox } from "./combobox"
 import { descriptionList } from "./description-list"
@@ -13,12 +15,14 @@ import { empty } from "./empty"
 import { field } from "./field"
 import { input } from "./input"
 import { item } from "./item"
+import { meter } from "./meter"
 import { passwordInput } from "./password-input"
 import { popover } from "./popover"
 import { radioGroup } from "./radio-group"
 import { select } from "./select"
 import { sheet } from "./sheet"
 import { skeleton } from "./skeleton"
+import { sparkline } from "./sparkline"
 import { switchDoc } from "./switch"
 import { table } from "./table"
 import { tabs } from "./tabs"
@@ -27,6 +31,7 @@ import { fileUpload } from "./file-upload"
 import { toast } from "./toast"
 import { toggleGroup } from "./toggle-group"
 import { tooltip } from "./tooltip"
+import { tracker } from "./tracker"
 import type { ComponentDoc } from "./types"
 
 export const docs: Record<string, ComponentDoc> = {
@@ -34,8 +39,10 @@ export const docs: Record<string, ComponentDoc> = {
   "alert-dialog": alertDialog,
   avatar,
   badge,
+  "bar-list": barList,
   button,
   card,
+  chart,
   checkbox,
   combobox,
   "description-list": descriptionList,
@@ -45,12 +52,14 @@ export const docs: Record<string, ComponentDoc> = {
   field,
   input,
   item,
+  meter,
   "password-input": passwordInput,
   popover,
   "radio-group": radioGroup,
   select,
   sheet,
   skeleton,
+  sparkline,
   "switch": switchDoc,
   table,
   tabs,
@@ -59,4 +68,5 @@ export const docs: Record<string, ComponentDoc> = {
   toast,
   "toggle-group": toggleGroup,
   tooltip,
+  tracker,
 }

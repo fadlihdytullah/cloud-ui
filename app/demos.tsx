@@ -61,6 +61,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast, Toaster } from "@/components/ui/toast"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { Meter } from "@/components/ui/meter"
+import { Sparkline } from "@/components/ui/sparkline"
+import { BarList } from "@/components/ui/bar-list"
+import { Tracker } from "@/components/ui/tracker"
+import ChartArea from "./(docs)/_docs/chart/area"
 
 const regions = [
   { value: "sg", label: "Singapore" },
@@ -514,6 +519,34 @@ export const demos: Record<string, ReactNode> = {
         <Skeleton className="h-3 w-1/3" />
       </div>
     </div>
+  ),
+  chart: <ChartArea />,
+  meter: (
+    <div className="w-full max-w-xs">
+      <Meter label="Bandwidth" value={62} valueText="62 GB of 100 GB" />
+    </div>
+  ),
+  sparkline: <Sparkline data={[42, 48, 45, 53, 51, 58, 62, 60, 67]} aria-label="Requests rising through the day" />,
+  "bar-list": (
+    <BarList
+      className="w-full max-w-md"
+      highlight={0}
+      items={[
+        { name: "harbor-web", value: 182, valueText: "$182" },
+        { name: "billing-api", value: 96, valueText: "$96" },
+        { name: "docs", value: 41, valueText: "$41" },
+      ]}
+    />
+  ),
+  tracker: (
+    <Tracker
+      className="max-w-md"
+      label="Last 30 checks"
+      items={Array.from({ length: 30 }, (_, index) => ({
+        status: index === 21 ? "error" : index === 9 ? "warning" : "ok",
+        label: `Check ${index + 1}`,
+      }))}
+    />
   ),
   "toggle-group": (
     <ToggleGroup aria-label="Period" defaultValue={["30d"]}>
