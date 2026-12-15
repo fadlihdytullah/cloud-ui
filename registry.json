@@ -632,6 +632,94 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Area, bar, line and donut charts on Recharts, styled with the theme.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/chart.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "Quota or usage bar that warns near the limit.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/meter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Sparkline",
+      "description": "A tiny trend line for stat cards and rows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/sparkline.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bar-list",
+      "type": "registry:ui",
+      "title": "Bar list",
+      "description": "Ranked rows with a bar scaled to the largest value.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/bar-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tracker",
+      "type": "registry:ui",
+      "title": "Tracker",
+      "description": "A strip of status bars, one per request or day.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/tooltip"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/tracker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle group",

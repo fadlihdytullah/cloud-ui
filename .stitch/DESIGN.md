@@ -207,6 +207,9 @@ White fields with a 20%-ink border, 6px radius, 28px tall (40px on touch, with 1
 ### Overlays & Feedback
 Menus, selects and popovers are white (Charcoal Card in dark) with a hairline border and a large soft shadow. They grow from 97% scale out of their trigger in 150ms and leave in 100ms; items inside use a slightly smaller 4px radius so the corners nest. Tooltips appear in 100ms, instantly when moving between them. Dialogs scale from the centre over the scrim (200ms in, 150ms out), sheets slide in on a drawer curve (300ms in, 200ms out), and the search palette opens with no animation at all. Toasts stack at the bottom and fly off in the direction they are swiped. With reduced motion, movement is dropped and only fades remain.
 
+### Charts
+Charts sit in a card whose title carries the headline number ("Monthly 86% used") and whose description says what it means ("On pace to hit the limit Dec 18"). Marks are neutral grey by default; one cobalt highlight marks what matters (the peak, the current period, the series that crosses a target). Status colours appear only for state, such as a forecast past the limit, drawn dashed over a hatched area. Gridlines are horizontal hairlines, axes carry no lines, ticks are 12px muted. Lines are 2px, area fills 10%, bars at most 24px with a 4px rounded end, and stacked segments split by a 2px gap. Usage bars and meters show used and left as two pieces with a 2px gap; a request strip shows one small bar per request.
+
 All motion uses one strong ease-out curve (cubic-bezier 0.23, 1, 0.32, 1); nothing runs longer than 300ms. The unsaved-changes bar is always dark, floating at the bottom of a settings form with Cancel and Save.
 
 ## 5. Layout Principles

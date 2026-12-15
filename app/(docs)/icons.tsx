@@ -45,6 +45,10 @@ import {
   RectangleEllipsisIcon,
   UserPlusIcon,
   LayersIcon,
+  ChartAreaIcon,
+  ChartSplineIcon,
+  ChartNoAxesColumnIcon,
+  ChartBarBigIcon,
 } from "lucide-react"
 
 const icons: Record<string, LucideIcon> = {
@@ -85,6 +89,11 @@ const icons: Record<string, LucideIcon> = {
   "item": Rows3Icon,
   "avatar": CircleUserRoundIcon,
   "skeleton": LoaderCircleIcon,
+  "chart": ChartAreaIcon,
+  "meter": GaugeIcon,
+  "sparkline": ChartSplineIcon,
+  "tracker": ChartNoAxesColumnIcon,
+  "bar-list": ChartBarBigIcon,
   "toggle-group": ToggleLeftIcon,
   "sidebar-shell": PanelLeftIcon,
   "user-menu": CircleUserIcon,

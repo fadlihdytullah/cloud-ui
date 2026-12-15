@@ -31,6 +31,9 @@
       "@/components/pages/*": [
         "./registry/pages/*"
       ],
+      "@/components/charts/*": [
+        "./registry/charts/*"
+      ],
       "@/lib/utils": [
         "./registry/lib/utils"
       ],

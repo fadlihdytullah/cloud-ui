@@ -74,6 +74,25 @@ const pages = readdirSync("app/examples", { withFileTypes: true })
   })
 registry.items.push(...pages)
 
+// Charts ship one by one as `chart-{slug}`, listed in the docs gallery.
+const charts = [...readFileSync("app/(docs)/docs/charts/gallery.ts", "utf8").matchAll(/slug: "([^"]+)", category: "[^"]+", title: "([^"]+)", description: "([^"]+)"/g)].map(
+  ([, slug, title, description]) => {
+    const path = `registry/charts/${slug}.tsx`
+    const source = readFileSync(path, "utf8")
+    return {
+      name: `chart-${slug}`,
+      type: "registry:block",
+      title: `Chart: ${title}`,
+      description,
+      dependencies: ["recharts", "lucide-react"].filter((dependency) => source.includes(`"${dependency}"`)),
+      registryDependencies: [...new Set([...source.matchAll(/@\/components\/ui\/([\w-]+)"/g)].map(([, part]) => `@cloud-ui/${part}`))],
+      categories: ["charts"],
+      files: [{ path, type: "registry:component", target: `@components/charts/${slug}.tsx` }],
+    }
+  }
+)
+registry.items.push(...charts)
+
 writeFileSync(".registry.build.json", JSON.stringify(registry, null, 2).replaceAll("__REGISTRY_URL__", url))
 rmSync("public/r", { recursive: true, force: true })
 execFileSync("shadcn", ["build", ".registry.build.json", "--output", "public/r"], { stdio: "inherit" })
