@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0](https://github.com/fadlihdytullah/cloud-ui/compare/v1.2.0...v1.3.0) (2026-12-15)
+
+
+### Features
+
+* **charts:** chart primitives and an OpenCode-inspired chart gallery ([04a0dc2](https://github.com/fadlihdytullah/cloud-ui/commit/04a0dc2cb58a07666a68a9db0b3b65cad15163f4))
+* installable sample pages, file upload and docs viewer ([b48b3f6](https://github.com/fadlihdytullah/cloud-ui/commit/b48b3f69cc9146c8eeb71a1aae85a48e6ddd6331))
+* **sidebar-shell:** collapsible sidebar and bottomNav, no footer border ([bf1e4c6](https://github.com/fadlihdytullah/cloud-ui/commit/bf1e4c60a705caf34a6ee479e503932bfcbe6289))
+* **toast:** stacked toasts that spread on hover ([66764bd](https://github.com/fadlihdytullah/cloud-ui/commit/66764bdddd97883e55b229a03185ff1adaad54b0))
+
 ## [1.2.0](https://github.com/fadlihdytullah/cloud-ui/compare/v1.1.0...v1.2.0) (2026-12-14)
 
 
