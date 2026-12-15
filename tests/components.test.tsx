@@ -6,6 +6,8 @@ import { demos } from "@/app/demos"
 import registry from "@/registry.json"
 import { toast } from "@/components/ui/toast"
 import { passwordStrength } from "@/components/ui/password-input"
+import { FileUpload } from "@/components/ui/file-upload"
+import { fireEvent } from "@testing-library/react"
 
 afterEach(cleanup)
 
@@ -17,8 +19,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 28 primitives, each with a demo", () => {
-    expect(names).toHaveLength(28)
+  it("has the 29 primitives, each with a demo", () => {
+    expect(names).toHaveLength(29)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 
@@ -216,5 +218,43 @@ describe("password", () => {
     expect(passwordStrength("harborpine1")).toBe(2)
     expect(passwordStrength("Harborpine1")).toBe(3)
     expect(passwordStrength("Harbor-pine-26")).toBe(4)
+  })
+})
+
+describe("file upload", () => {
+  const pdf = new File(["x"], "contract.pdf", { type: "application/pdf" })
+  const big = new File(["x".repeat(2048)], "scan.pdf", { type: "application/pdf" })
+  const exe = new File(["x"], "setup.exe", { type: "application/octet-stream" })
+
+  it("adds accepted files and explains the rejected ones", () => {
+    const onAdd = vi.fn()
+    const { container } = render(<FileUpload accept=".pdf" maxSize={1024} files={[]} onAdd={onAdd} />)
+    fireEvent.drop(container.querySelector("label")!, { dataTransfer: { files: [pdf, big, exe] } })
+    expect(onAdd).toHaveBeenCalledWith([pdf])
+    expect(screen.getByRole("alert").textContent).toBe("scan.pdf is larger than 1 KB. setup.exe is not an accepted file type.")
+  })
+
+  it("caps the list at maxFiles", () => {
+    const onAdd = vi.fn()
+    const { container } = render(<FileUpload maxFiles={2} files={[{ id: "1", name: "a.pdf", size: 1 }]} onAdd={onAdd} />)
+    fireEvent.drop(container.querySelector("label")!, { dataTransfer: { files: [pdf, big] } })
+    expect(onAdd).toHaveBeenCalledWith([pdf])
+    expect(screen.getByRole("alert").textContent).toBe("Up to 2 files.")
+  })
+
+  it("shows progress, then size, and removes a file", async () => {
+    const user = userEvent.setup()
+    const onRemove = vi.fn()
+    render(
+      <FileUpload
+        files={[{ id: "1", name: "a.pdf", size: 2_500_000, progress: 40 }, { id: "2", name: "b.pdf", size: 2_500_000 }]}
+        onAdd={() => {}}
+        onRemove={onRemove}
+      />
+    )
+    expect(screen.getByRole("progressbar", { name: "Uploading a.pdf" }).getAttribute("aria-valuenow")).toBe("40")
+    expect(screen.getByText("2.4 MB")).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Remove b.pdf" }))
+    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }))
   })
 })

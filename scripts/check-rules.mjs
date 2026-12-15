@@ -25,11 +25,11 @@ const appRules = [
   ],
   [
     "raw element the registry has, add it from @cloud-ui",
-    /<(?:button|select|table|dialog|textarea)(?=[\s>/])|<input(?=[\s>/])(?!(?:(?!\/>|<\/input>)[\s\S])*?type=["'](?:hidden|file)["'])/,
+    /<(?:button|select|table|dialog|textarea)(?=[\s>/])|<input(?=[\s>/])(?!(?:(?!\/>|<\/input>)[\s\S])*?type=["']hidden["'])/,
   ],
   [
     "component the registry has, add it from @cloud-ui",
-    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm)\b/,
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|FileUpload|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm)\b/,
   ],
 ]
 

@@ -23,6 +23,33 @@
 pre span {
   color: var(--shiki-light);
 }
+.line-numbers code {
+  counter-reset: line;
+}
+.line-numbers .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.25rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--color-muted-foreground);
+  opacity: 0.6;
+}
 .dark pre span {
   color: var(--shiki-dark);
+}
+
+/* Theme switch: every colour flips in one frame; only the toggle's own icons animate. */
+.theme-switching *:not(.theme-icon),
+.theme-switching *:not(.theme-icon)::before,
+.theme-switching *:not(.theme-icon)::after {
+  transition: none !important;
+}
+
+/* Theme crossfade: one snapshot fades into the other. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+  animation-timing-function: var(--ease-out);
 }

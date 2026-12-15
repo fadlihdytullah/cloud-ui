@@ -1,10 +1,5 @@
-import { ExampleShell } from "../shell"
-import { Projects } from "./projects"
+import { ProjectsPage } from "@/components/pages/projects"
 
 export default function Page() {
-  return (
-    <ExampleShell>
-      <Projects />
-    </ExampleShell>
-  )
+  return <ProjectsPage />
 }

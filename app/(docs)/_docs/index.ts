@@ -23,6 +23,7 @@ import { switchDoc } from "./switch"
 import { table } from "./table"
 import { tabs } from "./tabs"
 import { textarea } from "./textarea"
+import { fileUpload } from "./file-upload"
 import { toast } from "./toast"
 import { toggleGroup } from "./toggle-group"
 import { tooltip } from "./tooltip"
@@ -54,6 +55,7 @@ export const docs: Record<string, ComponentDoc> = {
   table,
   tabs,
   textarea,
+  "file-upload": fileUpload,
   toast,
   "toggle-group": toggleGroup,
   tooltip,

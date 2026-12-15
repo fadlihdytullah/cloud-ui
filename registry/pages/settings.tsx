@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react"
 import { DatabaseIcon, GlobeIcon, MoreHorizontalIcon, PlusIcon, SearchIcon, ServerIcon, UserPlusIcon } from "lucide-react"
 
-import { SettingsForm, SettingsRow, SettingsSection, useSettingsForm } from "@/registry/blocks/settings-form"
+import { ExampleShell, settingsNav } from "@/components/pages/example-shell"
+import { SettingsForm, SettingsRow, SettingsSection, useSettingsForm } from "@/components/blocks/settings-form"
 import {
   AlertDialog,
   AlertDialogClose,
@@ -36,7 +37,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch"
 import { toast, Toaster } from "@/components/ui/toast"
 
-import { PageHeader } from "../../shell"
+import { PageHeader } from "@/components/pages/example-shell"
 
 type Option = { value: string; label: string }
 
@@ -403,11 +404,22 @@ function Notifications() {
   )
 }
 
-export function SettingsSample({ section }: { section: string }) {
+function SettingsSample({ section }: { section: string }) {
   return (
     <>
       {section === "members" ? <Members /> : section === "usage" ? <Usage /> : section === "notifications" ? <Notifications /> : <General />}
       <Toaster />
     </>
+  )
+}
+
+/** `section` is the sub-page: general, members, usage or notifications. */
+export function SettingsPage({ section = "general" }: { section?: string }) {
+  return (
+    <ExampleShell subNav={settingsNav}>
+      <div className="max-w-2xl">
+        <SettingsSample section={section} />
+      </div>
+    </ExampleShell>
   )
 }

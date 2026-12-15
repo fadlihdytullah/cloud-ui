@@ -12,7 +12,7 @@ Blocks come with the primitives they use. They need `lib/ui-router.tsx` from you
 
 ## `app-shell`
 
-breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
+Breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navigation that becomes a drawer on small screens. Menu items, switcher options and search results are props.
 
 ```tsx
 <AppShell
@@ -29,7 +29,7 @@ breadcrumb switcher, ⌘K search (Ctrl K outside Mac), horizontal tabs, sub-navi
 
 ## `sidebar-shell`
 
-a left sidebar with grouped sections, icons and counts, an account menu at the bottom, and breadcrumbs above the page. On small screens the sidebar becomes a drawer. `bottomNav` pins items such as Settings above the account menu, and a header button hides the sidebar on desktop. Use it instead of `app-shell` when the app has many sections.
+A left sidebar with grouped sections, icons and counts, an account menu at the bottom, and breadcrumbs above the page. On small screens the sidebar becomes a drawer. `bottomNav` pins items such as Settings above the account menu, and a header button hides the sidebar on desktop. Use it instead of `app-shell` when the app has many sections.
 
 ```tsx
 <SidebarShell
@@ -49,11 +49,23 @@ a left sidebar with grouped sections, icons and counts, an account menu at the b
 
 ## `user-menu`
 
-the signed-in account. `variant="row"` (default) shows avatar, name and email for the sidebar footer; `variant="avatar"` is the avatar alone for a top bar. `items` are links; `onSignOut` runs your sign-out, for example `() => router.post(logout())` in Laravel.
+The signed-in account. `variant="row"` (default) shows avatar, name and email for the sidebar footer; `variant="avatar"` is the avatar alone for a top bar. `items` are links; `onSignOut` runs your sign-out, for example `() => router.post(logout())` in Laravel.
+
+```tsx
+// Sidebar footer
+<UserMenu
+  user={{ name: user.name, email: user.email, avatar: user.avatar }}
+  items={[{ label: "Settings", href: "/settings", icon: <SettingsIcon /> }]}
+  onSignOut={signOut}
+/>
+
+// Top bar
+<UserMenu variant="avatar" user={user} onSignOut={signOut} />
+```
 
 ## `data-table`
 
-sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
+Sort, filters, search and page live in the URL (`?q=&status=&sort=-amount&page=2`). The block draws what you pass in; your server does the query. `sort` and `page` are reserved filter names. Pass other parameters the page needs, such as `{ tab: "invoices" }`, as `query` so links keep them.
 
 ```tsx
 const columns: DataTableColumn<Invoice>[] = [
@@ -115,7 +127,7 @@ const form = useForm(workspace)
 
 ## `login-form`
 
-the screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again.
+The screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again.
 
 ```tsx
 // Next.js: signIn is yours

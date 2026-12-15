@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 const read = (path) => JSON.parse(readFileSync(path, "utf8"))
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -32,6 +32,47 @@ const examples = registry.items
     )
   )
 registry.items.push(...examples)
+
+// Sample pages ship whole: `{name}-page` for Next.js (app/examples/{name}) and `{name}-page-inertia` for Laravel (resources/js/pages/examples/{name}).
+const pageFiles = (name, seen = new Set()) => {
+  if (seen.has(name)) return []
+  seen.add(name)
+  const source = readFileSync(`registry/pages/${name}.tsx`, "utf8")
+  const nested = [...source.matchAll(/@\/components\/pages\/([\w-]+)"/g)].flatMap(([, other]) => pageFiles(other, seen))
+  return [{ path: `registry/pages/${name}.tsx`, type: "registry:component", target: `@components/pages/${name}.tsx` }, ...nested]
+}
+const nextEntry = (name) => readdirSync(`app/examples/${name}`, { recursive: true }).find((path) => path.endsWith("page.tsx"))
+const pages = readdirSync("app/examples", { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(`registry/pages/${entry.name}.tsx`))
+  .flatMap(({ name }) => {
+    const files = pageFiles(name)
+    const sources = files.map((file) => readFileSync(file.path, "utf8")).join("\n")
+    const parts = [...new Set([...sources.matchAll(/@\/components\/(?:ui|blocks)\/([\w-]+)"/g)].map(([, part]) => `@cloud-ui/${part}`))]
+    const title = name.replace(/(^|-)(\w)/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase())
+    const base = {
+      type: "registry:block",
+      dependencies: sources.includes("lucide-react") ? ["lucide-react"] : [],
+      registryDependencies: parts,
+    }
+    const entry = nextEntry(name)
+    return [
+      {
+        ...base,
+        name: `${name}-page`,
+        title: `${title} page (Next.js)`,
+        description: `The ${title} sample page at /examples/${name}.`,
+        files: [{ path: `app/examples/${name}/${entry}`, type: "registry:page", target: `app/examples/${name}/${entry}` }, ...files],
+      },
+      {
+        ...base,
+        name: `${name}-page-inertia`,
+        title: `${title} page (Laravel Inertia)`,
+        description: `The ${title} sample page as the Inertia page examples/${name}.`,
+        files: [{ path: `registry/pages/inertia/${name}.tsx`, type: "registry:page", target: `resources/js/pages/examples/${name}.tsx` }, ...files],
+      },
+    ]
+  })
+registry.items.push(...pages)
 
 writeFileSync(".registry.build.json", JSON.stringify(registry, null, 2).replaceAll("__REGISTRY_URL__", url))
 rmSync("public/r", { recursive: true, force: true })
