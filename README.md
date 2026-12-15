@@ -21,7 +21,7 @@ Base UI · shadcn CLI · Tailwind v4 · React 19 · Next.js and Laravel Inertia
 ## Why
 
 - **You own the code.** The shadcn CLI copies each component into your app. No npm package to keep up with.
-- **One design language.** 28 components and 6 page blocks, neutral surfaces, one cobalt accent, light and dark.
+- **One design language.** 29 components and 6 page blocks, neutral surfaces, one cobalt accent, light and dark.
 - **Two frameworks, one file apart.** Only `lib/ui-router.tsx` differs between Next.js and Laravel Inertia.
 - **Made for AI agents.** An `AGENTS.md` rulebook ships with the preset, every component has examples the shadcn MCP server can pull, and the docs serve `llms.txt`.
 
@@ -49,11 +49,12 @@ npx shadcn@latest add @cloud-ui/button @cloud-ui/sidebar-shell
 | Group | Items |
 | --- | --- |
 | Actions | `button` `toggle-group` `dropdown-menu` |
-| Forms | `field` `input` `password-input` `textarea` `select` `combobox` `checkbox` `radio-group` `switch` |
+| Forms | `field` `input` `password-input` `textarea` `file-upload` `select` `combobox` `checkbox` `radio-group` `switch` |
 | Overlays | `dialog` `alert-dialog` `sheet` `popover` `tooltip` |
 | Feedback | `alert` `toast` `empty` `skeleton` `badge` |
 | Data | `table` `description-list` `card` `item` `avatar` `tabs` |
 | Blocks | `app-shell` `sidebar-shell` `user-menu` `data-table` `settings-form` `login-form` ([usage](docs/blocks.md)) |
+| Sample pages | `sign-in-page` `sign-up-page` `dashboard-page` `projects-page` `customers-page` `settings-page`, add `-inertia` for Laravel |
 
 A file you changed is never replaced without asking. Review updates with `npx shadcn@latest add @cloud-ui/<name> --diff`.
 

@@ -33,7 +33,7 @@ import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast, Toaster } from "@/components/ui/toast"
 
-import { PageHeader } from "../shell"
+import { ExampleShell, PageHeader } from "@/components/pages/example-shell"
 
 type Status = "running" | "paused" | "archived"
 type Project = { name: string; region: string; branch: string; status: Status; updated: string }
@@ -65,7 +65,7 @@ const views = [
   { value: "archived", label: "Archived", match: (project: Project) => project.status === "archived" },
 ]
 
-export function Projects() {
+function Projects() {
   const [projects, setProjects] = useState(seed)
   const [query, setQuery] = useState("")
   const [creating, setCreating] = useState(false)
@@ -260,5 +260,13 @@ function ProjectList({
         </li>
       ))}
     </ul>
+  )
+}
+
+export function ProjectsPage() {
+  return (
+    <ExampleShell>
+      <Projects />
+    </ExampleShell>
   )
 }

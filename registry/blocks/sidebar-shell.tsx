@@ -1,7 +1,7 @@
 "use client"
 
 import { Suspense, useState, type ReactNode } from "react"
-import { MenuIcon, PanelLeftIcon } from "lucide-react"
+import { MenuIcon, PanelLeftDashedIcon, PanelLeftIcon } from "lucide-react"
 
 import { AppLink, useActivePath } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
@@ -116,7 +116,7 @@ function SidebarShell({ brand, nav, bottomNav, footer, breadcrumbs = [], actions
             onClick={() => setCollapsed(!collapsed)}
             className="max-md:hidden"
           >
-            <PanelLeftIcon />
+            {collapsed ? <PanelLeftDashedIcon /> : <PanelLeftIcon />}
           </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger render={<Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden" />}>

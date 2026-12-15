@@ -5,11 +5,11 @@ import type { ReactNode } from "react"
 import { BellIcon } from "lucide-react"
 
 import { AppLink, useNavigate } from "@/lib/ui-router"
-import { AppShell, type NavSection } from "@/registry/blocks/app-shell"
-import { UserMenu } from "@/registry/blocks/user-menu"
+import { AppShell, type NavSection } from "@/components/blocks/app-shell"
+import { UserMenu } from "@/components/blocks/user-menu"
 
-import { CloudLogo } from "../(docs)/logo"
-import { ThemeToggle } from "../theme-toggle"
+import { AppLogo } from "@/components/pages/logo"
+import { ThemeToggle } from "@/components/pages/theme-toggle"
 
 const root = "/examples"
 
@@ -48,7 +48,7 @@ export function ExampleShell({ subNav, children }: { subNav?: NavSection[]; chil
           aria-label="Harbor home"
           className="grid size-7 shrink-0 place-items-center rounded-md outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <CloudLogo size={20} />
+          <AppLogo size={20} />
         </AppLink>
       }
       breadcrumbs={[{ ...teams[0], options: teams }]}

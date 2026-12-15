@@ -27,6 +27,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import FileUploadDropzone from "./(docs)/_docs/file-upload/dropzone"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -364,6 +365,7 @@ export const demos: Record<string, ReactNode> = {
       <FieldDescription>The driver sees this on the delivery order.</FieldDescription>
     </Field>
   ),
+  "file-upload": <FileUploadDropzone />,
   checkbox: (
     <CheckboxGroup aria-label="Send reports" defaultValue={["daily"]}>
       {[

@@ -1,5 +1,6 @@
 import {
   CircleDotIcon,
+  UploadIcon,
   CircleUserRoundIcon,
   FormInputIcon,
   InboxIcon,
@@ -71,6 +72,7 @@ const icons: Record<string, LucideIcon> = {
   "login-form": LogInIcon,
   "field": FormInputIcon,
   "textarea": TextQuoteIcon,
+  "file-upload": UploadIcon,
   "password-input": RectangleEllipsisIcon,
   "checkbox": SquareCheckIcon,
   "radio-group": CircleDotIcon,

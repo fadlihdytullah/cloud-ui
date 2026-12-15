@@ -16,8 +16,8 @@ import {
 } from "lucide-react"
 
 import { AppLink, useNavigate } from "@/lib/ui-router"
-import { SidebarShell } from "@/registry/blocks/sidebar-shell"
-import { UserMenu } from "@/registry/blocks/user-menu"
+import { SidebarShell } from "@/components/blocks/sidebar-shell"
+import { UserMenu } from "@/components/blocks/user-menu"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   AlertDialog,
@@ -48,8 +48,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { toast, Toaster } from "@/components/ui/toast"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
-import { CloudLogo } from "../../(docs)/logo"
-import { ThemeToggle } from "../../theme-toggle"
+import { AppLogo } from "@/components/pages/logo"
+import { ThemeToggle } from "@/components/pages/theme-toggle"
 
 const nav = [
   { items: [{ label: "Dashboard", href: "/examples/dashboard", icon: <LayoutDashboardIcon /> }] },
@@ -405,13 +405,13 @@ function Notes() {
   )
 }
 
-export function Customer() {
+export function CustomersPage() {
   const navigate = useNavigate()
   return (
     <SidebarShell
       brand={
         <AppLink href="/examples/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring">
-          <CloudLogo size={18} />
+          <AppLogo size={18} />
           Ledger
         </AppLink>
       }

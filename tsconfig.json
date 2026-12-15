@@ -25,6 +25,12 @@
       "@/components/ui/*": [
         "./registry/ui/*"
       ],
+      "@/components/blocks/*": [
+        "./registry/blocks/*"
+      ],
+      "@/components/pages/*": [
+        "./registry/pages/*"
+      ],
       "@/lib/utils": [
         "./registry/lib/utils"
       ],

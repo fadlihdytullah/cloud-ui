@@ -7,8 +7,8 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 1. Check the registry before writing any component. With the `shadcn` MCP server: `list_items_in_registries` or `search_items_in_registries` for `@cloud-ui`, then `view_items_in_registries` to read an item's code and props. Without it: `npx shadcn@latest search @cloud-ui`.
    Every component has a working example: `get_item_examples_from_registries` for `<name>-demo` (or `npx shadcn@latest view @cloud-ui/<name>-demo`), and more as `<name>-demo-<case>`. Copy its composition instead of guessing.
 2. Add what you need, always with the namespace: `npx shadcn@latest add @cloud-ui/<name>`. A bare name such as `add button` installs the official shadcn component over this one.
-3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton or description list, and no hand-made app frame, sidebar, account menu, data table, settings form or login form.
-4. Something the registry lacks: use the native element with semantic tokens. Do not add it from `@shadcn`. Only hidden and file inputs stay native.
+3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, file upload or dropzone, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton or description list, and no hand-made app frame, sidebar, account menu, data table, settings form or login form.
+4. Something the registry lacks: use the native element with semantic tokens. Do not add it from `@shadcn`. Only hidden inputs stay native; files use `FileUpload` or `Input type="file"`.
 5. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
 
 ## Colour and type
@@ -50,6 +50,10 @@ Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<n
 - `data-table`: pass the current `page`, `sort` and `filters` from the URL and let the server query. Do not sort or filter rows in the browser. In Next.js declare `columns` in a client component.
 - `settings-form`: one `SettingsForm` per save action. Put fields in `SettingsSection` (one grouped card) as `SettingsRow` (label and description left, control right). A page with one section leaves out its `title`. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
 - `login-form`: put auth in the app's `onSubmit`, never in the block. Return the request's promise from `onSubmit` so the button stays disabled until it ends.
+
+## Sample pages
+
+Whole pages to start from: `@cloud-ui/<name>-page` (Next.js, `app/examples/<name>`) or `@cloud-ui/<name>-page-inertia` (Laravel, `resources/js/pages/examples/<name>.tsx`), for `sign-in`, `sign-up`, `dashboard`, `projects`, `customers` and `settings`. The page body lands in `components/pages/`. Its data is sample data: replace it with the app's own before shipping, and replace `AppLogo` with the app's logo. In Laravel, add the route (`Route::inertia('/examples/<name>', 'examples/<name>')`) and return no starter layout for page names that start with `examples/` in `app.tsx`.
 
 ## Component notes
 

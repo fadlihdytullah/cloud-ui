@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CodeIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, CheckIcon, XIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item } from "@/components/ui/item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
+import { CodeReveal } from "./code-reveal"
 import { CopyButton } from "./copy-button"
 import { Toc } from "./toc"
 
@@ -72,19 +73,23 @@ export function Command({ children }: { children: string }) {
   )
 }
 
-const pre =
+export const pre =
   "max-h-[28rem] overflow-auto p-3 font-mono text-xs leading-5 [font-variant-ligatures:none] [scrollbar-color:var(--pressed)_transparent] [scrollbar-width:thin]"
 
 // ponytail: one highlighter for the whole build; colours switch with .dark in globals.css.
 const highlighter = import("shiki").then(({ createHighlighter }) => createHighlighter({ themes: ["github-light-default", "github-dark-default"], langs: ["tsx", "xml"] }))
 
-export async function Code({ children, title }: { children: string; title?: string }) {
-  const html = (await highlighter).codeToHtml(children, {
-    lang: title?.endsWith(".svg") ? "xml" : "tsx",
+export async function highlight(code: string, lang: "tsx" | "xml", className = pre) {
+  return (await highlighter).codeToHtml(code, {
+    lang,
     themes: { light: "github-light-default", dark: "github-dark-default" },
     defaultColor: false,
-    transformers: [{ pre: (node) => void (node.properties = { class: pre }) }],
+    transformers: [{ pre: (node) => void (node.properties = { class: className }) }],
   })
+}
+
+export async function Code({ children, title }: { children: string; title?: string }) {
+  const html = await highlight(children, title?.endsWith(".svg") ? "xml" : "tsx")
   return (
     <div className="overflow-hidden rounded-lg border bg-frame">
       {title && (
@@ -163,7 +168,7 @@ export function Pager({ previous, next }: { previous: Neighbour; next: Neighbour
 }
 
 /** A live example with its source one click away. */
-export function Example({ id, title, description, code, children }: { id?: string; title?: string; description?: string; code: string; children: ReactNode }) {
+export async function Example({ id, title, description, code, children }: { id?: string; title?: string; description?: string; code: string; children: ReactNode }) {
   return (
     <div id={id} className="flex scroll-mt-16 flex-col gap-3">
       {title && (
@@ -172,19 +177,14 @@ export function Example({ id, title, description, code, children }: { id?: strin
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </header>
       )}
-      <div className="bg-dots flex min-h-48 items-center justify-center rounded-xl border bg-card p-6 sm:p-10">
-        <div className="flex w-full flex-col items-center">{children}</div>
-      </div>
-      <details className="group -mt-1">
-        <summary className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-fit list-none [&::-webkit-details-marker]:hidden")}>
-          <CodeIcon aria-hidden />
-          <span className="group-open:hidden">View code</span>
-          <span className="hidden group-open:inline">Hide code</span>
-        </summary>
-        <div className="mt-2">
-          <Code title="Example">{code}</Code>
+      <div className="overflow-hidden rounded-xl border">
+        <div className="bg-dots flex min-h-48 items-center justify-center bg-card p-6 sm:p-10">
+          <div className="flex w-full flex-col items-center">{children}</div>
         </div>
-      </details>
+        <CodeReveal code={code}>
+          <div dangerouslySetInnerHTML={{ __html: await highlight(code, "tsx", `${pre} line-numbers`) }} />
+        </CodeReveal>
+      </div>
     </div>
   )
 }
@@ -257,5 +257,22 @@ export function Guidelines({ dos, donts }: { dos: string[]; donts: string[] }) {
       {list("Do", dos, true)}
       {list("Don't", donts, false)}
     </div>
+  )
+}
+
+/** Prose with `inline code`, as written in the markdown docs. */
+export function Prose({ children }: { children: string }) {
+  return (
+    <p className="text-sm text-muted-foreground">
+      {children.split(/(`[^`]+`)/).map((part, index) =>
+        part.startsWith("`") ? (
+          <code key={index} className="rounded-sm bg-foreground/5 px-1 py-0.5 font-mono text-xs text-foreground">
+            {part.slice(1, -1)}
+          </code>
+        ) : (
+          part
+        )
+      )}
+    </p>
   )
 }
