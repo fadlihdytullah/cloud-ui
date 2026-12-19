@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, type FormEvent, type ReactNode } from "react"
-import { Form } from "@base-ui/react/form"
 import { DatabaseIcon, GlobeIcon, MoreHorizontalIcon, PlusIcon, SearchIcon, ServerIcon, UserPlusIcon } from "lucide-react"
 
 import { ExampleShell, settingsNav } from "@/components/pages/example-shell"
@@ -34,6 +33,7 @@ import {
 import { Empty } from "@/components/ui/empty"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
@@ -200,7 +200,7 @@ function Members() {
               Invite member
             </DialogTrigger>
             <DialogContent>
-              <Form className="grid gap-4" onSubmit={invite}>
+              <Form onSubmit={invite}>
                 <DialogHeader>
                   <DialogTitle>Invite a member</DialogTitle>
                   <DialogDescription>They join as a member. Change the role after they accept.</DialogDescription>

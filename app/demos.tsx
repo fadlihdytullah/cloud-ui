@@ -28,6 +28,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import FileUploadDropzone from "./(docs)/_docs/file-upload/dropzone"
+import FormBasic from "./(docs)/_docs/form/basic"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
@@ -371,6 +372,7 @@ export const demos: Record<string, ReactNode> = {
       </Field>
     </div>
   ),
+  form: <FormBasic />,
   textarea: (
     <Field className="w-full max-w-sm">
       <FieldLabel>Delivery note</FieldLabel>

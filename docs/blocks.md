@@ -112,7 +112,7 @@ The top of a page: breadcrumb, title, description and actions. Compose the parts
 
 A long create or edit form in a 672px column. One `FormSection` per topic, and `FormActions` last: it sticks to the bottom so Submit never scrolls away. For settings that save in place, use `settings-form`.
 
-`FormPage` is a Base UI `Form`: the browser's bubbles are off, a failed submit focuses the first invalid control, and `onSubmit` runs only when every field passes. Give each constrained field a `FieldError` with `match` (`valueMissing`, `typeMismatch`, `patternMismatch`) and your own words.
+`FormPage` is a `Form` (`@cloud-ui/form`): the browser's bubbles are off, a failed submit focuses the first invalid control, and `onSubmit` runs only when every field passes. Give each constrained field a `FieldError` with `match` (`valueMissing`, `typeMismatch`, `patternMismatch`) and your own words.
 
 ```tsx
 <FormPage onSubmit={save}>

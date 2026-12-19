@@ -23,8 +23,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 42 primitives, each with a demo", () => {
-    expect(names).toHaveLength(42)
+  it("has the 43 primitives, each with a demo", () => {
+    expect(names).toHaveLength(43)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 
@@ -173,6 +173,24 @@ describe("keyboard", () => {
     const tax = screen.getByRole("textbox", { name: "Tax number" })
     expect(tax.getAttribute("aria-invalid")).toBe("true")
     expect(screen.getByText("Use the 15-digit number on the tax card.")).toBeTruthy()
+  })
+
+  it("form blocks an empty required field: inline error, focus on the field", async () => {
+    const user = setup("form")
+    const email = screen.getByRole("textbox", { name: "Work email" })
+    expect(screen.queryByText("Enter their work email.")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Send invite" }))
+    expect(screen.getByText("Enter their work email.")).toBeTruthy()
+    expect(email.getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement).toBe(email)
+    expect(screen.getByRole("status").textContent).toBe("")
+  })
+
+  it("form submits the values by Field name once valid", async () => {
+    const user = setup("form")
+    await user.type(screen.getByRole("textbox", { name: "Work email" }), "rani@harbor.example")
+    await user.click(screen.getByRole("button", { name: "Send invite" }))
+    expect(screen.getByRole("status").textContent).toBe("Invite sent to rani@harbor.example.")
   })
 
   it("toggle group keeps one period pressed", async () => {

@@ -1,12 +1,12 @@
 "use client"
 
 import { useId, useRef, useState, type ReactNode } from "react"
-import { Form } from "@base-ui/react/form"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form, type FormProps } from "@/components/ui/form"
 import { Item, ItemActions, ItemContent } from "@/components/ui/item"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -47,8 +47,7 @@ function SettingsRow({ label, description, error, children }: { label: ReactNode
   )
 }
 
-type SettingsFormProps = Omit<Form.Props, "onSubmit" | "className"> & {
-  className?: string
+type SettingsFormProps = Omit<FormProps, "onSubmit"> & {
   dirty: boolean
   saving?: boolean
   error?: string

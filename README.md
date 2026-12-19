@@ -49,7 +49,7 @@ npx shadcn@latest add @cloud-ui/button @cloud-ui/sidebar-shell
 | Group | Items |
 | --- | --- |
 | Actions | `button` `button-group` `toggle-group` `dropdown-menu` |
-| Forms | `field` `input` `password-input` `textarea` `file-upload` `input-group` `select` `combobox` `checkbox` `radio-group` `switch` `calendar` `date-picker` |
+| Forms | `form` `field` `input` `password-input` `textarea` `file-upload` `input-group` `select` `combobox` `checkbox` `radio-group` `switch` `calendar` `date-picker` |
 | Overlays | `dialog` `alert-dialog` `sheet` `popover` `tooltip` |
 | Feedback | `alert` `toast` `empty` `skeleton` `spinner` `badge` |
 | Data | `table` `description-list` `card` `item` `avatar` `tabs` `separator` `breadcrumb` `pagination` `chart` `sparkline` `meter` `tracker` `bar-list` |

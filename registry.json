@@ -382,6 +382,24 @@
       ]
     },
     {
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "Native form that shows each Field's error inline and focuses the first invalid control.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/form.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
@@ -992,11 +1010,10 @@
       "type": "registry:block",
       "title": "Settings form",
       "description": "Settings sections with a dark save bar that appears when something changed.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils",
+        "@cloud-ui/form",
         "@cloud-ui/button",
         "@cloud-ui/card",
         "@cloud-ui/field",
@@ -1016,11 +1033,10 @@
       "type": "registry:block",
       "title": "Login form",
       "description": "Email and password sign-in screen with loading and error states. No auth logic.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils",
+        "@cloud-ui/form",
         "@cloud-ui/button",
         "@cloud-ui/input",
         "@cloud-ui/checkbox",
@@ -1060,11 +1076,10 @@
       "type": "registry:block",
       "title": "Form page",
       "description": "A long form in a 672px column: framed sections and an action bar pinned to the bottom.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils",
+        "@cloud-ui/form",
         "@cloud-ui/card"
       ],
       "files": [

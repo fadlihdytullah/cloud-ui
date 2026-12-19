@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
-import { Form } from "@base-ui/react/form"
 
 import { AppLink } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PasswordInput } from "@/components/ui/password-input"
@@ -95,7 +95,7 @@ function LoginForm({
           </div>
         </div>
       )}
-      <Form method="post" className="flex flex-col gap-4" onSubmit={submit}>
+      <Form method="post" onSubmit={submit}>
         {message && (
           <Alert variant="destructive">
             <AlertTitle>{message}</AlertTitle>

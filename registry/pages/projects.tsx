@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { Form } from "@base-ui/react/form"
 import { MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
@@ -30,6 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Empty } from "@/components/ui/empty"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Pagination } from "@/components/ui/pagination"
@@ -112,7 +112,7 @@ function Projects() {
               New project
             </DialogTrigger>
             <DialogContent>
-              <Form className="grid gap-4" onSubmit={create}>
+              <Form onSubmit={create}>
                 <DialogHeader>
                   <DialogTitle>New project</DialogTitle>
                   <DialogDescription>It deploys from the main branch of the repository you connect next.</DialogDescription>

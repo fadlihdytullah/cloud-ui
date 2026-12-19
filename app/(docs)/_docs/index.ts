@@ -13,6 +13,7 @@ import { dialog } from "./dialog"
 import { dropdownMenu } from "./dropdown-menu"
 import { empty } from "./empty"
 import { field } from "./field"
+import { form } from "./form"
 import { input } from "./input"
 import { item } from "./item"
 import { meter } from "./meter"
@@ -58,6 +59,7 @@ export const docs: Record<string, ComponentDoc> = {
   "dropdown-menu": dropdownMenu,
   empty,
   field,
+  form,
   input,
   item,
   meter,

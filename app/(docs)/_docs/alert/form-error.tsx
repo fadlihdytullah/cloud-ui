@@ -1,11 +1,11 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { Form } from "@base-ui/react/form"
 
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 
@@ -19,7 +19,7 @@ export default function AlertFormError() {
   }
 
   return (
-    <Form className="flex w-full max-w-sm flex-col gap-4" onSubmit={submit}>
+    <Form className="w-full max-w-sm" onSubmit={submit}>
       {wrong && (
         <Alert variant="destructive">
           <AlertTitle>That email or password is wrong.</AlertTitle>
