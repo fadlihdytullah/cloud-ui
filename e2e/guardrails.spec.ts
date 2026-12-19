@@ -52,8 +52,12 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     test("/blocks/app-shell command palette", async ({ page }) => {
       await page.goto("/blocks/app-shell")
-      await page.keyboard.press("Control+k")
-      await expect(page.locator("[data-slot=command-content]")).toBeVisible()
+      // The shortcut listener attaches in an effect after hydration, which can land after the load event goto waits for.
+      const palette = page.locator("[data-slot=command-content]")
+      await expect(async () => {
+        if (!(await palette.isVisible())) await page.keyboard.press("Control+k")
+        await expect(palette).toBeVisible({ timeout: 1000 })
+      }).toPass()
       await expect(page.getByRole("option").first()).toBeVisible()
       expect(await seriousViolations(page, "/blocks/app-shell", "[data-slot=command-content]")).toEqual([])
     })
