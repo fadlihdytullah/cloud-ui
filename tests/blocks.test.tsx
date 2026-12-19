@@ -158,6 +158,22 @@ describe("app shell", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 
+  it("closes search with Ctrl+K again or Escape, back on the Search button", async () => {
+    const user = userEvent.setup()
+    render(shell)
+    const button = screen.getByRole("button", { name: /Search/ })
+    await user.click(button)
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search" })))
+    await user.keyboard("{Control>}k{/Control}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.keyboard("{Control>}k{/Control}")
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search" })))
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(document.activeElement).toBe(button)
+    expect(router.visits).toEqual([])
+  })
+
   it("uses Command instead of Control on a Mac", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh)")
     const user = userEvent.setup()

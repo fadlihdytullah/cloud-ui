@@ -8,6 +8,7 @@ import { card } from "./card"
 import { chart } from "./chart"
 import { checkbox } from "./checkbox"
 import { combobox } from "./combobox"
+import { command } from "./command"
 import { descriptionList } from "./description-list"
 import { dialog } from "./dialog"
 import { dropdownMenu } from "./dropdown-menu"
@@ -54,6 +55,7 @@ export const docs: Record<string, ComponentDoc> = {
   chart,
   checkbox,
   combobox,
+  command,
   "description-list": descriptionList,
   dialog,
   "dropdown-menu": dropdownMenu,

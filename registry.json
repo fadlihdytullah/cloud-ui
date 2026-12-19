@@ -533,6 +533,25 @@
       ]
     },
     {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Search palette in a dialog: type to filter, arrows to move, Enter to run. Opens instantly.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
@@ -918,13 +937,12 @@
       "title": "App shell",
       "description": "Breadcrumb switcher, ⌘K search, horizontal tabs and a quiet sub-navigation.",
       "dependencies": [
-        "@base-ui/react",
         "lucide-react"
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
-        "@cloud-ui/dialog",
+        "@cloud-ui/command",
         "@cloud-ui/dropdown-menu",
         "@cloud-ui/sheet"
       ],

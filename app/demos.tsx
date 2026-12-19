@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import FileUploadDropzone from "./(docs)/_docs/file-upload/dropzone"
 import FormBasic from "./(docs)/_docs/form/basic"
+import CommandBasic from "./(docs)/_docs/command/basic"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
@@ -427,6 +428,7 @@ export const demos: Record<string, ReactNode> = {
     </AlertDialog>
   ),
   "password-input": <PasswordDemo />,
+  command: <CommandBasic />,
   combobox: (
     <Field className="w-full max-w-xs">
       <FieldLabel>Customer</FieldLabel>

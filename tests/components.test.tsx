@@ -27,8 +27,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 43 primitives, each with a demo", () => {
-    expect(names).toHaveLength(43)
+  it("has the 44 primitives, each with a demo", () => {
+    expect(names).toHaveLength(44)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 
@@ -492,5 +492,77 @@ describe("separator", () => {
     expect(separator.getAttribute("aria-orientation")).toBe("vertical")
     expect(separator.hasAttribute("aria-labelledby")).toBe(false)
     expect(separator.textContent).toBe("")
+  })
+})
+
+describe("command", () => {
+  async function openPalette() {
+    const user = setup("command")
+    const trigger = screen.getByRole("button", { name: "Search pages" })
+    await user.click(trigger)
+    const input = await screen.findByRole("combobox", { name: "Search pages" })
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    return { user, trigger, input }
+  }
+
+  const options = () => screen.queryAllByRole("option").map((option) => option.textContent)
+  const highlighted = () => screen.getAllByRole("option").find((option) => option.hasAttribute("data-highlighted"))?.textContent
+
+  it("opens with no animation and the search input focused", async () => {
+    await openPalette()
+    const popup = screen.getByRole("dialog", { name: "Search pages" })
+    const portal = popup.closest("[data-base-ui-portal]")!
+    for (const element of portal.querySelectorAll("[class]"))
+      expect(element.getAttribute("class")).not.toMatch(/transition|duration|animate|starting-style|ending-style/)
+  })
+
+  it("filters as you type, moves with the arrows and runs the item on Enter", async () => {
+    const { user, trigger } = await openPalette()
+    await user.keyboard("o")
+    expect(options()).toEqual(["Overview", "Projects", "Deployments", "Domains"])
+    expect(highlighted()).toBe("Overview")
+    await user.keyboard("{ArrowDown}{ArrowDown}")
+    expect(highlighted()).toBe("Deployments")
+    await user.keyboard("{ArrowUp}")
+    expect(highlighted()).toBe("Projects")
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("status").textContent).toBe("Opened Projects.")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it("shows the empty text when nothing matches", async () => {
+    const { user } = await openPalette()
+    await user.keyboard("zzz")
+    expect(options()).toEqual([])
+    expect(screen.getByText("No page matches. Try another word.")).toBeTruthy()
+    await user.keyboard("{Backspace>3/}")
+    expect(screen.queryByText("No page matches. Try another word.")).toBeNull()
+    expect(options()).toHaveLength(6)
+  })
+
+  it("closes on Escape without running anything and returns focus to the trigger", async () => {
+    const { user, trigger } = await openPalette()
+    await user.keyboard("dep{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(document.activeElement).toBe(trigger)
+    expect(screen.getByRole("status").textContent).toBe("")
+  })
+
+  it("filters grouped items, drops empty groups and shows shortcuts", async () => {
+    const { default: Groups } = await import("@/app/(docs)/_docs/command/groups")
+    render(<Groups />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole("button", { name: "Run a command" }))
+    const input = await screen.findByRole("combobox", { name: "Search commands" })
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    expect(screen.getAllByRole("group").map((group) => within(group).getAllByRole("option").length)).toEqual([2, 2])
+    expect(within(screen.getByRole("option", { name: /New project/ })).getByText("N").tagName).toBe("KBD")
+    await user.keyboard("invite")
+    expect(screen.getAllByRole("group")).toHaveLength(1)
+    expect(screen.getByRole("group", { name: "Create" })).toBeTruthy()
+    expect(options()).toEqual(["Invite memberI"])
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("status").textContent).toBe("Ran Invite member.")
   })
 })
