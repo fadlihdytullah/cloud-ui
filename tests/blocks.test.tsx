@@ -13,6 +13,7 @@ import { DataTable } from "@/registry/blocks/data-table"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
 import { SignUpPage } from "@/registry/pages/sign-up"
+import { LoginPreview } from "@/app/blocks/login-form/preview"
 import ProjectsEntry from "@/app/examples/projects/page"
 import CustomersEntry from "@/app/examples/customers/page"
 import InertiaProjects from "@/registry/pages/inertia/projects"
@@ -334,6 +335,36 @@ describe("data table", () => {
     if (action) expect(screen.getAllByRole("link", { name: action })[0].getAttribute("href")).toBe("/orders")
   })
 
+  it("selects rows for bulk actions, with select-all and its mixed state", async () => {
+    const user = userEvent.setup()
+    const bulkActions = vi.fn((selected: { id: string }[], clear: () => void) => (
+      <Button onClick={clear}>Remind {selected.map((row) => row.id).join(" ")}</Button>
+    ))
+    render(table({ rows: [{ id: "A1", name: "Oru" }, { id: "A2", name: "Pine" }], bulkActions }))
+    const all = screen.getByRole("checkbox", { name: "Select all rows" })
+    expect(screen.queryByText(/selected$/)).toBeNull()
+    await user.click(screen.getByRole("checkbox", { name: "Select A2" }))
+    expect(all.getAttribute("aria-checked")).toBe("mixed")
+    expect(screen.getByText("1 selected")).toBeTruthy()
+    expect(screen.getByRole("checkbox", { name: "Select A2" }).closest("tr")?.hasAttribute("data-selected")).toBe(true)
+    await user.click(all)
+    expect(all.getAttribute("aria-checked")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "Remind A1 A2" }))
+    expect(all.getAttribute("aria-checked")).toBe("false")
+    expect(screen.queryByText(/selected$/)).toBeNull()
+    await user.click(screen.getByRole("checkbox", { name: "Select A1" }))
+    await user.click(screen.getByRole("button", { name: "Clear" }))
+    expect(screen.queryByText(/selected$/)).toBeNull()
+  })
+
+  it("has no selection column without bulkActions, and spans it in messages with them", () => {
+    const { rerender } = render(table({}))
+    expect(screen.queryByRole("checkbox")).toBeNull()
+    rerender(table({ rows: [], total: 0, page: 1, bulkActions: () => null }))
+    expect(screen.getByText("Nothing here yet.").closest("td")?.colSpan).toBe(3)
+    expect(screen.getByRole<HTMLElement>("checkbox", { name: "Select all rows" }).hasAttribute("data-disabled")).toBe(true)
+  })
+
   it("preview server query filters, sorts and pages the whole set", () => {
     const first = queryInvoices({ sort: "-amount", status: "paid" })
     const second = queryInvoices({ sort: "-amount", status: "paid", page: "2" })
@@ -354,10 +385,13 @@ describe("sample pages", () => {
   const hrefOf = (name: string) => screen.queryByRole("link", { name })?.getAttribute("href") ?? null
 
   it.each([
-    [{ page: "2" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects?page=1", null],
+    [{ page: "2" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects", null],
     [{}, ["storefront", "billing-worker", "image-service", "admin-portal", "search-indexer"], "1–5 of 8", null, "/examples/projects?page=2"],
-    [{ page: "9" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects?page=1", null],
+    [{ page: "9" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects", null],
     [{ page: "two" }, ["storefront", "billing-worker", "image-service", "admin-portal", "search-indexer"], "1–5 of 8", null, "/examples/projects?page=2"],
+    [{ status: "running", page: "2" }, ["mobile-api"], "6–6 of 6", "/examples/projects?status=running", null],
+    [{ status: "running" }, ["storefront", "billing-worker", "image-service", "search-indexer", "docs-site"], "1–5 of 6", null, "/examples/projects?status=running&page=2"],
+    [{ status: "bogus", page: "2" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects", null],
   ])("projects reads ?page=%o and links to the other pages", async (params, names, count, previous, next) => {
     router.path = "/examples/projects"
     render(await ProjectsEntry({ searchParams: Promise.resolve(params) }))
@@ -365,6 +399,20 @@ describe("sample pages", () => {
     expect(screen.getByText(count)).toBeTruthy()
     expect(hrefOf("Previous")).toBe(previous)
     expect(hrefOf("Next")).toBe(next)
+    expect(screen.getByRole("link", { name: next ? "Next" : "Previous" }).hasAttribute("data-preserve-scroll")).toBe(true)
+  })
+
+  it("projects puts the status tab in the address and goes back to page 1 on a new tab or search", async () => {
+    const user = userEvent.setup()
+    render(<InertiaProjects page={2} status="running" />)
+    expect(screen.getByRole("tab", { name: /Running/ }).getAttribute("aria-selected")).toBe("true")
+    await user.click(screen.getByRole("tab", { name: /Archived/ }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/projects?status=archived", { preserveScroll: true })
+    await user.click(screen.getByRole("tab", { name: /All/ }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/projects", { preserveScroll: true })
+    router.navigate.mockClear()
+    await user.type(screen.getByRole("searchbox", { name: "Search projects" }), "m")
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith("/examples/projects?status=running", { preserveScroll: true })
   })
 
   it("projects takes the page from Inertia props", () => {
@@ -379,11 +427,45 @@ describe("sample pages", () => {
     expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
     const table = screen.getByRole("table", { name: "Invoices for Oru Studio" })
     expect(table.closest("[data-slot=data-table]")).toBeTruthy()
-    expect(within(table).getAllByRole("row").slice(1).map((row) => row.firstChild?.textContent)).toEqual(["INV-0151"])
+    expect(within(table).getAllByRole("row").slice(1).map((row) => row.children[1]?.textContent)).toEqual(["INV-0151"])
     expect(screen.getByText("1–1 of 1")).toBeTruthy()
     await user.click(screen.getByRole("combobox", { name: "Status" }))
     await user.click(await screen.findByRole("option", { name: "Paid" }))
     expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?tab=invoices&status=paid", { preserveScroll: true })
+  })
+
+  it("customers keeps the tab in the address, so the overdue link works again after a tab change", async () => {
+    const user = userEvent.setup()
+    router.path = "/examples/customers"
+    const { rerender } = render(<InertiaCustomers tab="invoices" status="overdue" />)
+    await user.click(screen.getByRole("tab", { name: "Overview" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?status=overdue", { preserveScroll: true })
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    rerender(<InertiaCustomers status="overdue" />)
+    expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true")
+    rerender(<InertiaCustomers tab="invoices" status="overdue" />)
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    await user.click(screen.getByRole("tab", { name: "Notes" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?tab=notes&status=overdue", { preserveScroll: true })
+  })
+
+  it("customers ignores an unknown status", async () => {
+    render(await CustomersEntry({ searchParams: Promise.resolve({ tab: "invoices", status: "bogus" }) }))
+    expect(screen.getByRole("combobox", { name: "Status" }).textContent).toBe("Any status")
+    expect(screen.getByText("1–4 of 4")).toBeTruthy()
+  })
+
+  it("customers selects invoices and sends a reminder for them", async () => {
+    const user = userEvent.setup()
+    render(<InertiaCustomers tab="invoices" />)
+    const all = screen.getByRole("checkbox", { name: "Select all rows" })
+    await user.click(screen.getByRole("checkbox", { name: "Select INV-0151" }))
+    expect(all.getAttribute("aria-checked")).toBe("mixed")
+    await user.click(all)
+    expect(screen.getByText("4 selected")).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Send reminder" }))
+    expect(await screen.findByText("Reminder sent for 4 invoices")).toBeTruthy()
+    expect(screen.queryByText("4 selected")).toBeNull()
   })
 
   it("customers opens on the overview with every invoice, and follows a link to the invoices tab", () => {
@@ -661,9 +743,25 @@ describe("login form", () => {
     await user.click(screen.getByRole("link", { name: "Forgot password?" }))
     expect(router.visits).toEqual(["/forgot-password"])
   })
+  it("sign-up page shows each error and focuses the first invalid field", async () => {
+    const user = userEvent.setup()
+    render(<SignUpPage />)
+    const email = screen.getByLabelText<HTMLInputElement>("Work email")
+    await user.click(screen.getByRole("button", { name: "Create account" }))
+    expect(screen.getByText("Enter your work email.")).toBeTruthy()
+    expect(screen.getByText("Meet both rules to continue.")).toBeTruthy()
+    expect(document.activeElement).toBe(email)
+    await user.type(email, "ana@oru.example")
+    await user.type(screen.getByLabelText("Password"), "Harbor-2026!")
+    expect(screen.queryByText("Enter your work email.")).toBeNull()
+    expect(screen.queryByText("Meet both rules to continue.")).toBeNull()
+    expect(email.getAttribute("aria-invalid")).toBeNull()
+  })
+
   it.each([
     ["login form", () => <LoginForm onSubmit={() => {}} providers={<Button variant="outline">Continue with Google</Button>} />],
     ["sign-up page", () => <SignUpPage />],
+    ["login form block preview", () => <LoginPreview />],
   ])("%s splits providers from email with one labelled separator", (_, Screen) => {
     render(<Screen />)
     expect(screen.getAllByRole("separator")).toHaveLength(1)
@@ -737,6 +835,16 @@ describe("date picker", () => {
     expect(screen.getAllByRole("grid").length).toBeGreaterThan(0)
     await user.click(screen.getByRole("button", { name: /December 20, 2026/ }))
     await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
+  })
+
+  it("docs Field example clears its error once the range has an end", async () => {
+    const user = userEvent.setup()
+    const { default: DatePickerField } = await import("@/app/(docs)/_docs/date-picker/field")
+    render(<DatePickerField />)
+    expect(screen.getByText("Pick an end date.")).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: /^Promotion period/ }))
+    await user.click(await screen.findByRole("button", { name: /December 18, 2026/ }))
+    await waitFor(() => expect(screen.queryByText("Pick an end date.")).toBeNull())
   })
 
   it("keeps range middle days readable", () => {

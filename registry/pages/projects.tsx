@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react"
 
-import { AppLink } from "@/lib/ui-router"
+import { AppLink, useNavigate } from "@/lib/ui-router"
 import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -75,7 +75,15 @@ const views = [
   { value: "archived", label: "Archived", match: (project: Project) => project.status === "archived" },
 ]
 
-function Projects({ page }: { page: number }) {
+function projectsHref(view: string, page = 1) {
+  const params = new URLSearchParams()
+  if (view !== "all") params.set("status", view)
+  if (page > 1) params.set("page", String(page))
+  return params.size ? `/examples/projects?${params}` : "/examples/projects"
+}
+
+function Projects({ page, view }: { page: number; view: string }) {
+  const navigate = useNavigate()
   const [projects, setProjects] = useState(seed)
   const [query, setQuery] = useState("")
   const [creating, setCreating] = useState(false)
@@ -157,7 +165,7 @@ function Projects({ page }: { page: number }) {
         </PageHeaderActions>
       </PageHeader>
 
-      <Tabs defaultValue="all">
+      <Tabs value={view} onValueChange={(next) => navigate(projectsHref(String(next)), { preserveScroll: true })}>
         <div className="flex flex-wrap items-center gap-2">
           <InputGroup className="sm:w-64">
             <InputGroupAddon>
@@ -168,7 +176,10 @@ function Projects({ page }: { page: number }) {
               aria-label="Search projects"
               placeholder="Search projects"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                if (page > 1) navigate(projectsHref(view), { preserveScroll: true })
+              }}
             />
           </InputGroup>
           <TabsList aria-label="Project status" className="sm:ml-auto">
@@ -180,9 +191,17 @@ function Projects({ page }: { page: number }) {
             ))}
           </TabsList>
         </div>
-        {views.map((view) => (
-          <TabsContent key={view.value} value={view.value}>
-            <ProjectList projects={found.filter(view.match)} page={page} query={query} view={view.label} onClear={() => setQuery("")} onStatus={update} />
+        {views.map((tab) => (
+          <TabsContent key={tab.value} value={tab.value}>
+            <ProjectList
+              projects={found.filter(tab.match)}
+              page={page}
+              pageHref={(to) => projectsHref(tab.value, to)}
+              query={query}
+              view={tab.label}
+              onClear={() => setQuery("")}
+              onStatus={update}
+            />
           </TabsContent>
         ))}
       </Tabs>
@@ -194,6 +213,7 @@ function Projects({ page }: { page: number }) {
 function ProjectList({
   projects,
   page: requested,
+  pageHref,
   query,
   view,
   onClear,
@@ -201,6 +221,7 @@ function ProjectList({
 }: {
   projects: Project[]
   page: number
+  pageHref: (page: number) => string
   query: string
   view: string
   onClear: () => void
@@ -286,16 +307,16 @@ function ProjectList({
         <p className="text-xs text-muted-foreground tabular-nums">
           {start + 1}–{start + shown.length} of {projects.length}
         </p>
-        <Pagination compact page={page} pageCount={pageCount} href={(to) => `/examples/projects?page=${to}`} />
+        <Pagination compact page={page} pageCount={pageCount} href={pageHref} preserveScroll />
       </div>
     </div>
   )
 }
 
-export function ProjectsPage({ page }: { page?: number }) {
+export function ProjectsPage({ page, status }: { page?: number; status?: string }) {
   return (
     <ExampleShell>
-      <Projects page={Math.max(1, Math.trunc(page ?? 1) || 1)} />
+      <Projects page={Math.max(1, Math.trunc(page ?? 1) || 1)} view={views.find((view) => view.value === status)?.value ?? "all"} />
     </ExampleShell>
   )
 }

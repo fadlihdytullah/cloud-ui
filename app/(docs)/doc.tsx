@@ -210,7 +210,7 @@ export function PropsTable({ name, base, rows }: { name: string; base?: string; 
             <TableRow>
               <TableHead className="w-28 sm:w-40">Prop</TableHead>
               <TableHead>Type</TableHead>
-              <TableHead className="w-20 sm:w-24">Default</TableHead>
+              <TableHead className="w-24 sm:w-36">Default</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -221,7 +221,7 @@ export function PropsTable({ name, base, rows }: { name: string; base?: string; 
                   <code className="font-mono text-xs text-muted-foreground">{type}</code>
                   <p className="mt-1 text-xs">{description}</p>
                 </TableCell>
-                <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere]">{value}</TableCell>
+                <TableCell className="align-top font-mono text-xs whitespace-normal wrap-break-word text-muted-foreground">{value}</TableCell>
               </TableRow>
             ))}
           </TableBody>

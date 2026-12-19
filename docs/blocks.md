@@ -81,6 +81,17 @@ const columns: DataTableColumn<Invoice>[] = [
 />
 ```
 
+Pass `bulkActions` to add a checkbox column with select-all. While rows are selected, a bar shows the count, your actions and Clear; the function gets the selected rows of the current page and a `clear` callback.
+
+```tsx
+<DataTable
+  {...props}
+  bulkActions={(selected, clear) => (
+    <Button variant="outline" onClick={() => remind(selected.map((row) => row.id)).then(clear)}>Send reminder</Button>
+  )}
+/>
+```
+
 The search box and filters only show when you pass `searchPlaceholder` and `filterOptions`; the search value is the `q` filter. On the server, accept only the columns you list for `sort` and clamp `page`: both come from the address bar.
 
 In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page. Reading `searchParams` there needs a `<Suspense>` boundary when `cacheComponents` is on.

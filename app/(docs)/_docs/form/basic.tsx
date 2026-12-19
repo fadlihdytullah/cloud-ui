@@ -22,7 +22,7 @@ export default function FormBasic() {
         <Button type="submit" variant="primary">
           Send invite
         </Button>
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="min-w-0 text-sm wrap-break-word text-muted-foreground">
           {sent && `Invite sent to ${sent}.`}
         </p>
       </div>

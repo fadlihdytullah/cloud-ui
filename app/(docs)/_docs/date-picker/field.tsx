@@ -19,7 +19,7 @@ export default function DatePickerField() {
       <Field invalid={!range?.to}>
         <FieldLabel>Promotion period</FieldLabel>
         <DateRangePicker name="period" value={range} onValueChange={setRange} className="w-full" />
-        <FieldError match>Pick an end date.</FieldError>
+        <FieldError match={!range?.to}>Pick an end date.</FieldError>
       </Field>
     </div>
   )

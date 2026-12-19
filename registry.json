@@ -1005,13 +1005,14 @@
       "name": "data-table",
       "type": "registry:block",
       "title": "Data table",
-      "description": "Server-side sort, filters and pagination driven by the URL, with loading, empty and failed states.",
+      "description": "Server-side sort, filters and pagination driven by the URL, with row selection for bulk actions and loading, empty and failed states.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
+        "@cloud-ui/checkbox",
         "@cloud-ui/input-group",
         "@cloud-ui/pagination",
         "@cloud-ui/select",

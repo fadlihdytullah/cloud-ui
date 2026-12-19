@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 
 import { AppLink, useNavigate } from "@/lib/ui-router"
-import { DataTable, type DataTableColumn } from "@/components/blocks/data-table"
+import { DataTable, dataTableHref, type DataTableColumn } from "@/components/blocks/data-table"
 import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { SidebarShell } from "@/components/blocks/sidebar-shell"
 import { UserMenu } from "@/components/blocks/user-menu"
@@ -232,6 +232,17 @@ function Invoices({ filter }: { filter?: string }) {
       ]}
       query={{ tab: "invoices" }}
       emptyMessage="No invoices yet."
+      bulkActions={(selected, clear) => (
+        <Button
+          variant="outline"
+          onClick={() => {
+            toast.add({ title: `Reminder sent for ${selected.length} invoice${selected.length > 1 ? "s" : ""}`, type: "success" })
+            clear()
+          }}
+        >
+          Send reminder
+        </Button>
+      )}
     />
   )
 }
@@ -316,15 +327,10 @@ function Notes() {
   )
 }
 
-export function CustomersPage({ tab, status: filter }: { tab?: string; status?: string }) {
+export function CustomersPage({ tab, status: requested }: { tab?: string; status?: string }) {
   const navigate = useNavigate()
-  const linked = tab === "invoices" || tab === "notes" ? tab : "overview"
-  const [view, setView] = useState(linked)
-  const [shownFor, setShownFor] = useState(linked)
-  if (shownFor !== linked) {
-    setShownFor(linked)
-    setView(linked)
-  }
+  const view = tab === "invoices" || tab === "notes" ? tab : "overview"
+  const filter = requested && Object.hasOwn(status, requested) ? requested : undefined
   return (
     <SidebarShell
       brand={
@@ -382,7 +388,14 @@ export function CustomersPage({ tab, status: filter }: { tab?: string; status?: 
         </AlertDescription>
       </Alert>
 
-      <Tabs value={view} onValueChange={setView}>
+      <Tabs
+        value={view}
+        onValueChange={(next) =>
+          navigate(dataTableHref("/examples/customers", { filters: { tab: next === "overview" ? undefined : String(next), status: filter } }), {
+            preserveScroll: true,
+          })
+        }
+      >
         <TabsList aria-label="Customer">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="invoices">

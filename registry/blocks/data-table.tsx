@@ -6,6 +6,7 @@ import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, SearchIcon } from "luci
 import { AppLink, useActivePath, useNavigate } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Pagination } from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -39,6 +40,7 @@ type DataTableProps<Row> = DataTableQuery & {
   error?: string
   onRetry?: () => void
   emptyMessage?: string
+  bulkActions?: (selected: Row[], clear: () => void) => ReactNode
 }
 
 const anyValue = "__any"
@@ -107,9 +109,15 @@ function DataTable<Row>({
   error,
   onRetry,
   emptyMessage = "Nothing here yet.",
+  bulkActions,
 }: DataTableProps<Row>) {
   const path = useActivePath()
   const navigate = useNavigate()
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
+  const selected = loading || error ? [] : rows.filter((row) => selectedKeys.includes(rowKey(row)))
+  const allSelected = selected.length > 0 && selected.length === rows.length
+  const clearSelection = () => setSelectedKeys([])
+  const span = columns.length + (bulkActions ? 1 : 0)
   const href = (change: DataTableQuery) =>
     dataTableHref(path, { page: 1, sort, ...change, filters: { ...query, ...(change.filters ?? filters) } })
   const filtered = Object.values(filters).some(Boolean)
@@ -125,7 +133,7 @@ function DataTable<Row>({
 
   const message = (children: ReactNode) => (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns.length} className="h-auto py-12 text-center whitespace-normal">
+      <TableCell colSpan={span} className="h-auto py-12 text-center whitespace-normal">
         <div className="flex flex-col items-center gap-2 text-muted-foreground">{children}</div>
       </TableCell>
     </TableRow>
@@ -135,6 +143,7 @@ function DataTable<Row>({
     if (loading)
       return Array.from({ length: Math.min(pageSize, 5) }, (_, index) => (
         <TableRow key={index} aria-hidden className="hover:bg-transparent">
+          {bulkActions && <TableCell />}
           {columns.map((column) => (
             <TableCell key={column.key}>
               <Skeleton className="h-3.5 max-w-32 rounded-sm" />
@@ -183,15 +192,28 @@ function DataTable<Row>({
       )
     }
 
-    return rows.map((row) => (
-      <TableRow key={rowKey(row)}>
-        {columns.map((column) => (
-          <TableCell key={column.key} className={cn(column.align === "right" && "text-right tabular-nums")}>
-            {column.cell ? column.cell(row) : (row as Record<string, ReactNode>)[column.key]}
-          </TableCell>
-        ))}
-      </TableRow>
-    ))
+    return rows.map((row) => {
+      const key = rowKey(row)
+      const checked = selectedKeys.includes(key)
+      return (
+        <TableRow key={key} data-selected={checked || undefined}>
+          {bulkActions && (
+            <TableCell className="w-10">
+              <Checkbox
+                aria-label={`Select ${key}`}
+                checked={checked}
+                onCheckedChange={(on) => setSelectedKeys((keys) => (on ? [...keys, key] : keys.filter((other) => other !== key)))}
+              />
+            </TableCell>
+          )}
+          {columns.map((column) => (
+            <TableCell key={column.key} className={cn(column.align === "right" && "text-right tabular-nums")}>
+              {column.cell ? column.cell(row) : (row as Record<string, ReactNode>)[column.key]}
+            </TableCell>
+          ))}
+        </TableRow>
+      )
+    })
   }
 
   return (
@@ -223,10 +245,30 @@ function DataTable<Row>({
           )
         })}
         {filtered && clearLink}
+        {bulkActions && selected.length > 0 && (
+          <div className="flex items-center gap-2 text-sm sm:ml-auto">
+            <span className="tabular-nums">{selected.length} selected</span>
+            {bulkActions(selected, clearSelection)}
+            <Button variant="ghost" onClick={clearSelection}>
+              Clear
+            </Button>
+          </div>
+        )}
       </div>
       <Table variant="framed" aria-label={label} aria-busy={loading || undefined}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
+            {bulkActions && (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Select all rows"
+                  checked={allSelected}
+                  indeterminate={selected.length > 0 && !allSelected}
+                  disabled={!rows.length || loading || !!error}
+                  onCheckedChange={(on) => setSelectedKeys(on ? rows.map(rowKey) : [])}
+                />
+              </TableHead>
+            )}
             {columns.map((column) => {
               const direction = sort === column.key ? "ascending" : sort === `-${column.key}` ? "descending" : undefined
               const next = direction === "ascending" ? `-${column.key}` : direction ? undefined : column.key

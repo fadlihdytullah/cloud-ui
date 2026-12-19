@@ -48,10 +48,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const inertia = `npx shadcn@latest add @cloud-ui/${slug}-page-inertia`
   const routes: Record<string, string> = {
     settings: `Route::get('/examples/settings/{section?}', fn (?string $section = null) => Inertia::render('examples/settings', ['section' => $section]));`,
-    projects: `Route::get('/examples/projects', fn () => Inertia::render('examples/projects', ['page' => request()->integer('page', 1)]));`,
+    projects: `Route::get('/examples/projects', fn () => Inertia::render('examples/projects', request()->only('status') + ['page' => request()->integer('page', 1)]));`,
     customers: `Route::get('/examples/customers', fn () => Inertia::render('examples/customers', request()->only('tab', 'status')));`,
   }
   const route = routes[slug] ?? `Route::inertia('/examples/${slug}', 'examples/${slug}');`
+  const serverNote: Record<string, string> = {
+    projects: "The page filters and pages its sample projects in the browser. A real app does that on the server and passes the page's rows and the total.",
+    customers: "The page filters its sample invoices in the browser. A real app filters on the server and passes the rows and the total to `DataTable`.",
+  }
 
   return (
     <DocPage eyebrow="Sample pages" title={item.title} description={item.description} wide>
@@ -80,6 +84,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </TabsContent>
         </Tabs>
         <Prose>{"Needs a Cloud UI base preset first (see Installation). The data is sample data: wire it to your own before shipping."}</Prose>
+        {serverNote[slug] && <Prose>{serverNote[slug]}</Prose>}
       </DocSection>
 
       <DocSection id="built-with" title="Built with" description="Open one to see its options and guidelines.">

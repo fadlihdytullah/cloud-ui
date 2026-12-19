@@ -1,5 +1,5 @@
 import { ProjectsPage } from "@/components/pages/projects"
 
-export default function Page({ page }: { page?: number }) {
-  return <ProjectsPage page={page} />
+export default function Page({ page, status }: { page?: number; status?: string }) {
+  return <ProjectsPage page={page} status={status} />
 }
