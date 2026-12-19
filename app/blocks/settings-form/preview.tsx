@@ -31,7 +31,7 @@ export function SettingsPreview() {
         onCancel={form.cancel}
       >
         <SettingsSection title="Workspace" description="Shown on invoices and in emails to your team.">
-          <SettingsRow label="Workspace name">
+          <SettingsRow label="Workspace name" error="Enter a workspace name.">
             <Input
               required
               className="sm:w-64"
@@ -39,7 +39,7 @@ export function SettingsPreview() {
               onChange={(event) => form.set("name", event.target.value)}
             />
           </SettingsRow>
-          <SettingsRow label="Billing email" description="Receipts and payment problems go here.">
+          <SettingsRow label="Billing email" description="Receipts and payment problems go here." error="Enter an email such as accounts@company.example.">
             <Input
               type="email"
               required

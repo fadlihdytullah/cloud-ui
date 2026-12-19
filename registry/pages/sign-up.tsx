@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { PasswordInput, PasswordMeter, PasswordRules, passwordRules } from "@/components/ui/password-input"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
 import { toast, Toaster } from "@/components/ui/toast"
 
 import { ThemeToggle } from "@/components/pages/theme-toggle"
@@ -42,7 +44,7 @@ export function SignUpPage() {
             <AppLink
               href="/examples/dashboard"
               aria-label="Harbor home"
-              className="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <AppLogo size={36} />
             </AppLink>
@@ -60,9 +62,11 @@ export function SignUpPage() {
                 Continue with GitHub
               </Button>
             </div>
-            <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <Separator className="flex-1" />
               or with email
-            </p>
+              <Separator className="flex-1" />
+            </div>
             <form noValidate onSubmit={submit} className="flex flex-col gap-4">
               <Field invalid={tried && !!emailError}>
                 <FieldLabel>Work email</FieldLabel>
@@ -84,6 +88,7 @@ export function SignUpPage() {
                 <FieldError match={tried && weak}>Meet both rules to continue.</FieldError>
               </Field>
               <Button type="submit" variant="primary" size="lg" className="mt-1" disabled={creating}>
+                {creating && <Spinner aria-hidden />}
                 {creating ? "Creating account…" : "Create account"}
               </Button>
             </form>

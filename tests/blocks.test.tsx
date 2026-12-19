@@ -1,4 +1,5 @@
-import type { ComponentProps, MouseEvent } from "react"
+import { readFileSync } from "node:fs"
+import { useState, type ComponentProps, type MouseEvent } from "react"
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -12,6 +13,15 @@ import { DataTable } from "@/registry/blocks/data-table"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
 import { UserMenu } from "@/registry/blocks/user-menu"
+import { Pagination, pageRange } from "@/components/ui/pagination"
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/components/ui/button-group"
+import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
+import { Calendar } from "@/components/ui/calendar"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
+import theme from "@/registry/base/theme.json"
+import type { DateRange } from "react-day-picker"
+import { FormActions, FormPage, FormSection } from "@/registry/blocks/form-page"
+import { PageHeader, PageHeaderTitle } from "@/registry/blocks/page-header"
 import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
@@ -560,8 +570,148 @@ describe("login form", () => {
 describe("block install paths", () => {
   it("keeps every block in its own folder so it never replaces an app's file", () => {
     const blocks = registry.items.filter((item) => item.type === "registry:block")
-    expect(blocks).toHaveLength(6)
+    expect(blocks).toHaveLength(8)
     for (const { name, files = [] } of blocks)
       expect((files[0] as { target?: string }).target).toBe(`@components/blocks/${name}.tsx`)
+  })
+})
+
+describe("pagination", () => {
+  it.each([
+    [1, 1, [1]],
+    [1, 0, [1]],
+    [4, 24, [1, 2, 3, 4, 5, null, 24]],
+    [1, 5, [1, 2, null, 5]],
+    [5, 24, [1, null, 4, 5, 6, null, 24]],
+    [24, 24, [1, null, 23, 24]],
+    [3, 5, [1, 2, 3, 4, 5]],
+  ])("ranges page %i of %i", (page, count, expected) => {
+    expect(pageRange(page, count)).toEqual(expected)
+  })
+
+  it("links to numbers, marks the current page and disables the ends", () => {
+    render(<Pagination page={1} pageCount={3} href={(page) => `/p?page=${page}`} />)
+    expect(screen.getByRole("link", { name: "Page 1" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.getByRole("link", { name: "Page 3" }).getAttribute("href")).toBe("/p?page=3")
+    expect(screen.getByText("Previous").closest("span")?.getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("clamps a page outside the range", () => {
+    render(<Pagination page={9} pageCount={0} href={(page) => `/p?page=${page}`} />)
+    expect(screen.getByRole("link", { name: "Page 1" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.queryByRole("link", { name: "Page 0" })).toBeNull()
+    expect(screen.getByText("Next").closest("span")?.getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("compact has no numbers", () => {
+    render(<Pagination compact page={2} pageCount={9} href={(page) => `/p?page=${page}`} />)
+    expect(screen.queryByRole("link", { name: "Page 2" })).toBeNull()
+    expect(screen.getByRole("link", { name: /Next/ }).getAttribute("href")).toBe("/p?page=3")
+  })
+})
+
+describe("date picker", () => {
+  it("picks a day and closes", async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    render(<DatePicker aria-label="Start" locale="en" value={new Date(2026, 11, 1)} onValueChange={change} />)
+    await user.click(screen.getByRole("button", { name: /^Start/ }))
+    await user.click(await screen.findByRole("button", { name: /December 18th, 2026/ }))
+    expect(change.mock.calls[0][0].getDate()).toBe(18)
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
+  })
+
+  it("closes once a range has two different ends", async () => {
+    const user = userEvent.setup()
+    function Range() {
+      const [value, setValue] = useState<DateRange | undefined>()
+      return <DateRangePicker aria-label="Period" locale="en" value={value} onValueChange={setValue} />
+    }
+    render(<Range />)
+    await user.click(screen.getByRole("button", { name: /^Period/ }))
+    await user.click(await screen.findByRole("button", { name: /December 10th, 2026/ }))
+    expect(screen.getAllByRole("grid").length).toBeGreaterThan(0)
+    await user.click(screen.getByRole("button", { name: /December 20th, 2026/ }))
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
+  })
+
+  it("keeps range middle days readable", () => {
+    render(<Calendar mode="range" defaultMonth={new Date(2026, 11, 1)} selected={{ from: new Date(2026, 11, 10), to: new Date(2026, 11, 20) }} />)
+    const day = (name: RegExp) => screen.getByRole("button", { name })
+    expect(day(/December 15th, 2026/).hasAttribute("data-range-middle")).toBe(true)
+    expect(day(/December 10th, 2026/).hasAttribute("data-range-start")).toBe(true)
+    expect(day(/December 20th, 2026/).hasAttribute("data-range-end")).toBe(true)
+  })
+
+  it("shows a range", () => {
+    render(<DateRangePicker aria-label="Period" locale="en" value={{ from: new Date(2026, 11, 1), to: new Date(2026, 11, 7) }} />)
+    // The name is the label, then the shown range; Intl puts thin spaces around the dash.
+    expect(screen.getByRole("button", { name: /^Period Dec 1\s–\s7, 2026$/ })).toBeTruthy()
+  })
+})
+
+describe("layout", () => {
+  it.each([
+    [undefined, "max-w-5xl"],
+    ["wide" as const, "max-w-7xl"],
+  ])("app shell width %s", (width, cls) => {
+    const { container } = render(<AppShell width={width}>content</AppShell>)
+    expect(container.querySelector(`.${cls}`)?.textContent).toContain("content")
+  })
+
+  it("sidebar shell width wide", () => {
+    const { container } = render(<SidebarShell nav={[{ items: [{ label: "Overview", href: "/" }] }]} width="wide">content</SidebarShell>)
+    expect(container.querySelector(".max-w-7xl")?.textContent).toContain("content")
+  })
+
+  it("sticks a page header", () => {
+    render(<PageHeader sticky><PageHeaderTitle>Orders</PageHeaderTitle></PageHeader>)
+    expect(screen.getByRole("heading", { name: "Orders" }).closest("[data-slot=page-header]")?.className).toContain("sticky")
+  })
+
+  it("turns the input group red for aria-invalid", () => {
+    render(<InputGroup><InputGroupInput aria-label="Price" aria-invalid="true" /></InputGroup>)
+    expect(screen.getByRole("group").className).toContain("has-[[aria-invalid=true]]:border-destructive")
+  })
+
+  it("reads one control height from the density token", () => {
+    expect(theme.css[":root"]["--control-h"]).toBe("1.75rem")
+    expect(theme.css['[data-density="comfortable"]']["--control-h"]).toBe("2.25rem")
+    for (const name of ["button", "input", "select"]) expect(readFileSync(`registry/ui/${name}.tsx`, "utf8")).toContain("h-(--control-h)")
+  })
+
+  it("composes a header and a form with a pinned action bar", () => {
+    render(
+      <>
+        <PageHeader sticky>
+          <PageHeaderTitle>Create coupon</PageHeaderTitle>
+        </PageHeader>
+        <FormPage>
+          <FormSection title="Details">field</FormSection>
+          <FormActions>
+            <button type="submit">Save</button>
+          </FormActions>
+        </FormPage>
+      </>
+    )
+    expect(screen.getByRole("heading", { level: 1, name: "Create coupon" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Save" }).parentElement?.className).toContain("sticky")
+  })
+})
+
+describe("button group", () => {
+  it("is a labelled group with orientation, a separator and a text label", () => {
+    render(
+      <ButtonGroup orientation="vertical" aria-label="Zoom">
+        <ButtonGroupText render={<label htmlFor="d" />}>https://</ButtonGroupText>
+        <ButtonGroupSeparator orientation="horizontal" />
+        <button id="d">Go</button>
+      </ButtonGroup>
+    )
+    const group = screen.getByRole("group", { name: "Zoom" })
+    expect(group.getAttribute("data-orientation")).toBe("vertical")
+    expect(group.className).toContain("flex-col")
+    expect(screen.getByText("https://").tagName).toBe("LABEL")
+    expect(screen.getByRole("separator").getAttribute("aria-orientation")).toBe("horizontal")
   })
 })

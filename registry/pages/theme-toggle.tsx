@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { MoonIcon, SunIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -8,11 +9,15 @@ import { Button } from "@/components/ui/button"
 const icon = "theme-icon absolute transition-[opacity,scale,filter] duration-200 ease-out"
 
 export function ThemeToggle() {
+  // Read after mount: the server cannot know the theme, which an inline script sets before paint.
+  const [dark, setDark] = useState(false)
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), [])
   return (
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Toggle dark theme"
+      // Name the action, not a pressed state: a pressed ghost button would sit filled in the dark theme.
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       className="relative"
       onClick={() => {
         const root = document.documentElement
@@ -20,6 +25,7 @@ export function ThemeToggle() {
           // Flip every colour at once: without this, elements with colour transitions fade at their own pace.
           root.classList.add("theme-switching")
           const dark = root.classList.toggle("dark")
+          setDark(dark)
           localStorage.setItem("theme", dark ? "dark" : "light")
           requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")))
         }

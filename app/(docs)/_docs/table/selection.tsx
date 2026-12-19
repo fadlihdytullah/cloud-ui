@@ -38,7 +38,7 @@ export default function TableSelection() {
           {servers.map((server) => {
             const on = selected.includes(server.id)
             return (
-              <TableRow key={server.id} aria-selected={on}>
+              <TableRow key={server.id} data-selected={on || undefined}>
                 <TableCell>
                   <Checkbox aria-label={`Select ${server.id}`} checked={on} onCheckedChange={(next) => toggle(server.id, next)} />
                 </TableCell>

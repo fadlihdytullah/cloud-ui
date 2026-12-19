@@ -41,8 +41,8 @@ export default function ChartLine() {
             <YAxis tickLine={false} axisLine={false} width={36} />
             <ReferenceLine y={300} strokeDasharray="6 4" strokeWidth={1.5} label={{ value: "Target 300", position: "insideTopLeft" }} />
             <ChartTooltip content={<ChartTooltipContent formatValue={(value) => `${value} ms`} />} />
-            <Line dataKey="p50" type="monotone" stroke="var(--color-p50)" strokeWidth={2} dot={false} />
-            <Line dataKey="p95" type="monotone" stroke="var(--color-p95)" strokeWidth={2} dot={false} />
+            <Line animationDuration={300} animationEasing="ease-out" dataKey="p50" type="monotone" stroke="var(--color-p50)" strokeWidth={2} dot={false} />
+            <Line animationDuration={300} animationEasing="ease-out" dataKey="p95" type="monotone" stroke="var(--color-p95)" strokeWidth={2} dot={false} />
             <ChartLegend content={<ChartLegendContent />} />
           </LineChart>
         </ChartContainer>

@@ -5,20 +5,22 @@ import { MenuIcon, PanelLeftDashedIcon, PanelLeftIcon } from "lucide-react"
 
 import { AppLink, useActivePath } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
+import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 
 type SidebarItem = { label: string; href: string; icon?: ReactNode; badge?: ReactNode }
 type SidebarSection = { label?: string; items: SidebarItem[] }
-type Crumb = { label: string; href?: string }
 
 type SidebarShellProps = {
   brand?: ReactNode
   nav: SidebarSection[]
   bottomNav?: SidebarItem[]
   footer?: ReactNode
-  breadcrumbs?: Crumb[]
+  breadcrumbs?: BreadcrumbItem[]
   actions?: ReactNode
+  /** "wide" for pages with many table columns. Forms and settings stay narrow. */
+  width?: "default" | "wide"
   children: ReactNode
 }
 
@@ -57,7 +59,7 @@ function SidebarNav({ sections, label, onNavigate }: { sections: SidebarSection[
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={item.href !== active ? undefined : pathOf(item.href) === path ? "page" : "true"}
-                    className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground transition-colors duration-150 outline-none hover:bg-hover hover:text-foreground hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current]:bg-pressed aria-[current]:font-medium aria-[current]:text-foreground max-md:pointer-coarse:h-10 [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
+                    className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-hover hover:text-foreground hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current]:bg-pressed aria-[current]:font-medium aria-[current]:text-foreground max-md:pointer-coarse:h-10 [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0"
                   >
                     {item.icon}
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
@@ -88,7 +90,7 @@ function SidebarBody({ brand, nav, bottomNav, footer, onNavigate }: Pick<Sidebar
   )
 }
 
-function SidebarShell({ brand, nav, bottomNav, footer, breadcrumbs = [], actions, children }: SidebarShellProps) {
+function SidebarShell({ brand, nav, bottomNav, footer, breadcrumbs = [], actions, width, children }: SidebarShellProps) {
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const body = { brand, nav, bottomNav, footer }
@@ -127,38 +129,11 @@ function SidebarShell({ brand, nav, bottomNav, footer, breadcrumbs = [], actions
               <SidebarBody {...body} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-            <ol className="flex items-center gap-1 text-sm">
-              {breadcrumbs.map((crumb, index) => {
-                const last = index === breadcrumbs.length - 1
-                return (
-                  <li key={index} className="flex min-w-0 items-center gap-1">
-                    {index > 0 && (
-                      <span aria-hidden className="text-muted-foreground/60">
-                        /
-                      </span>
-                    )}
-                    {crumb.href && !last ? (
-                      <AppLink
-                        href={crumb.href}
-                        className="truncate rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                      >
-                        {crumb.label}
-                      </AppLink>
-                    ) : (
-                      <span aria-current={last ? "page" : undefined} className="truncate font-medium">
-                        {crumb.label}
-                      </span>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </nav>
+          {breadcrumbs.length ? <Breadcrumb items={breadcrumbs} className="flex-1 [&_ol]:flex-nowrap" /> : <div className="flex-1" />}
           {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
         </header>
-        <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-8">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+        <main className="min-w-0 flex-1 px-4 py-5 max-md:[--page-header-top:3rem] md:px-8 md:py-8">
+          <div className={cn("mx-auto w-full", width === "wide" ? "max-w-7xl" : "max-w-5xl")}>{children}</div>
         </main>
       </div>
     </div>

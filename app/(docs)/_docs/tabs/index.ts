@@ -34,7 +34,7 @@ export const tabs: ComponentDoc = {
       base: "https://base-ui.com/react/components/tabs",
       rows: [
         ["value", "any", "", "The value this tab selects."],
-        ["disabled", "boolean", "false", "Dims the tab and skips it with the arrow keys."],
+        ["disabled", "boolean", "false", "Dims the tab. It stays reachable with the arrow keys but cannot be selected."],
       ],
     },
     {

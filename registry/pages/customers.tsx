@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 
 import { AppLink, useNavigate } from "@/lib/ui-router"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { SidebarShell } from "@/components/blocks/sidebar-shell"
 import { UserMenu } from "@/components/blocks/user-menu"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
@@ -265,50 +267,48 @@ function Invoices() {
       </div>
 
       {shown.length ? (
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <Table aria-label="Invoices for Oru Studio">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-10">
-                  <Checkbox
-                    aria-label="Select all invoices"
-                    checked={all}
-                    indeterminate={some}
-                    onCheckedChange={(checked) => setSelected(checked ? shown.map((invoice) => invoice.id) : [])}
-                  />
-                </TableHead>
-                <TableHead>Invoice</TableHead>
-                <TableHead>Issued</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((invoice) => {
-                const checked = selected.includes(invoice.id)
-                return (
-                  <TableRow key={invoice.id} data-state={checked ? "selected" : undefined}>
-                    <TableCell>
-                      <Checkbox
-                        aria-label={`Select ${invoice.id}`}
-                        checked={checked}
-                        onCheckedChange={(next) =>
-                          setSelected((list) => (next ? [...list, invoice.id] : list.filter((id) => id !== invoice.id)))
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">{invoice.id}</TableCell>
-                    <TableCell className="text-muted-foreground">{invoice.issued}</TableCell>
-                    <TableCell>
-                      <Badge variant={status[invoice.status].variant}>{status[invoice.status].label}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">{money.format(invoice.amount)}</TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <Table variant="framed" aria-label="Invoices for Oru Studio">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Select all invoices"
+                  checked={all}
+                  indeterminate={some}
+                  onCheckedChange={(checked) => setSelected(checked ? shown.map((invoice) => invoice.id) : [])}
+                />
+              </TableHead>
+              <TableHead>Invoice</TableHead>
+              <TableHead>Issued</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shown.map((invoice) => {
+              const checked = selected.includes(invoice.id)
+              return (
+                <TableRow key={invoice.id} data-state={checked ? "selected" : undefined}>
+                  <TableCell>
+                    <Checkbox
+                      aria-label={`Select ${invoice.id}`}
+                      checked={checked}
+                      onCheckedChange={(next) =>
+                        setSelected((list) => (next ? [...list, invoice.id] : list.filter((id) => id !== invoice.id)))
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium">{invoice.id}</TableCell>
+                  <TableCell className="text-muted-foreground">{invoice.issued}</TableCell>
+                  <TableCell>
+                    <Badge variant={status[invoice.status].variant}>{status[invoice.status].label}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">{money.format(invoice.amount)}</TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
       ) : (
         <Empty
           icon={<ReceiptIcon />}
@@ -410,7 +410,7 @@ export function CustomersPage() {
   return (
     <SidebarShell
       brand={
-        <AppLink href="/examples/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring">
+        <AppLink href="/examples/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring">
           <AppLogo size={18} />
           Ledger
         </AppLink>
@@ -424,40 +424,35 @@ export function CustomersPage() {
           onSignOut={() => navigate("/examples/sign-in")}
         />
       }
-      breadcrumbs={[{ label: "Customers", href: "/examples/customers" }, { label: "Oru Studio" }]}
-      actions={
-        <>
-          <ThemeToggle />
-          <Button variant="primary" onClick={() => toast.add({ title: "Draft invoice created", type: "success" })}>
-            <PlusIcon />
-            <span className="max-sm:sr-only">New invoice</span>
-          </Button>
-        </>
-      }
+      actions={<ThemeToggle />}
     >
-      <header className="mb-6 flex flex-wrap items-center gap-3">
-        <Avatar className="size-10 rounded-lg text-sm">
-          <AvatarFallback>{initials("Oru Studio")}</AvatarFallback>
-        </Avatar>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <PageHeader>
+        <PageHeaderHeading>
+          <Breadcrumb items={[{ label: "Customers", href: "/examples/customers" }, { label: "Oru Studio" }]} />
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight">Oru Studio</h1>
+            <PageHeaderTitle>Oru Studio</PageHeaderTitle>
             <Badge variant="success">Active</Badge>
           </div>
-          <p className="text-sm text-muted-foreground">Customer since March 2024 · Jakarta</p>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Customer actions" />}>
-            <MoreHorizontalIcon />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => toast.add({ title: "Statement sent to billing@oru.example" })}>Send statement</DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onClick={() => toast.add({ title: "Preview only", description: "Nothing was archived." })}>
-              Archive customer
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
+          <PageHeaderDescription>Customer since March 2024 · Jakarta</PageHeaderDescription>
+        </PageHeaderHeading>
+        <PageHeaderActions>
+          <Button variant="primary" onClick={() => toast.add({ title: "Draft invoice created", type: "success" })}>
+            <PlusIcon />
+            New invoice
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Customer actions" />}>
+              <MoreHorizontalIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => toast.add({ title: "Statement sent to billing@oru.example" })}>Send statement</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => toast.add({ title: "Preview only", description: "Nothing was archived." })}>
+                Archive customer
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </PageHeaderActions>
+      </PageHeader>
 
       <Alert variant="warning" className="mb-6">
         <AlertTitle>INV-0151 is 12 days overdue</AlertTitle>

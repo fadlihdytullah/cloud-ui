@@ -22,6 +22,7 @@ describe("app rule check", () => {
     ['<div className="bg-[#0f172a]" />', "hardcoded colour"],
     ['<p className="text-zinc-500" />', "raw palette class"],
     ["<DialogTrigger asChild />", "asChild"],
+    ['<div className="outline-none focus-visible:outline-2" />', "outline-none cancels"],
     ['import Link from "next/link"', "framework router"],
     ['import { useRouter } from "next/navigation"', "framework router"],
     ['import { Link, router } from "@inertiajs/react"', "framework router"],

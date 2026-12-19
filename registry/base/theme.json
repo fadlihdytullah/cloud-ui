@@ -104,7 +104,8 @@
     "@import \"@fontsource-variable/inter\"": {},
     "@custom-variant dark (&:is(.dark *))": {},
     ":root": {
-      "color-scheme": "light"
+      "color-scheme": "light",
+      "--control-h": "1.75rem"
     },
     ".dark": {
       "color-scheme": "dark"
@@ -127,6 +128,9 @@
       "*, ::before, ::after": {
         "transition-property": "opacity, color, background-color, border-color, outline-color !important"
       }
+    },
+    "[data-density=\"comfortable\"]": {
+      "--control-h": "2.25rem"
     }
   }
 }

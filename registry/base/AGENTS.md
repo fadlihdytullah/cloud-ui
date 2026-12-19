@@ -7,7 +7,7 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 1. Check the registry before writing any component. With the `shadcn` MCP server: `list_items_in_registries` or `search_items_in_registries` for `@cloud-ui`, then `view_items_in_registries` to read an item's code and props. Without it: `npx shadcn@latest search @cloud-ui`.
    Every component has a working example: `get_item_examples_from_registries` for `<name>-demo` (or `npx shadcn@latest view @cloud-ui/<name>-demo`), and more as `<name>-demo-<case>`. Copy its composition instead of guessing.
 2. Add what you need, always with the namespace: `npx shadcn@latest add @cloud-ui/<name>`. A bare name such as `add button` installs the official shadcn component over this one.
-3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, file upload or dropzone, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton, description list, chart, sparkline, usage meter, status strip or ranked bar list, and no hand-made app frame, sidebar, account menu, data table, settings form or login form.
+3. Never rebuild a component the registry has: no hand-made button, input, password field or strength meter, textarea, file upload or dropzone, field label or error, checkbox, radio, select, card, badge, item row, combobox, switch, toggle group, button group, input group (an icon, a unit such as "Rp" or a button inside a field), calendar and date picker, breadcrumb, pagination, separator, spinner, table, dialog, alert dialog, sheet, popover, menu, tabs, toast, tooltip, alert, empty state, avatar, skeleton, description list, chart, sparkline, usage meter, status strip or ranked bar list, and no hand-made app frame, sidebar, account menu, data table, page header, form page, settings form or login form.
 4. Something the registry lacks: use the native element with semantic tokens. Do not add it from `@shadcn`. Only hidden inputs stay native; files use `FileUpload` or `Input type="file"`.
 5. A file under `components/ui` may have local changes. Run `npx shadcn@latest add @cloud-ui/<name> --diff` first and never pass `--overwrite` without asking.
 
@@ -36,7 +36,7 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 </DropdownMenuTrigger>
 ```
 
-`asChild` is the Radix API. It does not exist on Cloud UI components. The only exception is a component Cloud UI does not ship that a starter kit left behind (`SidebarMenuButton`, `BreadcrumbLink`, `CollapsibleTrigger`): those are still Radix.
+`asChild` is the Radix API. It does not exist on Cloud UI components. The only exception is a component Cloud UI does not ship that a starter kit left behind (`SidebarMenuButton`, `CollapsibleTrigger`): those are still Radix. A shadcn `BreadcrumbLink` left by a starter kit is replaced with Cloud UI `Breadcrumb items`.
 
 ## Page blocks
 
@@ -48,7 +48,10 @@ Use a block before composing a page by hand: `npx shadcn@latest add @cloud-ui/<n
 - `sidebar-shell`: the app frame with a left sidebar, for apps with many sections (CRM, admin). Pass `nav` as sections of `{ label, href, icon, badge }`, `bottomNav` for items pinned above the footer (Settings, Help), plus `brand`, `footer` (the `user-menu` block), `breadcrumbs` and `actions`. The header has a button that hides the sidebar on desktop. Use one shell per app, not both.
 - `user-menu`: the signed-in account menu. Put it in `sidebar-shell`'s `footer` (default `row`) or `app-shell`'s `actions` (`variant="avatar"`). Pass `user`, link `items` and `onSignOut`; sign-out is a POST in the app (Laravel `router.post(logout())`), never a link.
 - `data-table`: pass the current `page`, `sort` and `filters` from the URL and let the server query. Do not sort or filter rows in the browser. In Next.js declare `columns` in a client component.
-- `settings-form`: one `SettingsForm` per save action. Put fields in `SettingsSection` (one grouped card) as `SettingsRow` (label and description left, control right). A page with one section leaves out its `title`. Do not add your own Save button; the save bar is the only one. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
+- `page-header`: the top of every page: `PageHeader` with `PageHeaderHeading` (`Breadcrumb`, `PageHeaderTitle`, `PageHeaderDescription`) and `PageHeaderActions`. One `variant="primary"` button there, never in the shell's top bar. `sticky` for long pages. List pages: header, one toolbar row (`InputGroup` search, filters), the table (`Table variant="framed"`) or list, then the "1–10 of 240" count left of `Pagination`.
+- `form-page`: a long form: `FormPage` with one `FormSection` per topic (title, description, `Field` rows) and `FormActions` last, so Submit stays pinned. It validates like a Base UI `Form`: put a `FieldError match="valueMissing"` (or `typeMismatch`, `patternMismatch`) in each constrained `Field`; no browser bubbles. Money is `InputGroup` with an `InputGroupAddon` ("Rp"), periods are `DateRangePicker`. For settings that save in place use `settings-form` instead.
+- Layout: pages with a wide table (about six columns or more) pass `width="wide"` to `app-shell` or `sidebar-shell`; forms and settings keep the default. Dense back-office apps can set `data-density="comfortable"` on `<html>` to grow controls from 28px to 36px.
+- `settings-form`: one `SettingsForm` per save action. Put fields in `SettingsSection` (one grouped card) as `SettingsRow` (label and description left, control right). A page with one section leaves out its `title`. Do not add your own Save button; the save bar is the only one. Required fields get `SettingsRow error="…"`. The `useSettingsForm` save function must return a promise that rejects on failure. In Inertia, skip the hook and pass `useForm` state: `dirty={form.isDirty}`, `saving={form.processing}`, `error={Object.values(form.errors)[0]}`.
 - `login-form`: put auth in the app's `onSubmit`, never in the block. Return the request's promise from `onSubmit` so the button stays disabled until it ends.
 
 ## Sample pages
@@ -77,10 +80,13 @@ Whole pages to start from: `@cloud-ui/<name>-page` (Next.js, `app/examples/<name
 - `Table variant="framed"` for a table that stands on its own in a page: header on the frame, rows on an inset panel. Inside a card or a data table use the default variant.
 - `DescriptionList` with `DescriptionItem` for read-only record details; `SettingsRow` is for editable settings.
 - A titled list of rows (usage, resources, members) is `Card variant="framed"`: `CardHeader` with `CardTitle`, `CardDescription` and `CardAction` on the frame, and `CardContent` as the inset that holds `Item` rows (`ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`) or an `Empty` with `className="border-0"`. A plain `Card` is for one standalone block of content.
-- `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group`.
+- `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group` (`DropdownMenuGroup` or `DropdownMenuRadioGroup`).
+- Menus: `DropdownMenuCheckboxItem` for toggles, `DropdownMenuRadioGroup` with `DropdownMenuRadioItem` for one choice that changes a view (sort, density), `DropdownMenuSub` with `DropdownMenuSubTrigger` and `DropdownMenuSubContent` for one level of nesting (never deeper). `DropdownMenuShortcut` is a text hint at the end of an item; only show keys the app binds.
+- An icon, unit or button inside a field is `InputGroup` with `InputGroupAddon` and `InputGroupInput`, never an absolute icon over a padded `Input`. Put invalid and disabled on the `Field`.
 - Icons come from `lucide-react`: `size-4` beside text, `size-3.5` in dense rows, in the text colour. The base theme draws them at a 1.75 stroke, so do not pass `strokeWidth`.
 - An icon-only button needs an `aria-label`. A tooltip is visual only and does not replace it. Mount `<TooltipProvider>` once near the root so a second tooltip opens at once.
 - Give `Select` an `items` list (`{ value, label }[]`), or the trigger shows the raw value.
+- `DatePicker` and `DateRangePicker` are form fields: put them in `Field` with a `FieldLabel` (no `aria-label` then), pass `name` to submit `YYYY-MM-DD` (`name[from]` and `name[to]` for a range), and `className="w-full"` to match the other fields. Use `Calendar` only when the month stays on screen; disable days that can't be picked with `disabled` instead of rejecting them after.
 - `Button` defaults to `type="button"`. Pass `type="submit"` in a form.
 
 ## Navigation goes only through `ui-router`
@@ -120,7 +126,7 @@ npx shadcn@latest add @cloud-ui/button @cloud-ui/input @cloud-ui/card @cloud-ui/
    - `<Button asChild><Link …>` becomes `<Link className={buttonVariants({ variant, size, className })} …>`.
    - `<Button asChild><button type="submit">` becomes `<Button type="submit">`.
    - `<TooltipProvider delayDuration={0}>` becomes `<TooltipProvider delay={0}>`.
-   - Keep `asChild` on starter components Cloud UI does not ship (`SidebarMenuButton`, `BreadcrumbLink`, `CollapsibleTrigger`): they are still Radix.
+   - Keep `asChild` on starter components Cloud UI does not ship (`SidebarMenuButton`, `CollapsibleTrigger`): they are still Radix. Replace a shadcn `BreadcrumbLink` from a starter kit with `Breadcrumb items`.
 5. Fix what no check reports:
    - `onSelect` on a menu item type-checks but never fires: rename it to `onClick`.
    - Do not keep the starter's Radix `sheet`: on phones it blocks the user menu inside it. Step 3 replaces it.

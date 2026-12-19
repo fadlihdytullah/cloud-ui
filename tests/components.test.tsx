@@ -8,6 +8,10 @@ import { toast } from "@/components/ui/toast"
 import { passwordStrength } from "@/components/ui/password-input"
 import { FileUpload } from "@/components/ui/file-upload"
 import { fireEvent } from "@testing-library/react"
+import { useState } from "react"
+import type { DateRange } from "react-day-picker"
+import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 
 afterEach(cleanup)
 
@@ -19,8 +23,8 @@ function setup(name: string) {
 }
 
 describe("preview", () => {
-  it("has the 34 primitives, each with a demo", () => {
-    expect(names).toHaveLength(34)
+  it("has the 42 primitives, each with a demo", () => {
+    expect(names).toHaveLength(42)
     expect(Object.keys(demos).sort()).toEqual([...names].sort())
   })
 
@@ -215,6 +219,8 @@ describe("password", () => {
     expect(passwordStrength("abc")).toBe(1)
     expect(passwordStrength("aaaaaaaaaaaa")).toBe(1)
     expect(passwordStrength("password")).toBe(1)
+    // Under the 10-character rule stays weak, so the meter never praises a password the rules reject.
+    expect(passwordStrength("Hunter22")).toBe(1)
     expect(passwordStrength("harborpine1")).toBe(2)
     expect(passwordStrength("Harborpine1")).toBe(3)
     expect(passwordStrength("Harbor-pine-26")).toBe(4)
@@ -256,5 +262,94 @@ describe("file upload", () => {
     expect(screen.getByText("2.4 MB")).toBeTruthy()
     await user.click(screen.getByRole("button", { name: "Remove b.pdf" }))
     expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }))
+  })
+})
+
+describe("date picker", () => {
+  function RangeInField() {
+    const [range, setRange] = useState<DateRange>()
+    return (
+      <Field invalid={!range?.to}>
+        <FieldLabel>Period</FieldLabel>
+        <DateRangePicker name="period" locale="en-US" value={range} onValueChange={setRange} />
+        <FieldDescription>When the coupon works.</FieldDescription>
+      </Field>
+    )
+  }
+
+  it("takes its name from FieldLabel plus the shown date, and its state from Field", () => {
+    render(<RangeInField />)
+    const trigger = screen.getByRole("button", { name: "Period Pick a date range" })
+    expect(screen.getByText("Period").getAttribute("for")).toBe(trigger.id)
+    expect(trigger.getAttribute("aria-invalid")).toBe("true")
+    expect(trigger.getAttribute("aria-describedby")).toBe(screen.getByText("When the coupon works.").id)
+  })
+
+  it("names an aria-label trigger with its value too", () => {
+    render(<DatePicker aria-label="Start date" locale="en-US" value={new Date(2026, 11, 10)} />)
+    expect(screen.getByRole("button", { name: "Start date Dec 10, 2026" })).toBeTruthy()
+  })
+
+  it("focuses the grid on open, shows only the start until the end is picked, then closes", async () => {
+    const user = userEvent.setup()
+    const { container } = render(<RangeInField />)
+    const trigger = screen.getByRole("button", { name: /Period/ })
+    await user.click(trigger)
+    const dialog = await screen.findByRole("dialog", { name: "Choose dates" })
+    await waitFor(() => expect(dialog.querySelector("[role=grid]")?.contains(document.activeElement)).toBe(true))
+    const month = dialog.querySelector("[role=grid]")!.getAttribute("aria-label")!
+    const [monthName, year] = month.split(" ")
+    const day = (n: number) => screen.getByRole("button", { name: new RegExp(`${monthName} ${n}(st|nd|rd|th), ${year}`) })
+
+    await user.click(day(10))
+    expect(trigger.textContent).toBe(`${monthName.slice(0, 3)} 10, ${year}`)
+    expect(day(10).hasAttribute("data-selected-single")).toBe(true)
+    expect(screen.getByRole("dialog")).toBeTruthy()
+
+    await user.click(day(16))
+    expect(trigger.textContent?.replace(/\s/g, " ")).toBe(`${monthName.slice(0, 3)} 10 – 16, ${year}`)
+    expect(trigger.getAttribute("aria-invalid")).toBeNull()
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(container.querySelector<HTMLInputElement>("input[name='period[to]']")?.value).toMatch(/-16$/)
+
+    // A click on a finished range starts a new one instead of moving its end.
+    await user.click(trigger)
+    await screen.findByRole("dialog")
+    await user.click(day(12))
+    expect(trigger.textContent).toBe(`${monthName.slice(0, 3)} 12, ${year}`)
+    expect(screen.getByRole("dialog")).toBeTruthy()
+  })
+})
+
+describe("dropdown menu parts", () => {
+  it("opens a submenu with the right arrow and closes it with the left", async () => {
+    const { default: Submenu } = await import("@/app/(docs)/_docs/dropdown-menu/submenu")
+    render(<Submenu />)
+    const user = userEvent.setup()
+    await user.tab()
+    await user.keyboard("{Enter}")
+    await screen.findByRole("menu")
+    expect(screen.getByText("⌘E").getAttribute("data-slot")).toBe("dropdown-menu-shortcut")
+    const export_ = screen.getByRole("menuitem", { name: "Export" })
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Edit⌘E"))
+    await user.keyboard("{ArrowDown}{ArrowDown}")
+    expect(document.activeElement).toBe(export_)
+    await user.keyboard("{ArrowRight}")
+    await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(2))
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("PDF"))
+    await user.keyboard("{ArrowLeft}")
+    await waitFor(() => expect(screen.getAllByRole("menu")).toHaveLength(1))
+    expect(document.activeElement).toBe(export_)
+  })
+
+  it("radio items pick one value", async () => {
+    const { default: Radio } = await import("@/app/(docs)/_docs/dropdown-menu/radio")
+    render(<Radio />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole("button", { name: "Newest first" }))
+    await user.click(await screen.findByRole("menuitemradio", { name: "Name" }))
+    expect(screen.getByRole("menuitemradio", { name: "Name" }).getAttribute("aria-checked")).toBe("true")
+    expect(screen.getByRole("menuitemradio", { name: "Newest first" }).getAttribute("aria-checked")).toBe("false")
+    expect(screen.getByRole("button", { name: "Name" })).toBeTruthy()
   })
 })

@@ -2,13 +2,15 @@ import { RocketIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { Badge } from "@/components/ui/badge"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Item, ItemActions, ItemContent } from "@/components/ui/item"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
-import { ExampleShell, PageHeader } from "@/components/pages/example-shell"
+import { ExampleShell } from "@/components/pages/example-shell"
 
 const stats = [
   { label: "Requests", value: "1.28M", note: "+12% from last week" },
@@ -37,21 +39,22 @@ const activity = [
 export function DashboardPage() {
   return (
     <ExampleShell>
-      <PageHeader
-        title="Overview"
-        description="storefront · Singapore · 2 instances"
-        actions={
-          <>
-            <AppLink href="/examples/projects" className={buttonVariants({ variant: "ghost" })}>
-              All projects
-            </AppLink>
-            <Button variant="primary">
-              <RocketIcon />
-              Deploy
-            </Button>
-          </>
-        }
-      />
+      <PageHeader>
+        <PageHeaderHeading>
+          <Breadcrumb items={[{ label: "Projects", href: "/examples/projects" }, { label: "storefront" }]} />
+          <PageHeaderTitle>Overview</PageHeaderTitle>
+          <PageHeaderDescription>Singapore · 2 instances</PageHeaderDescription>
+        </PageHeaderHeading>
+        <PageHeaderActions>
+          <AppLink href="/examples/projects" className={buttonVariants({ variant: "ghost" })}>
+            All projects
+          </AppLink>
+          <Button variant="primary">
+            <RocketIcon />
+            Deploy
+          </Button>
+        </PageHeaderActions>
+      </PageHeader>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (

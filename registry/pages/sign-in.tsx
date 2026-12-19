@@ -25,7 +25,7 @@ export function SignInPage() {
             <AppLink
               href="/examples/dashboard"
               aria-label="Harbor home"
-              className="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <AppLogo size={36} />
             </AppLink>

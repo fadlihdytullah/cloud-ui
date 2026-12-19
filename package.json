@@ -19,7 +19,7 @@
     "build": "pnpm registry:build && next build && node scripts/check-preview.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "rules": "node scripts/check-rules.mjs",
+    "rules": "node scripts/check-rules.mjs && node scripts/check-rules.mjs --app registry/pages/*.tsx registry/pages/inertia/*.tsx app/examples/*/page.tsx app/examples/*/*/page.tsx",
     "test": "vitest run",
     "check": "pnpm rules && pnpm typecheck && pnpm test && pnpm build"
   },
@@ -31,6 +31,7 @@
     "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "react": "19.3.1",
+    "react-day-picker": "^10.0.3",
     "react-dom": "19.3.1",
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3"

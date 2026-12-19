@@ -37,6 +37,8 @@ export const fileUpload: ComponentDoc = {
         ["maxFiles", "number", "", "1 picks a single file and replaces it; more caps the list."],
         ["hint", "string", "", "Accepted types and size in words, shown in the dropzone."],
         ["disabled", "boolean", "false", ""],
+        ["name", "string", "", "Name on the inner file input. The input is cleared after each pick, so a form post won't carry the files; upload them from onAdd, or use Input type=\"file\" for a plain post."],
+        ["className", "string", "", "Extra classes on the wrapper."],
       ],
     },
   ],

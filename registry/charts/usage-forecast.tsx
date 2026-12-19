@@ -64,9 +64,9 @@ export function ChartUsageForecast() {
             <YAxis tickLine={false} axisLine={false} width={44} ticks={[0, 50, 100, 150]} domain={[0, 150]} tickFormatter={(value) => `${value}%`} />
             <ReferenceLine y={limit} strokeDasharray="6 4" strokeWidth={1.5} />
             <ChartTooltip content={<ChartTooltipContent formatValue={(value) => `${value}%`} />} />
-            <Area dataKey="usage" type="linear" stroke="var(--color-usage)" strokeWidth={2} fill="var(--color-usage)" fillOpacity={0.1} connectNulls={false} />
-            <Area dataKey="forecast" type="linear" stroke="none" fill={`url(#${hatch})`} tooltipType="none" legendType="none" />
-            <Line dataKey="forecast" type="linear" stroke="var(--color-forecast)" strokeWidth={2} strokeDasharray="4 3" dot={false} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="usage" type="linear" stroke="var(--color-usage)" strokeWidth={2} fill="var(--color-usage)" fillOpacity={0.1} connectNulls={false} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="forecast" type="linear" stroke="none" fill={`url(#${hatch})`} tooltipType="none" legendType="none" />
+            <Line animationDuration={300} animationEasing="ease-out" dataKey="forecast" type="linear" stroke="var(--color-forecast)" strokeWidth={2} strokeDasharray="4 3" dot={false} />
             <ReferenceDot x={data[today].day} y={used[today]} r={4} fill="var(--color-usage)" stroke="var(--color-card)" strokeWidth={2} />
             <ReferenceDot
               x={data.at(-1)!.day}

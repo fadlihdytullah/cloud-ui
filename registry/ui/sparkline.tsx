@@ -14,7 +14,7 @@ function Sparkline({ data, className, ...props }: { data: number[] } & React.Com
       viewBox="0 0 100 30"
       preserveAspectRatio="none"
       role="img"
-      className={cn("h-8 w-24 overflow-visible text-chart-1", className)}
+      className={cn("h-8 w-24 overflow-visible text-chart-muted", className)}
       {...props}
     >
       <polygon points={`0,30 ${points} 100,30`} className="fill-current opacity-10" />

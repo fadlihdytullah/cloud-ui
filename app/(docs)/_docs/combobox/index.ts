@@ -2,6 +2,7 @@ import type { ComponentDoc } from "../types"
 import ComboboxControlled from "./controlled"
 import ComboboxDisabled from "./disabled"
 import ComboboxField from "./field"
+import ComboboxInvalid from "./invalid"
 import ComboboxNoClear from "./no-clear"
 
 export const combobox: ComponentDoc = {
@@ -22,6 +23,7 @@ export const combobox: ComponentDoc = {
     { slug: "field", title: "In a field", Component: ComboboxField },
     { slug: "controlled", title: "Controlled", description: "Hold the picked item in state to use it elsewhere on the form.", Component: ComboboxControlled },
     { slug: "no-clear", title: "Without the clear button", description: "For a value that must always be set.", Component: ComboboxNoClear },
+    { slug: "invalid", title: "Invalid", description: "Set invalid on the Field when the value is missing or rejected.", Component: ComboboxInvalid },
     { slug: "disabled", title: "Disabled", Component: ComboboxDisabled },
   ],
   api: [
@@ -46,6 +48,15 @@ export const combobox: ComponentDoc = {
       ],
     },
     { name: "ComboboxList", base: "https://base-ui.com/react/components/combobox", rows: [["children", "(item: T) => ReactNode", "", "Renders each item that matches the search."]] },
+    {
+      name: "ComboboxItem",
+      base: "https://base-ui.com/react/components/combobox",
+      rows: [
+        ["value", "T", "", "The item from items it stands for. Shows a check when picked."],
+        ["disabled", "boolean", "false", "Shown but not selectable."],
+      ],
+    },
+    { name: "ComboboxEmpty", base: "https://base-ui.com/react/components/combobox", rows: [["children", "ReactNode", "", "Shown in place of the list when nothing matches."]] },
   ],
   dos: [
     "Use a Combobox when the list is long or people know what they are looking for.",

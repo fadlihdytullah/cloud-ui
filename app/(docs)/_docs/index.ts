@@ -32,6 +32,14 @@ import { toast } from "./toast"
 import { toggleGroup } from "./toggle-group"
 import { tooltip } from "./tooltip"
 import { tracker } from "./tracker"
+import { separator } from "./separator"
+import { spinner } from "./spinner"
+import { buttonGroup } from "./button-group"
+import { inputGroup } from "./input-group"
+import { breadcrumb } from "./breadcrumb"
+import { pagination } from "./pagination"
+import { calendar } from "./calendar"
+import { datePicker } from "./date-picker"
 import type { ComponentDoc } from "./types"
 
 export const docs: Record<string, ComponentDoc> = {
@@ -69,4 +77,12 @@ export const docs: Record<string, ComponentDoc> = {
   "toggle-group": toggleGroup,
   tooltip,
   tracker,
+  separator,
+  spinner,
+  "button-group": buttonGroup,
+  "input-group": inputGroup,
+  breadcrumb,
+  pagination,
+  calendar,
+  "date-picker": datePicker,
 }

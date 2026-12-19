@@ -12,6 +12,10 @@ const rules = [
   ["raw link, use AppLink from @/lib/ui-router", /<a(?=[\s>]|$)/, /^registry\/adapters\//],
   ["asChild is Radix, Base UI uses render", /\basChild\b/],
   ["motion: transition named properties, ease-out, 300ms at most", /\btransition-all\b|\bease-in\b(?!-)|\bease-linear\b|\bduration-(?:[4-9]\d\d|\d{4})\b/],
+  [
+    "outline-none cancels focus-visible:outline-*, drop it",
+    /\boutline-none\b[^"'`\n]*focus-visible:outline-|focus-visible:outline-[^"'`\n]*\boutline-none\b/,
+  ],
   ["Radix is not allowed, Base UI only", /from ["'](?:@radix-ui\/|radix-ui)/],
   ["framework router outside ui-router, import @/lib/ui-router", /from ["'](?:next\/(?:link|navigation|router)|@inertiajs\/)/, /^registry\/adapters\//],
 ]
@@ -29,7 +33,7 @@ const appRules = [
   ],
   [
     "component the registry has, add it from @cloud-ui",
-    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|FileUpload|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ChartContainer|Sparkline|Meter|Tracker|BarList|ToggleGroup|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm)\b/,
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Textarea|FileUpload|Checkbox|RadioGroup|AlertDialog|Combobox|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ChartContainer|Sparkline|Meter|Tracker|BarList|ToggleGroup|Separator|Spinner|ButtonGroup|ButtonGroupText|ButtonGroupSeparator|InputGroup|Breadcrumb|Pagination|Calendar|DatePicker|DateRangePicker|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm|PageHeader|FormPage|FormSection|FormActions)\b/,
   ],
 ]
 

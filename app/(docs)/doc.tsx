@@ -138,7 +138,7 @@ type Neighbour = { title: string; href: string } | undefined
 
 export function Pager({ previous, next }: { previous: Neighbour; next: Neighbour }) {
   const card =
-    "flex flex-1 flex-col gap-0.5 rounded-lg border p-3 outline-none transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:outline-ring"
+    "flex flex-1 flex-col gap-0.5 rounded-lg border p-3 transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:outline-ring"
   return (
     <nav aria-label="Pages" className="flex gap-3 border-t pt-6">
       {previous ? (
@@ -246,33 +246,32 @@ export function Guidelines({ dos, donts }: { dos: string[]; donts: string[] }) {
             ) : (
               <XIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
             )}
-            <span>{text}</span>
+            <span>{prose(text)}</span>
           </Item>
         ))}
       </CardContent>
     </Card>
   )
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid items-start gap-4 sm:grid-cols-2">
       {list("Do", dos, true)}
       {list("Don't", donts, false)}
     </div>
   )
 }
 
-/** Prose with `inline code`, as written in the markdown docs. */
-export function Prose({ children }: { children: string }) {
-  return (
-    <p className="text-sm text-muted-foreground">
-      {children.split(/(`[^`]+`)/).map((part, index) =>
-        part.startsWith("`") ? (
-          <code key={index} className="rounded-sm bg-foreground/5 px-1 py-0.5 font-mono text-xs text-foreground">
-            {part.slice(1, -1)}
-          </code>
-        ) : (
-          part
-        )
-      )}
-    </p>
+/** Text with `inline code`, as written in the markdown docs. */
+export const prose = (text: string) =>
+  text.split(/(`[^`]+`)/).map((part, index) =>
+    part.startsWith("`") ? (
+      <code key={index} className="rounded-sm bg-foreground/5 px-1 py-0.5 font-mono text-xs text-foreground">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    )
   )
+
+export function Prose({ children }: { children: string }) {
+  return <p className="text-sm text-muted-foreground">{prose(children)}</p>
 }

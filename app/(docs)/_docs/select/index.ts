@@ -3,6 +3,7 @@ import SelectBasic from "./basic"
 import SelectField from "./field"
 import SelectGroups from "./groups"
 import SelectPlaceholder from "./placeholder"
+import SelectStates from "./states"
 
 export const select: ComponentDoc = {
   usage: `<Select items={regions} defaultValue="sg">
@@ -19,6 +20,7 @@ export const select: ComponentDoc = {
     { slug: "field", title: "In a field", description: "FieldLabel names the trigger, so it needs no aria-label.", Component: SelectField },
     { slug: "placeholder", title: "Placeholder", description: "Leave the value empty when there is no sensible default.", Component: SelectPlaceholder },
     { slug: "groups", title: "Groups", Component: SelectGroups },
+    { slug: "states", title: "Invalid and disabled", description: "Field passes both states to the trigger: a red edge and ring, or half strength.", Component: SelectStates },
   ],
   api: [
     {

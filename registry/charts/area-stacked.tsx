@@ -30,8 +30,8 @@ export function ChartAreaStacked() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Bandwidth by service</CardTitle>
-        <CardDescription>January to June, in GB</CardDescription>
+        <CardTitle>2.2 TB served</CardTitle>
+        <CardDescription>January to June, web and API</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={config} className="aspect-auto h-48">
@@ -39,8 +39,8 @@ export function ChartAreaStacked() {
             <CartesianGrid vertical={false} />
             <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" />
             <ChartTooltip content={<ChartTooltipContent formatValue={(value) => `${value} GB`} />} />
-            <Area dataKey="api" stackId="a" type="monotone" stroke="var(--color-api)" strokeWidth={2} fill="var(--color-api)" fillOpacity={0.1} />
-            <Area dataKey="web" stackId="a" type="monotone" stroke="var(--color-web)" strokeWidth={2} fill="var(--color-web)" fillOpacity={0.1} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="api" stackId="a" type="monotone" stroke="var(--color-api)" strokeWidth={2} fill="var(--color-api)" fillOpacity={0.1} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="web" stackId="a" type="monotone" stroke="var(--color-web)" strokeWidth={2} fill="var(--color-web)" fillOpacity={0.1} />
             <ChartLegend content={<ChartLegendContent />} />
           </AreaChart>
         </ChartContainer>

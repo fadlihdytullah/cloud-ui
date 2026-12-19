@@ -27,7 +27,7 @@ const radii = [
 
 const motion = [
   { rule: "Hover enters at once", detail: "Colour fades out over 150 ms, never in." },
-  { rule: "Ease out, under 200 ms", detail: "cubic-bezier(0.23, 1, 0.32, 1) for menus, dialogs and switches." },
+  { rule: "Ease out, 300 ms at most", detail: "cubic-bezier(0.23, 1, 0.32, 1). Menus 150 ms, dialogs 200 ms, sheets 300 ms; exits run faster." },
   { rule: "Only transform, opacity and colour move", detail: "Never width, height, padding or margin." },
   { rule: "Keyboard moves are instant", detail: "Reduced motion drops transforms and keeps colour cues." },
 ]
@@ -76,7 +76,7 @@ export default function Page() {
         </DocSection>
       ))}
 
-      <DocSection id="radius" title="Radius and density" description="A 4 px grid. Rows are 44 px, controls 28 to 30 px, 36 to 40 px on touch.">
+      <DocSection id="radius" title="Radius and density" description="A 4 px grid. Rows are 44 px, controls 28 px, 36 px at comfortable density and 40 px on touch.">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {radii.map((radius) => (
             <li key={radius.name} className="flex flex-col gap-2 rounded-lg border bg-card p-3">

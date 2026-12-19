@@ -1,9 +1,11 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState, type FormEvent, type ReactNode } from "react"
+import { Form } from "@base-ui/react/form"
 import { DatabaseIcon, GlobeIcon, MoreHorizontalIcon, PlusIcon, SearchIcon, ServerIcon, UserPlusIcon } from "lucide-react"
 
 import { ExampleShell, settingsNav } from "@/components/pages/example-shell"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { SettingsForm, SettingsRow, SettingsSection, useSettingsForm } from "@/components/blocks/settings-form"
 import {
   AlertDialog,
@@ -16,6 +18,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -30,14 +33,13 @@ import {
 } from "@/components/ui/dialog"
 import { Empty } from "@/components/ui/empty"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { toast, Toaster } from "@/components/ui/toast"
-
-import { PageHeader } from "@/components/pages/example-shell"
 
 type Option = { value: string; label: string }
 
@@ -48,7 +50,7 @@ function RowSelect({ label, items, value, onChange }: { label: string; items: Op
     <Select items={items} value={value} onValueChange={(next) => onChange(String(next))}>
       <SelectTrigger
         aria-label={label}
-        className="w-auto min-w-0 border-transparent bg-transparent pr-1.5 text-muted-foreground hover:text-foreground data-popup-open:text-foreground"
+        className="w-auto min-w-0 shrink-0 border-transparent bg-transparent pr-1.5 text-muted-foreground hover:text-foreground data-popup-open:text-foreground"
       >
         <SelectValue />
       </SelectTrigger>
@@ -60,6 +62,19 @@ function RowSelect({ label, items, value, onChange }: { label: string; items: Op
         ))}
       </SelectContent>
     </Select>
+  )
+}
+
+function Header({ title, description, actions }: { title: string; description: string; actions?: ReactNode }) {
+  return (
+    <PageHeader>
+      <PageHeaderHeading>
+        <Breadcrumb items={[{ label: "Settings", href: "/examples/settings" }, { label: title }]} />
+        <PageHeaderTitle>{title}</PageHeaderTitle>
+        <PageHeaderDescription>{description}</PageHeaderDescription>
+      </PageHeaderHeading>
+      {actions && <PageHeaderActions>{actions}</PageHeaderActions>}
+    </PageHeader>
   )
 }
 
@@ -82,11 +97,11 @@ function General() {
 
   return (
     <>
-      <PageHeader title="General" description="Workspace details, and how dates and numbers show." />
+      <Header title="General" description="Workspace details, and how dates and numbers show." />
       <div className="flex flex-col gap-8">
         <SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
           <SettingsSection title="Workspace" description="Shown on invoices and in emails to your team.">
-            <SettingsRow label="Name">
+            <SettingsRow label="Name" error="Enter a workspace name.">
               <Input
                 required
                 className="sm:w-64"
@@ -94,16 +109,16 @@ function General() {
                 onChange={(event) => form.set("name", event.target.value)}
               />
             </SettingsRow>
-            <SettingsRow label="Address" description="Old links stop working when it changes.">
-              <div className="flex h-7 items-center rounded-md border border-input bg-background focus-within:border-ring focus-within:ring-1 focus-within:ring-ring w-full sm:w-64 max-md:pointer-coarse:h-10">
-                <span className="pl-2 text-muted-foreground">harbor.app/</span>
-                <Input
+            <SettingsRow label="Address" description="Old links stop working when it changes." error="Enter an address.">
+              <InputGroup className="sm:w-64">
+                <InputGroupAddon className="pr-0">harbor.app/</InputGroupAddon>
+                <InputGroupInput
                   required
-                  className="h-full border-0 bg-transparent pl-0 focus-visible:ring-0"
+                  className="pl-0"
                   value={form.values.slug}
                   onChange={(event) => form.set("slug", event.target.value)}
                 />
-              </div>
+              </InputGroup>
             </SettingsRow>
           </SettingsSection>
           <SettingsSection title="Preferences" description="Applies to everyone in the workspace.">
@@ -175,7 +190,7 @@ function Members() {
 
   return (
     <>
-      <PageHeader
+      <Header
         title="Members"
         description="People who can open and deploy projects."
         actions={
@@ -185,7 +200,7 @@ function Members() {
               Invite member
             </DialogTrigger>
             <DialogContent>
-              <form className="grid gap-4" onSubmit={invite}>
+              <Form className="grid gap-4" onSubmit={invite}>
                 <DialogHeader>
                   <DialogTitle>Invite a member</DialogTitle>
                   <DialogDescription>They join as a member. Change the role after they accept.</DialogDescription>
@@ -193,27 +208,30 @@ function Members() {
                 <Field>
                   <FieldLabel>Work email</FieldLabel>
                   <Input name="email" type="email" required autoFocus placeholder="name@harbor.example" />
+                  <FieldError match="valueMissing">Enter their work email.</FieldError>
+                  <FieldError match="typeMismatch">Enter an email such as name@harbor.example.</FieldError>
                 </Field>
                 <DialogFooter>
                   <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
                   <Button type="submit" variant="primary">Send invite</Button>
                 </DialogFooter>
-              </form>
+              </Form>
             </DialogContent>
           </Dialog>
         }
       />
-      <div className="relative mb-4">
-        <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
+      <InputGroup className="mb-4">
+        <InputGroupAddon>
+          <SearchIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
           type="search"
           aria-label="Search members"
           placeholder="Search by name or email"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="pl-8"
         />
-      </div>
+      </InputGroup>
       <Card variant="framed">
         <CardContent role={shown.length ? "list" : undefined}>
           {shown.length ? (
@@ -304,7 +322,7 @@ function Usage() {
 
   return (
     <>
-      <PageHeader
+      <Header
         title="Usage"
         description="1 Dec to 31 Dec. Billed on 1 Jan."
         actions={
@@ -386,7 +404,7 @@ function Notifications() {
 
   return (
     <>
-      <PageHeader title="Notifications" description="Emails we send to rani@harbor.example." />
+      <Header title="Notifications" description="Emails we send to rani@harbor.example." />
       <SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
         <SettingsSection>
           {alerts.map((alert) => (

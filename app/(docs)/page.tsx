@@ -15,7 +15,7 @@ const principles = [
 ]
 
 const tile =
-  "group flex h-full flex-col gap-1 rounded-lg border bg-card p-4 outline-none transition-colors duration-150 hover:bg-pressed hover:duration-0 focus-visible:outline-2 focus-visible:outline-ring"
+  "group flex h-full flex-col gap-1 rounded-lg border bg-card p-4 transition-colors duration-150 hover:bg-pressed hover:duration-0 focus-visible:outline-2 focus-visible:outline-ring"
 
 export default function Page() {
   return (
@@ -82,7 +82,7 @@ export default function Page() {
               <AppLink
                 key={item.name}
                 href={`/docs/blocks/${item.name}`}
-                className="group block outline-none transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="group block transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 <Item className="flex-nowrap">
                   <NavIcon name={item.name} className="size-4 shrink-0 text-muted-foreground" />

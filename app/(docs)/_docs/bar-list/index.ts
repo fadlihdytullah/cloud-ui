@@ -10,6 +10,7 @@ export const barList: ComponentDoc = {
       rows: [
         ["items", "{ name, detail?, value, valueText? }[]", "", "Rows in the order to show them, usually largest first. valueText carries the unit."],
         ["highlight", "number", "", "Index of the row to draw in cobalt."],
+        ["className", "string", "", "Extra classes on the list."],
       ],
     },
   ],

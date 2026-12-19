@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 /**
  * One entry per series or category. The first key is cobalt, the rest neutral grey: one highlight, the rest context.
  * Set `color` (var(--chart-2) to var(--chart-5)) only when categories must be told apart. `dashed` marks a forecast or estimate.
+ * Recharts animates for 1.5 s by default; give every mark animationDuration={300} animationEasing="ease-out".
  */
 type ChartConfig = Record<string, { label: string; color?: string; dashed?: boolean }>
 
@@ -35,7 +36,7 @@ function ChartContainer({
           "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line]:stroke-border",
           "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-hover",
           "[&_.recharts-reference-line_line]:stroke-muted-foreground [&_.recharts-reference-line_text]:fill-muted-foreground",
-          "[&_.recharts-active-dot_.recharts-dot]:stroke-card [&_.recharts-layer]:outline-none [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none",
+          "[&_.recharts-active-dot_.recharts-dot]:stroke-card [&_.recharts-layer]:outline-none [&_.recharts-sector]:outline-none [&_.recharts-surface:focus-visible]:rounded-sm [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring",
           className
         )}
         {...props}

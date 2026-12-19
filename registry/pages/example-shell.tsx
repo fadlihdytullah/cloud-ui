@@ -46,7 +46,7 @@ export function ExampleShell({ subNav, children }: { subNav?: NavSection[]; chil
         <AppLink
           href="/examples/dashboard"
           aria-label="Harbor home"
-          className="grid size-7 shrink-0 place-items-center rounded-md outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+          className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
         >
           <AppLogo size={20} />
         </AppLink>
@@ -69,17 +69,5 @@ export function ExampleShell({ subNav, children }: { subNav?: NavSection[]; chil
     >
       {children}
     </AppShell>
-  )
-}
-
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
-  return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
-    </header>
   )
 }

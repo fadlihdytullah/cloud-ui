@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { FilterIcon, InboxIcon, MoreHorizontalIcon, PlusIcon } from "lucide-react"
+import { ChevronDownIcon, FilterIcon, InboxIcon, MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react"
 
 import { AppLink } from "@/lib/ui-router"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -29,6 +29,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import FileUploadDropzone from "./(docs)/_docs/file-upload/dropzone"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
+import { Pagination } from "@/components/ui/pagination"
+import { Calendar } from "@/components/ui/calendar"
+import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -554,6 +562,64 @@ export const demos: Record<string, ReactNode> = {
       <ToggleGroupItem value="30d">30 days</ToggleGroupItem>
       <ToggleGroupItem value="90d">90 days</ToggleGroupItem>
     </ToggleGroup>
+  ),
+  separator: (
+    <div className="w-full max-w-xs text-sm">
+      <p className="font-medium">Harbor &amp; Pine</p>
+      <p className="text-muted-foreground">Billing and plans</p>
+      <Separator className="my-3" />
+      <div className="flex h-5 items-center gap-3">
+        <span>Plans</span>
+        <Separator orientation="vertical" />
+        <span>Invoices</span>
+      </div>
+    </div>
+  ),
+  spinner: (
+    <Button variant="primary" disabled aria-busy>
+      <Spinner />
+      Saving
+    </Button>
+  ),
+  "button-group": (
+    <ButtonGroup aria-label="Deploy">
+      <Button>Deploy</Button>
+      <ButtonGroupSeparator />
+      <Button size="icon" aria-label="More deploy options">
+        <ChevronDownIcon />
+      </Button>
+    </ButtonGroup>
+  ),
+  "input-group": (
+    <div className="flex w-full max-w-xs flex-col gap-3">
+      <InputGroup>
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Search" placeholder="Search customers" />
+      </InputGroup>
+      <InputGroup>
+        <InputGroupAddon>Rp</InputGroupAddon>
+        <InputGroupInput aria-label="Price" inputMode="numeric" placeholder="0" className="text-right tabular-nums" />
+      </InputGroup>
+    </div>
+  ),
+  breadcrumb: (
+    <Breadcrumb
+      items={[
+        { label: "Catalog", href: "/catalog" },
+        { label: "Products", href: "/catalog/products" },
+        { label: "Serum 30 ml" },
+      ]}
+    />
+  ),
+  pagination: <Pagination page={5} pageCount={24} href={(page) => `/products?page=${page}`} />,
+  calendar: <Calendar mode="single" selected={new Date(2026, 11, 18)} defaultMonth={new Date(2026, 11, 1)} className="rounded-lg border p-3" />,
+  "date-picker": (
+    <div className="flex flex-wrap items-center gap-3">
+      <DatePicker aria-label="Start date" locale="en" />
+      <DateRangePicker aria-label="Coupon period" locale="en" />
+    </div>
   ),
 }
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -30,17 +30,18 @@ export function ChartBarMultiple() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Deploys by environment</CardTitle>
-        <CardDescription>January to June</CardDescription>
+        <CardTitle>1,374 production deploys</CardTitle>
+        <CardDescription>January to June, with 860 previews</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={config} className="aspect-auto h-48">
           <BarChart data={data} barGap={2}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" />
+            <YAxis tickLine={false} axisLine={false} width={32} />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            <Bar dataKey="production" fill="var(--color-production)" radius={[4, 4, 0, 0]} maxBarSize={16} />
-            <Bar dataKey="preview" fill="var(--color-preview)" radius={[4, 4, 0, 0]} maxBarSize={16} />
+            <Bar animationDuration={300} animationEasing="ease-out" dataKey="production" fill="var(--color-production)" radius={[4, 4, 0, 0]} maxBarSize={16} />
+            <Bar animationDuration={300} animationEasing="ease-out" dataKey="preview" fill="var(--color-preview)" radius={[4, 4, 0, 0]} maxBarSize={16} />
             <ChartLegend content={<ChartLegendContent />} />
           </BarChart>
         </ChartContainer>

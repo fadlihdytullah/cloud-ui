@@ -1,5 +1,6 @@
 import type { ComponentDoc } from "../types"
 import AvatarBasic from "./basic"
+import AvatarFallbackOnly from "./fallback"
 import AvatarGroup from "./group"
 import AvatarInitials from "./initials"
 import AvatarSizes from "./sizes"
@@ -10,7 +11,8 @@ export const avatar: ComponentDoc = {
   <AvatarFallback>{initials(user.name)}</AvatarFallback>
 </Avatar>`,
   examples: [
-    { slug: "basic", title: "Image with fallback", description: "The initials show until the image loads, and stay when there is none or it fails.", Component: AvatarBasic },
+    { slug: "basic", title: "Image with fallback", description: "The initials show until the image loads.", Component: AvatarBasic },
+    { slug: "fallback", title: "Fallback only", description: "With no image, or one that fails to load, the initials stay.", Component: AvatarFallbackOnly },
     { slug: "sizes", title: "Sizes and shapes", description: "Size it with className. Square corners mark a team or company.", Component: AvatarSizes },
     { slug: "group", title: "Group", description: "Overlap with negative space and a ring in the surface colour.", Component: AvatarGroup },
     { slug: "initials", title: "initials()", description: "Takes the first letters of the first two words, split on spaces, dots, dashes and underscores.", Component: AvatarInitials },

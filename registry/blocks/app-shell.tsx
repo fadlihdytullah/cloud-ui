@@ -27,6 +27,8 @@ type AppShellProps = {
   subNav?: NavSection[]
   searchItems?: NavItem[]
   actions?: ReactNode
+  /** "wide" for pages with many table columns. Forms and settings stay narrow. */
+  width?: "default" | "wide"
   children: ReactNode
 }
 
@@ -53,7 +55,7 @@ const withActivePath = (render: PathRender) => (
   </Suspense>
 )
 
-const focusRing = "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+const focusRing = " focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 const pill = cn(
   "flex items-center rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out hover:bg-hover hover:text-foreground hover:duration-0 aria-[current]:bg-pressed aria-[current]:text-foreground",
   focusRing
@@ -230,7 +232,7 @@ function SubNavList({
   )
 }
 
-function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems, actions, children }: AppShellProps) {
+function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems, actions, width, children }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const subItems = subNav.flatMap((section) => section.items)
 
@@ -294,7 +296,7 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
             )
           })}
         <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-8">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+          <div className={cn("mx-auto w-full", width === "wide" ? "max-w-7xl" : "max-w-5xl")}>{children}</div>
         </main>
       </div>
     </div>

@@ -16,7 +16,7 @@ function ComboboxInput({
     <ComboboxPrimitive.InputGroup
       data-slot="combobox-input"
       className={cn(
-        "relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-background transition-colors duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring data-invalid:border-destructive data-invalid:focus-within:ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50 max-md:pointer-coarse:h-10",
+        "relative flex h-(--control-h) w-full min-w-0 items-center rounded-md border border-input bg-background transition-colors duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring data-invalid:border-destructive data-invalid:focus-within:ring-destructive data-disabled:cursor-not-allowed data-disabled:opacity-50 max-md:pointer-coarse:h-10",
         className
       )}
     >
@@ -28,14 +28,14 @@ function ComboboxInput({
         {showClear && (
           <ComboboxPrimitive.Clear
             aria-label="Clear"
-            className="grid size-6 cursor-pointer place-items-center rounded-sm outline-none hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:pointer-coarse:size-8"
+            className="grid size-6 cursor-pointer place-items-center rounded-sm hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:pointer-coarse:size-8"
           >
             <XIcon className="size-3.5" />
           </ComboboxPrimitive.Clear>
         )}
         <ComboboxPrimitive.Trigger
           aria-label="Show options"
-          className="grid size-6 cursor-pointer place-items-center rounded-sm outline-none hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:pointer-coarse:size-8"
+          className="grid size-6 cursor-pointer place-items-center rounded-sm hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:pointer-coarse:size-8"
         >
           <ChevronDownIcon className="size-3.5" />
         </ComboboxPrimitive.Trigger>

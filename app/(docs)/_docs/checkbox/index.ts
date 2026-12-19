@@ -1,6 +1,7 @@
 import type { ComponentDoc } from "../types"
 import CheckboxDisabled from "./disabled"
 import CheckboxGroupExample from "./group"
+import CheckboxInvalid from "./invalid"
 import CheckboxParent from "./parent"
 import CheckboxSingle from "./single"
 
@@ -15,6 +16,7 @@ export const checkbox: ComponentDoc = {
     { slug: "group", title: "Group", Component: CheckboxGroupExample },
     { slug: "single", title: "Single", description: "A lone checkbox goes in a Field so its description is read out.", Component: CheckboxSingle },
     { slug: "parent", title: "Select all", description: "A parent checkbox turns indeterminate when some children are checked.", Component: CheckboxParent },
+    { slug: "invalid", title: "Invalid", description: "A required consent left unchecked. Set invalid on the Field and say what to do.", Component: CheckboxInvalid },
     { slug: "disabled", title: "Disabled", Component: CheckboxDisabled },
   ],
   api: [

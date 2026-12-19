@@ -24,6 +24,8 @@ export default function ToastTypes() {
               description: "The build ran out of memory. Raise the limit and deploy again.",
               type: "error",
               priority: "high",
+              // It asks the reader to act, so it stays long enough to read and act on.
+              timeout: 10000,
             })
           }
         >

@@ -9,7 +9,7 @@ const solid =
   "bg-(color:--btn) bg-linear-to-b from-solid-foreground/20 to-solid-foreground/0 bg-origin-border shadow-[0_-0.5px_0_color-mix(in_oklab,var(--color-solid-foreground)_30%,transparent),0_0_0_0.5px_color-mix(in_oklab,var(--color-solid-foreground)_40%,transparent),0_1px_2px_var(--color-shade)] [text-shadow:0_0.5px_0.5px_color-mix(in_oklab,black_30%,transparent)] hover:bg-[color-mix(in_oklab,var(--btn),black_24%)] active:bg-[color-mix(in_oklab,var(--btn),black_40%)] data-popup-open:bg-[color-mix(in_oklab,var(--btn),black_24%)]"
 
 const variants = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent text-sm font-medium tracking-[-0.04px] whitespace-nowrap transition-[color,background-color,scale] duration-150 outline-none select-none active:scale-[0.97] hover:[transition-duration:0ms,0ms,150ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent text-sm font-medium tracking-[-0.04px] whitespace-nowrap transition-[color,background-color,scale] duration-150 select-none active:scale-[0.97] hover:[transition-duration:0ms,0ms,150ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -28,11 +28,11 @@ const variants = cva(
         link: "text-primary underline-offset-4 hover:underline active:scale-100",
       },
       size: {
-        default: "h-7 px-[11px] max-md:pointer-coarse:h-10",
-        sm: "h-6 rounded-sm px-[9px] text-xs max-md:pointer-coarse:h-8",
-        lg: "h-8 px-[15px] max-md:pointer-coarse:h-11",
-        icon: "size-7 max-md:pointer-coarse:size-10",
-        "icon-sm": "size-6 rounded-sm max-md:pointer-coarse:size-8",
+        default: "h-(--control-h) px-[11px] max-md:pointer-coarse:h-10",
+        sm: "h-[calc(var(--control-h)-0.25rem)] rounded-sm px-[9px] text-xs max-md:pointer-coarse:h-8",
+        lg: "h-[calc(var(--control-h)+0.25rem)] px-[15px] max-md:pointer-coarse:h-11",
+        icon: "size-(--control-h) max-md:pointer-coarse:size-10",
+        "icon-sm": "size-[calc(var(--control-h)-0.25rem)] rounded-sm max-md:pointer-coarse:size-8",
       },
     },
     compoundVariants: [{ variant: "link", className: "h-auto px-0" }],

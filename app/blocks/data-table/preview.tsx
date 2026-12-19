@@ -2,6 +2,8 @@
 
 import { AppLink, useActivePath, useNavigate } from "@/lib/ui-router"
 import { DataTable, type DataTableColumn } from "@/registry/blocks/data-table"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/registry/blocks/page-header"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Badge } from "@/components/ui/badge"
 
 import { pageSize, type Invoice, type queryInvoices } from "./data"
@@ -37,22 +39,28 @@ export function DataTablePreview({ state, ...result }: ReturnType<typeof queryIn
   const navigate = useNavigate()
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">Invoices</h1>
-        <nav aria-label="Preview state" className="flex gap-0.5">
-          {states.map((item) => (
-            <AppLink
-              key={item.value}
-              href={item.value ? `${path}?state=${item.value}` : path}
-              aria-current={state === item.value ? "true" : undefined}
-              className="flex h-7 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-current:bg-pressed aria-current:text-foreground"
-            >
-              {item.label}
-            </AppLink>
-          ))}
-        </nav>
-      </div>
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <PageHeader>
+        <PageHeaderHeading>
+          <Breadcrumb items={[{ label: "Sales", href: "/blocks/data-table" }, { label: "Invoices" }]} />
+          <PageHeaderTitle>Invoices</PageHeaderTitle>
+          <PageHeaderDescription>Search, filter and sort the invoices you sent.</PageHeaderDescription>
+        </PageHeaderHeading>
+        <PageHeaderActions>
+          <nav aria-label="Preview state" className="flex gap-0.5">
+            {states.map((item) => (
+              <AppLink
+                key={item.value}
+                href={item.value ? `${path}?state=${item.value}` : path}
+                aria-current={state === item.value ? "true" : undefined}
+                className="flex h-7 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground hover:bg-hover hover:text-foreground aria-current:bg-pressed aria-current:text-foreground"
+              >
+                {item.label}
+              </AppLink>
+            ))}
+          </nav>
+        </PageHeaderActions>
+      </PageHeader>
       <DataTable
         label="Invoices"
         columns={columns}

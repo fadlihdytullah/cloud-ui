@@ -20,8 +20,8 @@ export function ChartBarHorizontal() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Top regions</CardTitle>
-        <CardDescription>Requests in the last hour</CardDescription>
+        <CardTitle>13,280 requests</CardTitle>
+        <CardDescription>Last hour, most from Singapore</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={config} className="aspect-auto h-48">
@@ -29,7 +29,7 @@ export function ChartBarHorizontal() {
             <XAxis type="number" hide />
             <YAxis dataKey="region" type="category" tickLine={false} axisLine={false} width={76} />
             <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-            <Bar dataKey="requests" radius={[0, 4, 4, 0]} maxBarSize={20}>
+            <Bar animationDuration={300} animationEasing="ease-out" dataKey="requests" radius={[0, 4, 4, 0]} maxBarSize={20}>
               {data.map((row, index) => (
                 <Cell key={row.region} fill={index === 0 ? "var(--chart-1)" : "var(--color-requests)"} />
               ))}

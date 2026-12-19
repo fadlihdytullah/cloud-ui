@@ -17,7 +17,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out outline-none active:scale-[0.97] hover:bg-hover hover:text-foreground hover:[transition-duration:0ms,0ms,150ms] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-active:bg-pressed data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 max-md:pointer-coarse:h-9 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-(--control-h) shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,scale] duration-150 ease-out active:scale-[0.97] hover:bg-hover hover:text-foreground hover:[transition-duration:0ms,0ms,150ms] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-active:bg-pressed data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 max-md:pointer-coarse:h-9 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -29,7 +29,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("rounded-sm text-sm outline-none focus-visible:outline-2 focus-visible:outline-ring", className)}
+      className={cn("rounded-sm text-sm focus-visible:outline-2 focus-visible:outline-ring", className)}
       {...props}
     />
   )

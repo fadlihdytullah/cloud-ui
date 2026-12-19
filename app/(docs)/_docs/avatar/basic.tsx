@@ -4,10 +4,10 @@ export default function AvatarBasic() {
   return (
     <div className="flex items-center gap-3">
       <Avatar>
-        <AvatarImage alt="" />
-        <AvatarFallback>NR</AvatarFallback>
+        <AvatarImage src="https://github.com/shadcn.png" alt="" />
+        <AvatarFallback>SC</AvatarFallback>
       </Avatar>
-      <span className="text-sm font-medium">Nadia Rahma</span>
+      <span className="text-sm font-medium">shadcn</span>
     </div>
   )
 }

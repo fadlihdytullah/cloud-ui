@@ -33,7 +33,7 @@ function UserAvatar({ user, className }: { user: UserMenuUser; className?: strin
   return (
     <Avatar className={className}>
       {user.avatar && <AvatarImage src={user.avatar} alt="" />}
-      <AvatarFallback>{initials(user.name)}</AvatarFallback>
+      <AvatarFallback aria-hidden>{initials(user.name)}</AvatarFallback>
     </Avatar>
   )
 }
