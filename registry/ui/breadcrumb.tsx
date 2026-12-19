@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils"
 
 type BreadcrumbItem = { label: string; href?: string }
 
-const chevron = <ChevronRightIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground/60" />
+function BreadcrumbSeparator() {
+  return <ChevronRightIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground/60" />
+}
 
 /**
  * Where the page sits, on one line. The last item is the current page; give the others an href.
@@ -37,7 +39,7 @@ function Breadcrumb({ items, maxItems, className }: { items: BreadcrumbItem[]; m
                   {item.label}
                 </AppLink>
               )}
-              {!last && chevron}
+              {!last && <BreadcrumbSeparator />}
             </li>,
             index === 0 && hidden.length > 0 && (
               <li key="hidden" className="flex shrink-0 items-center gap-1">
@@ -59,7 +61,7 @@ function Breadcrumb({ items, maxItems, className }: { items: BreadcrumbItem[]; m
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
-                {chevron}
+                <BreadcrumbSeparator />
               </li>
             ),
           ]
@@ -69,4 +71,4 @@ function Breadcrumb({ items, maxItems, className }: { items: BreadcrumbItem[]; m
   )
 }
 
-export { Breadcrumb, type BreadcrumbItem }
+export { Breadcrumb, BreadcrumbSeparator, type BreadcrumbItem }

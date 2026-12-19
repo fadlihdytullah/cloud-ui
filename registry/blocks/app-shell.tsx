@@ -5,6 +5,7 @@ import { ChevronsUpDownIcon, MenuIcon, SearchIcon } from "lucide-react"
 
 import { AppLink, useActivePath } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
+import { BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import {
   CommandContent,
@@ -74,11 +75,7 @@ function Breadcrumbs({ items }: { items: Crumb[] }) {
       <ol className="flex items-center gap-0.5 text-sm">
         {items.map((crumb, index) => (
           <li key={index} className="flex min-w-0 items-center gap-0.5">
-            {index > 0 && (
-              <span aria-hidden className="px-1 text-muted-foreground/60">
-                /
-              </span>
-            )}
+            {index > 0 && <BreadcrumbSeparator />}
             <AppLink
               href={crumb.href}
               className={cn(

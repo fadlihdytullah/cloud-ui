@@ -46,10 +46,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   const next = `npx shadcn@latest add @cloud-ui/${slug}-page`
   const inertia = `npx shadcn@latest add @cloud-ui/${slug}-page-inertia`
-  const route =
-    slug === "settings"
-      ? `Route::get('/examples/settings/{section?}', fn (?string $section = null) => Inertia::render('examples/settings', ['section' => $section]));`
-      : `Route::inertia('/examples/${slug}', 'examples/${slug}');`
+  const routes: Record<string, string> = {
+    settings: `Route::get('/examples/settings/{section?}', fn (?string $section = null) => Inertia::render('examples/settings', ['section' => $section]));`,
+    projects: `Route::get('/examples/projects', fn () => Inertia::render('examples/projects', ['page' => request()->integer('page', 1)]));`,
+    customers: `Route::get('/examples/customers', fn () => Inertia::render('examples/customers', request()->only('tab', 'status')));`,
+  }
+  const route = routes[slug] ?? `Route::inertia('/examples/${slug}', 'examples/${slug}');`
 
   return (
     <DocPage eyebrow="Sample pages" title={item.title} description={item.description} wide>

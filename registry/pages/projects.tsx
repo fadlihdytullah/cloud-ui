@@ -55,8 +55,13 @@ const seed: Project[] = [
   { name: "image-service", region: "Singapore", branch: "release/2.4", status: "running", updated: "1d ago" },
   { name: "admin-portal", region: "North Virginia", branch: "main", status: "paused", updated: "3d ago" },
   { name: "search-indexer", region: "Frankfurt", branch: "main", status: "running", updated: "5d ago" },
+  { name: "docs-site", region: "Frankfurt", branch: "main", status: "running", updated: "1w ago" },
+  { name: "mobile-api", region: "Singapore", branch: "main", status: "running", updated: "2w ago" },
+  { name: "analytics-etl", region: "North Virginia", branch: "main", status: "paused", updated: "3w ago" },
   { name: "holiday-landing", region: "Singapore", branch: "main", status: "archived", updated: "2mo ago" },
 ]
+
+const pageSize = 5
 
 const badge = {
   running: { label: "Running", variant: "success" },
@@ -70,7 +75,7 @@ const views = [
   { value: "archived", label: "Archived", match: (project: Project) => project.status === "archived" },
 ]
 
-function Projects() {
+function Projects({ page }: { page: number }) {
   const [projects, setProjects] = useState(seed)
   const [query, setQuery] = useState("")
   const [creating, setCreating] = useState(false)
@@ -177,7 +182,7 @@ function Projects() {
         </div>
         {views.map((view) => (
           <TabsContent key={view.value} value={view.value}>
-            <ProjectList projects={found.filter(view.match)} query={query} view={view.label} onClear={() => setQuery("")} onStatus={update} />
+            <ProjectList projects={found.filter(view.match)} page={page} query={query} view={view.label} onClear={() => setQuery("")} onStatus={update} />
           </TabsContent>
         ))}
       </Tabs>
@@ -188,12 +193,14 @@ function Projects() {
 
 function ProjectList({
   projects,
+  page: requested,
   query,
   view,
   onClear,
   onStatus,
 }: {
   projects: Project[]
+  page: number
   query: string
   view: string
   onClear: () => void
@@ -209,10 +216,15 @@ function ProjectList({
       />
     )
 
+  const pageCount = Math.ceil(projects.length / pageSize)
+  const page = Math.min(requested, pageCount)
+  const start = (page - 1) * pageSize
+  const shown = projects.slice(start, start + pageSize)
+
   return (
     <div className="flex flex-col gap-3">
       <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-        {projects.map((project) => (
+        {shown.map((project) => (
           <li
             key={project.name}
             className="group relative flex min-h-13 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover hover:duration-0"
@@ -272,19 +284,18 @@ function ProjectList({
       </ul>
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground tabular-nums">
-          1–{projects.length} of {projects.length}
+          {start + 1}–{start + shown.length} of {projects.length}
         </p>
-        {/* One page of sample data. A real list passes page and pageCount from the server. */}
-        <Pagination compact page={1} pageCount={1} href={(page) => `/examples/projects?page=${page}`} />
+        <Pagination compact page={page} pageCount={pageCount} href={(to) => `/examples/projects?page=${to}`} />
       </div>
     </div>
   )
 }
 
-export function ProjectsPage() {
+export function ProjectsPage({ page }: { page?: number }) {
   return (
     <ExampleShell>
-      <Projects />
+      <Projects page={Math.max(1, Math.trunc(page ?? 1) || 1)} />
     </ExampleShell>
   )
 }

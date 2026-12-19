@@ -941,6 +941,7 @@
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
+        "@cloud-ui/breadcrumb",
         "@cloud-ui/button",
         "@cloud-ui/command",
         "@cloud-ui/dropdown-menu",

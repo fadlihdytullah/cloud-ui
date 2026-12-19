@@ -13,6 +13,11 @@ import { DataTable } from "@/registry/blocks/data-table"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
 import { SignUpPage } from "@/registry/pages/sign-up"
+import ProjectsEntry from "@/app/examples/projects/page"
+import CustomersEntry from "@/app/examples/customers/page"
+import InertiaProjects from "@/registry/pages/inertia/projects"
+import InertiaCustomers from "@/registry/pages/inertia/customers"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { UserMenu } from "@/registry/blocks/user-menu"
 import { Button } from "@/components/ui/button"
 import { Pagination, pageRange } from "@/components/ui/pagination"
@@ -185,6 +190,26 @@ describe("app shell", () => {
     vi.restoreAllMocks()
   })
 
+  it("separates switcher crumbs with the Breadcrumb chevron, not a slash", () => {
+    const { container } = render(<Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Here" }]} />)
+    const chevron = container.querySelector("li svg")!.outerHTML
+    render(
+      <AppShell
+        breadcrumbs={[
+          { label: "Acme", href: "/", options: [] },
+          { label: "storefront", href: "/storefront" },
+        ]}
+      >
+        x
+      </AppShell>
+    )
+    const trail = screen.getAllByRole("navigation", { name: "Breadcrumb" }).at(-1)!
+    expect(trail.textContent).not.toContain("/")
+    const separators = [...trail.querySelectorAll("li > svg")]
+    expect(separators.map((svg) => svg.outerHTML)).toEqual([chevron])
+    expect(separators[0].getAttribute("aria-hidden")).toBe("true")
+  })
+
   it("opens the section drawer and closes it after picking a page", async () => {
     const user = userEvent.setup()
     router.path = "/settings"
@@ -318,6 +343,59 @@ describe("data table", () => {
     expect(first.total).toBeGreaterThan(pageSize)
     expect(queryInvoices({ q: "ORU" }).rows.every((row) => row.customer === "Oru Studio")).toBe(true)
     expect(queryInvoices({ page: "-3", sort: "nope" }).page).toBe(1)
+  })
+})
+
+describe("sample pages", () => {
+  const projectRows = () =>
+    within(screen.getByRole("tabpanel"))
+      .getAllByRole("listitem")
+      .map((item) => within(item).getAllByRole("link")[0].textContent)
+  const hrefOf = (name: string) => screen.queryByRole("link", { name })?.getAttribute("href") ?? null
+
+  it.each([
+    [{ page: "2" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects?page=1", null],
+    [{}, ["storefront", "billing-worker", "image-service", "admin-portal", "search-indexer"], "1–5 of 8", null, "/examples/projects?page=2"],
+    [{ page: "9" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects?page=1", null],
+    [{ page: "two" }, ["storefront", "billing-worker", "image-service", "admin-portal", "search-indexer"], "1–5 of 8", null, "/examples/projects?page=2"],
+  ])("projects reads ?page=%o and links to the other pages", async (params, names, count, previous, next) => {
+    router.path = "/examples/projects"
+    render(await ProjectsEntry({ searchParams: Promise.resolve(params) }))
+    expect(projectRows()).toEqual(names)
+    expect(screen.getByText(count)).toBeTruthy()
+    expect(hrefOf("Previous")).toBe(previous)
+    expect(hrefOf("Next")).toBe(next)
+  })
+
+  it("projects takes the page from Inertia props", () => {
+    render(<InertiaProjects page={2} />)
+    expect(screen.getByText("6–8 of 8")).toBeTruthy()
+  })
+
+  it("customers lists invoices in the data table, filtered from the address", async () => {
+    const user = userEvent.setup()
+    router.path = "/examples/customers"
+    render(await CustomersEntry({ searchParams: Promise.resolve({ tab: "invoices", status: "overdue" }) }))
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    const table = screen.getByRole("table", { name: "Invoices for Oru Studio" })
+    expect(table.closest("[data-slot=data-table]")).toBeTruthy()
+    expect(within(table).getAllByRole("row").slice(1).map((row) => row.firstChild?.textContent)).toEqual(["INV-0151"])
+    expect(screen.getByText("1–1 of 1")).toBeTruthy()
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Paid" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?tab=invoices&status=paid", { preserveScroll: true })
+  })
+
+  it("customers opens on the overview with every invoice, and follows a link to the invoices tab", () => {
+    const { rerender } = render(<InertiaCustomers />)
+    expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByRole("link", { name: "Open overdue invoices" }).getAttribute("href")).toBe(
+      "/examples/customers?tab=invoices&status=overdue"
+    )
+    expect(screen.getByText("1–4 of 4")).toBeTruthy()
+    rerender(<InertiaCustomers tab="invoices" status="overdue" />)
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByText("1–1 of 1")).toBeTruthy()
   })
 })
 

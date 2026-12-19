@@ -35,7 +35,7 @@ const appRules = [
   ],
   [
     "component the registry has, add it from @cloud-ui",
-    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Form|Textarea|FileUpload|Checkbox|RadioGroup|AlertDialog|Combobox|CommandDialog|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ChartContainer|Sparkline|Meter|Tracker|BarList|ToggleGroup|Separator|Spinner|ButtonGroup|ButtonGroupText|ButtonGroupSeparator|InputGroup|Breadcrumb|Pagination|Calendar|DatePicker|DateRangePicker|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm|PageHeader|FormPage|FormSection|FormActions)\b/,
+    /\b(?:function|const|class)\s+(?:Button|Input|Select|Switch|Badge|Card|Dialog|Sheet|DropdownMenu|Tabs|Table|Toast|Toaster|Tooltip|Field|Form|Textarea|FileUpload|Checkbox|RadioGroup|AlertDialog|Combobox|CommandDialog|Popover|Alert|Empty|DescriptionList|Item|Avatar|Skeleton|ChartContainer|Sparkline|Meter|Tracker|BarList|ToggleGroup|Separator|Spinner|ButtonGroup|ButtonGroupText|ButtonGroupSeparator|InputGroup|Breadcrumb|BreadcrumbSeparator|Pagination|Calendar|DatePicker|DateRangePicker|PasswordInput|PasswordRules|PasswordMeter|AppShell|SidebarShell|UserMenu|DataTable|SettingsForm|LoginForm|PageHeader|FormPage|FormSection|FormActions)\b/,
   ],
 ]
 

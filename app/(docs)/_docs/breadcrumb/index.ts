@@ -26,6 +26,7 @@ export const breadcrumb: ComponentDoc = {
     "Use it on pages two or more levels deep.",
     "Keep labels short. It stays on one line: the parents truncate first, the current page last.",
     "Pass `maxItems` where paths can get deep, such as nested folders or categories.",
+    "Put `BreadcrumbSeparator` between the items of a trail you lay out yourself, such as a workspace switcher bar, so it uses the same chevron.",
   ],
   donts: ["Don't repeat it with the sidebar's active item on top-level pages."],
   accessibility: [
