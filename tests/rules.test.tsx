@@ -38,6 +38,7 @@ describe("app rule check", () => {
     ['import {\n  useRouter,\n} from "next/navigation"', "framework router"],
     ["<div style={{ color: 'oklch(0.7 0.1 200)' }} />", "hardcoded colour"],
     ['import { Form } from "@base-ui/react/form"', "Base UI Form directly"],
+    ['import { useFieldRootContext } from "@base-ui/react/internals/field-root-context"', "Base UI internals"],
   ])("rejects %s", (source, message) => {
     const result = check(source)
     expect(result.status).toBe(1)

@@ -89,7 +89,7 @@ Whole pages to start from: `@cloud-ui/<name>-page` (Next.js, `app/examples/<name
 - Icons come from `lucide-react`: `size-4` beside text, `size-3.5` in dense rows, in the text colour. The base theme draws them at a 1.75 stroke, so do not pass `strokeWidth`.
 - An icon-only button needs an `aria-label`. A tooltip is visual only and does not replace it. Mount `<TooltipProvider>` once near the root so a second tooltip opens at once.
 - Give `Select` an `items` list (`{ value, label }[]`), or the trigger shows the raw value.
-- `DatePicker` and `DateRangePicker` are form fields: put them in `Field` with a `FieldLabel` (no `aria-label` then), pass `name` to submit `YYYY-MM-DD` (`name[from]` and `name[to]` for a range), and `className="w-full"` to match the other fields. Use `Calendar` only when the month stays on screen; disable days that can't be picked with `disabled` instead of rejecting them after.
+- `DatePicker` and `DateRangePicker` are form fields: put them in `Field` with a `FieldLabel` (no `aria-label` then), pass `name` to submit `YYYY-MM-DD` (`name[from]` and `name[to]` for a range; with `Form` `onFormSubmit`, name the `Field` instead and it reports `YYYY-MM-DD` or `from/to`), and `className="w-full"` to match the other fields. Use `Calendar` only when the month stays on screen; disable days that can't be picked with `disabled` instead of rejecting them after.
 - `Button` defaults to `type="button"`. Pass `type="submit"` in a form.
 
 ## Navigation goes only through `ui-router`

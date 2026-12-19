@@ -895,6 +895,7 @@
       "title": "Date picker",
       "description": "A button that opens a calendar to pick a date or a date range.",
       "dependencies": [
+        "@base-ui/react",
         "react-day-picker",
         "lucide-react"
       ],

@@ -11,7 +11,9 @@ import { fireEvent } from "@testing-library/react"
 import { useState } from "react"
 import type { DateRange } from "react-day-picker"
 import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
+import { Button } from "@/components/ui/button"
 import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 
@@ -303,6 +305,71 @@ describe("date picker", () => {
     expect(screen.getByText("Period").getAttribute("for")).toBe(trigger.id)
     expect(trigger.getAttribute("aria-invalid")).toBe("true")
     expect(trigger.getAttribute("aria-describedby")).toBe(screen.getByText("When the coupon works.").id)
+  })
+
+  it("is disabled by a disabled Field", () => {
+    render(
+      <Field disabled>
+        <FieldLabel>Due</FieldLabel>
+        <DatePicker />
+      </Field>
+    )
+    expect(screen.getByRole("button", { name: "Due Pick a date" }).hasAttribute("disabled")).toBe(true)
+  })
+
+  it("is the Field's control in a Form: an error blocks submit and focuses it, a picked date clears it", async () => {
+    const user = userEvent.setup()
+    const submit = vi.fn()
+    const errors = { due: "Pick a due date." }
+    function Due() {
+      const [date, setDate] = useState<Date>()
+      return (
+        <Form errors={errors} onFormSubmit={submit}>
+          <Field name="due">
+            <FieldLabel>Due</FieldLabel>
+            <DatePicker locale="en-US" value={date} onValueChange={setDate} />
+            <FieldError />
+          </Field>
+          <Button type="submit">Save</Button>
+        </Form>
+      )
+    }
+    render(<Due />)
+    const trigger = screen.getByRole("button", { name: "Due Pick a date" })
+    expect(trigger.getAttribute("aria-invalid")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    expect(submit).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(trigger)
+
+    await user.click(trigger)
+    const grid = within(await screen.findByRole("dialog", { name: "Choose date" })).getByRole("grid")
+    const [monthName, year] = grid.getAttribute("aria-label")!.split(" ")
+    await user.click(screen.getByRole("button", { name: new RegExp(`${monthName} 10, ${year}`) }))
+    expect(trigger.getAttribute("aria-invalid")).toBeNull()
+    expect(screen.queryByText("Pick a due date.")).toBeNull()
+  })
+
+  it("gives onFormSubmit the Field's value as YYYY-MM-DD, a range as from/to", async () => {
+    const submit = vi.fn()
+    render(
+      <Form onFormSubmit={submit}>
+        <Field name="due">
+          <FieldLabel>Due</FieldLabel>
+          <DatePicker value={new Date(2026, 11, 10)} />
+        </Field>
+        <Field name="period">
+          <FieldLabel>Period</FieldLabel>
+          <DateRangePicker value={{ from: new Date(2026, 11, 10), to: new Date(2026, 11, 16) }} />
+        </Field>
+        <Field name="draft">
+          <FieldLabel>Draft</FieldLabel>
+          <DateRangePicker value={{ from: new Date(2026, 11, 10) }} />
+        </Field>
+        <Button type="submit">Save</Button>
+      </Form>
+    )
+    await userEvent.setup().click(screen.getByRole("button", { name: "Save" }))
+    expect(submit.mock.calls[0][0]).toEqual({ due: "2026-12-10", period: "2026-12-10/2026-12-16", draft: "" })
   })
 
   it("names an aria-label trigger with its value too", () => {

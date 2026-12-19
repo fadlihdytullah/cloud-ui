@@ -17,6 +17,7 @@ const rules = [
     /\boutline-none\b[^"'`\n]*focus-visible:outline-|focus-visible:outline-[^"'`\n]*\boutline-none\b/,
   ],
   ["Radix is not allowed, Base UI only", /from ["'](?:@radix-ui\/|radix-ui)/],
+  ["Base UI internals are private, use its public parts", /from ["']@base-ui\/react\/internals\//],
   ["Base UI Form directly, import Form from @/components/ui/form", /from ["']@base-ui\/react\/form["']/, /^registry\/ui\/form\.tsx$/],
   ["framework router outside ui-router, import @/lib/ui-router", /from ["'](?:next\/(?:link|navigation|router)|@inertiajs\/)/, /^registry\/adapters\//],
 ]

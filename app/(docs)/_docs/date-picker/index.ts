@@ -21,7 +21,7 @@ export const datePicker: ComponentDoc = {
         ["onValueChange", "(value) => void", "", "Called with the new value. The range picker sends `{ from }` after the first click and closes once `to` is set."],
         ["placeholder", "string", "\"Pick a date\"", "Text while nothing is chosen; \"Pick a date range\" for the range picker."],
         ["locale", "string", "browser", "BCP 47 tag for the shown date, such as \"id-ID\"."],
-        ["name", "string", "", "Submits the date as `YYYY-MM-DD` in a hidden input; the range picker submits `name[from]` and `name[to]`."],
+        ["name", "string", "", "Submits the date as `YYYY-MM-DD` in a hidden input; the range picker submits `name[from]` and `name[to]`. In a `Form`, a Field `name` gives `onFormSubmit` the date as `YYYY-MM-DD`, a full range as `YYYY-MM-DD/YYYY-MM-DD`."],
         ["id", "string", "", "Id for the trigger. Inside Field it registers with FieldLabel."],
         ["disabled", "boolean", "false", "Disables the trigger. Field's `disabled` does the same."],
         ["className", "string", "", "Extra classes for the trigger, such as `w-full`."],

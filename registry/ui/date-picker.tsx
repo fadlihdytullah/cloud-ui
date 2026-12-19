@@ -1,9 +1,7 @@
 "use client"
 
 import { useState } from "react"
-// ponytail: Base UI exports these hooks under "internals", the only way a custom trigger joins Field today; recheck on Base UI upgrades.
-import { useFieldRootContext } from "@base-ui/react/internals/field-root-context"
-import { useLabelableContext, useLabelableId } from "@base-ui/react/internals/labelable-provider"
+import { Field as FieldPrimitive } from "@base-ui/react/field"
 import { CalendarIcon } from "lucide-react"
 import type { DateRange } from "react-day-picker"
 
@@ -32,42 +30,40 @@ type PickerProps = {
   "aria-invalid"?: boolean | "true" | "false"
 }
 
-type TriggerProps = Omit<PickerProps, "placeholder" | "locale" | "name"> & { text: string; empty: boolean }
+type TriggerProps = Omit<PickerProps, "placeholder" | "locale" | "name"> & { text: string; empty: boolean; value: string }
 
-function Trigger({ id: idProp, text, empty, disabled, className, ...aria }: TriggerProps) {
-  // Base UI Field wiring, the same as Select: FieldLabel's htmlFor, its id, and the description and error ids.
-  const field = useFieldRootContext()
-  const { labelId, getDescriptionProps } = useLabelableContext()
-  const id = useLabelableId({ id: idProp })
-  const valueId = `${id}-value`
-  const nameId = `${id}-name`
-  // The accessible name is the label followed by the shown value, such as "Period Dec 10 – 16, 2026".
-  const label = aria["aria-labelledby"] ?? (aria["aria-label"] ? nameId : labelId)
-  const invalid = aria["aria-invalid"] ?? (field.invalid || undefined)
-
+function Trigger({ id, text, empty, value, disabled, className, ...aria }: TriggerProps) {
   return (
-    <PopoverTrigger
+    <FieldPrimitive.Control
       id={id}
-      data-slot="date-picker-trigger"
-      disabled={disabled || field.disabled}
-      aria-labelledby={label ? `${label} ${valueId}` : undefined}
-      aria-invalid={invalid}
-      {...getDescriptionProps({ "aria-describedby": aria["aria-describedby"] })}
+      value={value}
+      disabled={disabled}
+      aria-invalid={aria["aria-invalid"]}
+      aria-describedby={aria["aria-describedby"]}
       className={cn(
         "flex h-(--control-h) w-56 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-2 text-left text-sm transition-colors duration-150 outline-none select-none hover:bg-hover hover:duration-0 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive data-popup-open:bg-pressed disabled:cursor-not-allowed disabled:opacity-50 max-md:pointer-coarse:h-10",
         className
       )}
-    >
-      <CalendarIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-      <span id={valueId} className={cn("truncate", empty && "text-muted-foreground")}>
-        {text}
-      </span>
-      {aria["aria-label"] && !aria["aria-labelledby"] && (
-        <span id={nameId} hidden>
-          {aria["aria-label"]}
-        </span>
-      )}
-    </PopoverTrigger>
+      render={({ "aria-labelledby": labelId, ...props }) => {
+        const valueId = `${props.id}-value`
+        const nameId = `${props.id}-name`
+        // The accessible name is the label followed by the shown value, such as "Period Dec 10 – 16, 2026".
+        const label = aria["aria-labelledby"] ?? (aria["aria-label"] ? nameId : labelId)
+        return (
+          <PopoverTrigger {...props} data-slot="date-picker-trigger" aria-labelledby={label ? `${label} ${valueId}` : undefined}>
+            <CalendarIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <span id={valueId} className={cn("truncate", empty && "text-muted-foreground")}>
+              {text}
+            </span>
+            {aria["aria-label"] && !aria["aria-labelledby"] && (
+              <span id={nameId} hidden>
+                {aria["aria-label"]}
+              </span>
+            )}
+          </PopoverTrigger>
+        )
+      }}
+    />
   )
 }
 
@@ -80,10 +76,11 @@ function DatePicker({
   ...props
 }: PickerProps & { value?: Date; onValueChange?: (value: Date | undefined) => void }) {
   const [open, setOpen] = useState(false)
+  const iso = value ? isoDate(value) : ""
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Trigger text={value ? formatter(locale).format(value) : placeholder} empty={!value} {...props} />
-      {name && <input type="hidden" name={name} value={value ? isoDate(value) : ""} />}
+      <Trigger text={value ? formatter(locale).format(value) : placeholder} empty={!value} value={iso} {...props} />
+      {name && <input type="hidden" name={name} value={iso} />}
       <PopoverContent aria-label="Choose date" initialFocus={false} className="w-auto">
         <Calendar
           mode="single"
@@ -111,9 +108,10 @@ function DateRangePicker({
   const [open, setOpen] = useState(false)
   // formatRange collapses shared parts ("Dec 10 – 16, 2026") and shows one date while the end is missing or the same day.
   const text = value?.from ? formatter(locale).formatRange(value.from, value.to ?? value.from) : placeholder
+  const interval = value?.from && value.to ? `${isoDate(value.from)}/${isoDate(value.to)}` : ""
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Trigger text={text} empty={!value?.from} {...props} className={cn("w-64", props.className)} />
+      <Trigger text={text} empty={!value?.from} value={interval} {...props} className={cn("w-64", props.className)} />
       {name && (
         <>
           <input type="hidden" name={`${name}[from]`} value={value?.from ? isoDate(value.from) : ""} />
