@@ -84,7 +84,8 @@ export async function highlight(code: string, lang: "tsx" | "xml", className = p
     lang,
     themes: { light: "github-light-default", dark: "github-dark-default" },
     defaultColor: false,
-    transformers: [{ pre: (node) => void (node.properties = { class: className }) }],
+    colorReplacements: { "github-light-default": { "#6e7781": "#59636e" } },
+    transformers: [{ pre: (node) => void (node.properties = { class: className, tabindex: "0" }) }],
   })
 }
 
@@ -220,7 +221,7 @@ export function PropsTable({ name, base, rows }: { name: string; base?: string; 
                   <code className="font-mono text-xs text-muted-foreground">{type}</code>
                   <p className="mt-1 text-xs">{description}</p>
                 </TableCell>
-                <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground">{value}</TableCell>
+                <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground [overflow-wrap:anywhere]">{value}</TableCell>
               </TableRow>
             ))}
           </TableBody>

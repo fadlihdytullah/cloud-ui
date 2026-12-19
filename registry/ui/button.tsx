@@ -25,7 +25,7 @@ const variants = cva(
           "text-muted-foreground hover:bg-hover hover:text-foreground aria-pressed:bg-pressed aria-pressed:text-foreground data-popup-open:bg-pressed data-popup-open:text-foreground",
         /** Confirms a destructive action. Inside menus and rows, use a ghost button with destructive text instead. */
         destructive: `[--btn:var(--color-destructive)] text-destructive-foreground ${solid}`,
-        link: "text-primary underline-offset-4 hover:underline active:scale-100",
+        link: "text-link underline-offset-4 hover:underline active:scale-100",
       },
       size: {
         default: "h-(--control-h) px-[11px] max-md:pointer-coarse:h-10",

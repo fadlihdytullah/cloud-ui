@@ -10,6 +10,10 @@ const nav = buttonVariants({ variant: "ghost", size: "icon-sm" })
 
 // Sentence-case replacements for react-day-picker's title-case defaults.
 const labels: DayPickerProps["labels"] = {
+  labelDayButton: (date, { today, selected }, options) =>
+    [today && "Today", new Intl.DateTimeFormat(options?.locale?.code ?? "en-US", { dateStyle: "full", timeZone: options?.timeZone }).format(date), selected && "selected"]
+      .filter(Boolean)
+      .join(", "),
   labelPrevious: () => "Go to previous month",
   labelNext: () => "Go to next month",
   labelMonthDropdown: () => "Choose month",

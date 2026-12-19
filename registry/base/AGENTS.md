@@ -13,7 +13,7 @@ This app takes its UI from the Cloud UI registry (`@cloud-ui`, see `components.j
 
 ## Colour and type
 
-- Semantic tokens only: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary text-primary-foreground`, `border-border`, `ring-ring`.
+- Semantic tokens only: `bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary text-primary-foreground`, `text-link`, `border-border`, `ring-ring`.
 - Surfaces step up: `bg-frame` (outer shell) → `bg-background` (page) → `bg-card` (cards, the frame of a framed card) → `bg-inset` (the raised panel inside a framed card); `bg-popover` is for menus, popovers and toasts. Hover a row with `bg-hover`, mark the selected item with `bg-pressed`.
 - Colour is rare: cobalt `primary` for focus, selection and switches (the main action is the solid `primary` button, not a coloured one); `success`, `warning`, `destructive` for status only.
 - No hex, `rgb()` or palette classes such as `bg-blue-500` or `text-zinc-400`.

@@ -616,7 +616,7 @@ describe("date picker", () => {
     const change = vi.fn()
     render(<DatePicker aria-label="Start" locale="en" value={new Date(2026, 11, 1)} onValueChange={change} />)
     await user.click(screen.getByRole("button", { name: /^Start/ }))
-    await user.click(await screen.findByRole("button", { name: /December 18th, 2026/ }))
+    await user.click(await screen.findByRole("button", { name: /December 18, 2026/ }))
     expect(change.mock.calls[0][0].getDate()).toBe(18)
     await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
   })
@@ -629,18 +629,18 @@ describe("date picker", () => {
     }
     render(<Range />)
     await user.click(screen.getByRole("button", { name: /^Period/ }))
-    await user.click(await screen.findByRole("button", { name: /December 10th, 2026/ }))
+    await user.click(await screen.findByRole("button", { name: /December 10, 2026/ }))
     expect(screen.getAllByRole("grid").length).toBeGreaterThan(0)
-    await user.click(screen.getByRole("button", { name: /December 20th, 2026/ }))
+    await user.click(screen.getByRole("button", { name: /December 20, 2026/ }))
     await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
   })
 
   it("keeps range middle days readable", () => {
     render(<Calendar mode="range" defaultMonth={new Date(2026, 11, 1)} selected={{ from: new Date(2026, 11, 10), to: new Date(2026, 11, 20) }} />)
     const day = (name: RegExp) => screen.getByRole("button", { name })
-    expect(day(/December 15th, 2026/).hasAttribute("data-range-middle")).toBe(true)
-    expect(day(/December 10th, 2026/).hasAttribute("data-range-start")).toBe(true)
-    expect(day(/December 20th, 2026/).hasAttribute("data-range-end")).toBe(true)
+    expect(day(/December 15, 2026/).hasAttribute("data-range-middle")).toBe(true)
+    expect(day(/December 10, 2026/).hasAttribute("data-range-start")).toBe(true)
+    expect(day(/December 20, 2026/).hasAttribute("data-range-end")).toBe(true)
   })
 
   it("shows a range", () => {

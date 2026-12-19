@@ -145,13 +145,13 @@ function Search({ items }: { items: NavItem[] }) {
         render={
           <Button
             variant="ghost"
-            aria-label="Search"
+            aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
             className="size-8 rounded-lg bg-tonal px-0 hover:bg-tonal-hover md:w-60 md:justify-start md:gap-2 md:px-2.5 max-md:pointer-coarse:size-9"
           />
         }
       >
         <SearchIcon />
-        <span className="hidden flex-1 text-left font-normal md:inline">Search</span>
+        <span className="sr-only flex-1 text-left font-normal md:not-sr-only">Search</span>
         <kbd className="hidden rounded-sm bg-foreground/10 px-1.5 font-sans text-[10px] leading-4 font-medium md:inline">
           {mac ? "⌘K" : "Ctrl K"}
         </kbd>

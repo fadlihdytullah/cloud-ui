@@ -12,7 +12,7 @@ const tokens = theme.cssVars.light
 const dark: Record<string, string> = theme.cssVars.dark
 const swatchGroups = [
   { title: "Surfaces", description: "Each step lifts the next: frame, page, card. Values are light · dark.", names: ["frame", "background", "card", "popover", "secondary", "muted"] },
-  { title: "Ink", description: "Primary text and the quieter one for labels and help.", names: ["foreground", "muted-foreground"] },
+  { title: "Ink", description: "Primary text, the quieter one for labels and help, and link text.", names: ["foreground", "muted-foreground", "link"] },
   { title: "Interaction", description: "Buttons are neutral: solid for the main action, tonal for the rest. Cobalt marks focus and selection only. Hover and selection are translucent, so they work on any surface.", names: ["solid", "primary", "ring", "hover", "pressed", "tonal", "tonal-hover", "border", "input", "shade"] },
   { title: "Status", description: "Only for state: never for decoration.", names: ["success", "warning", "destructive"] },
 ] satisfies { title: string; description: string; names: (keyof typeof tokens)[] }[]

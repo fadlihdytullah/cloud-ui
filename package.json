@@ -21,7 +21,8 @@
     "typecheck": "tsc --noEmit",
     "rules": "node scripts/check-rules.mjs && node scripts/check-rules.mjs --app registry/pages/*.tsx registry/pages/inertia/*.tsx app/examples/*/page.tsx app/examples/*/*/page.tsx",
     "test": "vitest run",
-    "check": "pnpm rules && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm rules && pnpm typecheck && pnpm test && pnpm build",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -37,7 +38,9 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@inertiajs/react": "^3.11.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

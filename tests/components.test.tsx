@@ -299,7 +299,7 @@ describe("date picker", () => {
     await waitFor(() => expect(dialog.querySelector("[role=grid]")?.contains(document.activeElement)).toBe(true))
     const month = dialog.querySelector("[role=grid]")!.getAttribute("aria-label")!
     const [monthName, year] = month.split(" ")
-    const day = (n: number) => screen.getByRole("button", { name: new RegExp(`${monthName} ${n}(st|nd|rd|th), ${year}`) })
+    const day = (n: number) => screen.getByRole("button", { name: new RegExp(`${monthName} ${n}, ${year}`) })
 
     await user.click(day(10))
     expect(trigger.textContent).toBe(`${monthName.slice(0, 3)} 10, ${year}`)

@@ -119,7 +119,7 @@ function FileUpload({ variant = "dropzone", files, onAdd, onRemove, accept, maxS
             <UploadIcon className="size-4" />
           </span>
           <span className="text-sm font-medium">
-            {dragging ? "Drop to upload" : <>Drop {single ? "a file" : "files"} here or <span className="text-primary">browse</span></>}
+            {dragging ? "Drop to upload" : <>Drop {single ? "a file" : "files"} here or <span className="text-link">browse</span></>}
           </span>
           {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
         </label>
