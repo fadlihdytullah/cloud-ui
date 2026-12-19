@@ -49,7 +49,7 @@ function ButtonGroupText({ className, render = <div />, ...props }: useRender.Co
 }
 
 /** Divides buttons that have no border of their own (default, primary); outline buttons don't need one. */
-function ButtonGroupSeparator({ className, orientation = "vertical", ...props }: ComponentProps<typeof Separator>) {
+function ButtonGroupSeparator({ className, orientation = "vertical", ...props }: Omit<ComponentProps<typeof Separator>, "children">) {
   return <Separator data-slot="button-group-separator" orientation={orientation} className={cn("bg-input", className)} {...props} />
 }
 

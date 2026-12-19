@@ -62,11 +62,7 @@ export function SignUpPage() {
                 Continue with GitHub
               </Button>
             </div>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <Separator className="flex-1" />
-              or with email
-              <Separator className="flex-1" />
-            </div>
+            <Separator>or with email</Separator>
             <form noValidate onSubmit={submit} className="flex flex-col gap-4">
               <Field invalid={tried && !!emailError}>
                 <FieldLabel>Work email</FieldLabel>

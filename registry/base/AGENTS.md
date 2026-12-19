@@ -79,6 +79,8 @@ Whole pages to start from: `@cloud-ui/<name>-page` (Next.js, `app/examples/<name
 - Show `Skeleton` only while data loads, in the shape of the content. Wrap the group in `role="status"` with an `aria-label`.
 - Every password field uses `PasswordInput`, which has a Show/Hide toggle. A new-password field adds `PasswordRules`, and can add `PasswordMeter`. The server enforces the same rules; pass custom `rules` to both if yours differ. Use `autoComplete="current-password"` to sign in and `"new-password"` to sign up or reset.
 - `Table variant="framed"` for a table that stands on its own in a page: header on the frame, rows on an inset panel. Inside a card or a data table use the default variant.
+- `Breadcrumb items` stays on one line: parents truncate before the current page. Where paths get deep (folders, categories) pass `maxItems`; the middle folds into a "Show hidden pages" menu. Do not override its wrapping.
+- A divider with a caption ("or with email" between providers and the form) is `<Separator>or with email</Separator>`, never two separators around a text.
 - `DescriptionList` with `DescriptionItem` for read-only record details; `SettingsRow` is for editable settings.
 - A titled list of rows (usage, resources, members) is `Card variant="framed"`: `CardHeader` with `CardTitle`, `CardDescription` and `CardAction` on the frame, and `CardContent` as the inset that holds `Item` rows (`ItemContent`, `ItemTitle`, `ItemDescription`, `ItemActions`) or an `Empty` with `className="border-0"`. A plain `Card` is for one standalone block of content.
 - `DropdownMenuLabel` and `SelectLabel` must sit inside their `Group` (`DropdownMenuGroup` or `DropdownMenuRadioGroup`).

@@ -88,11 +88,7 @@ function LoginForm({
       {providers && (
         <div className="-mb-4 flex flex-col gap-4">
           <div className="flex flex-col gap-2">{providers}</div>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <Separator className="flex-1" />
-            or with email
-            <Separator className="flex-1" />
-          </div>
+          <Separator>or with email</Separator>
         </div>
       )}
       <Form method="post" onSubmit={submit}>

@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -12,6 +12,8 @@ import { useState } from "react"
 import type { DateRange } from "react-day-picker"
 import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
+import { Separator } from "@/components/ui/separator"
 
 afterEach(cleanup)
 
@@ -369,5 +371,59 @@ describe("dropdown menu parts", () => {
     expect(screen.getByRole("menuitemradio", { name: "Name" }).getAttribute("aria-checked")).toBe("true")
     expect(screen.getByRole("menuitemradio", { name: "Newest first" }).getAttribute("aria-checked")).toBe("false")
     expect(screen.getByRole("button", { name: "Name" })).toBeTruthy()
+  })
+})
+
+describe("breadcrumb", () => {
+  it("folds the middle of a deep path into a menu that reaches the hidden pages", async () => {
+    const { default: DeepPath } = await import("@/app/(docs)/_docs/breadcrumb/deep-path")
+    render(<DeepPath />)
+    const user = userEvent.setup()
+    const crumbs = within(screen.getByRole("navigation", { name: "Breadcrumb" }))
+    expect(crumbs.getAllByRole("link").map((link) => link.textContent)).toEqual(["Catalog", "Vitamin C"])
+    expect(crumbs.getByText("Serum 30 ml").getAttribute("aria-current")).toBe("page")
+    expect(crumbs.queryByText("Skincare")).toBeNull()
+
+    await user.tab()
+    await user.tab()
+    expect(document.activeElement).toBe(crumbs.getByRole("button", { name: "Show hidden pages" }))
+    await user.keyboard("{Enter}")
+    const menu = within(await screen.findByRole("menu"))
+    const hidden = menu.getAllByRole("menuitem")
+    expect(hidden.map((item) => [item.textContent, item.getAttribute("href")])).toEqual([
+      ["Skincare", "/catalog/skincare"],
+      ["Serums", "/catalog/skincare/serums"],
+    ])
+    await waitFor(() => expect(document.activeElement).toBe(hidden[0]))
+    await user.keyboard("{ArrowDown}")
+    expect(document.activeElement).toBe(hidden[1])
+  })
+
+  it("shows every item when there are no more than maxItems, and always keeps the current page", () => {
+    const items = [{ label: "Catalog", href: "/catalog" }, { label: "Products", href: "/catalog/products" }, { label: "Serum 30 ml" }]
+    const { rerender } = render(<Breadcrumb items={items} maxItems={3} />)
+    expect(screen.queryByRole("button", { name: "Show hidden pages" })).toBeNull()
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+    rerender(<Breadcrumb items={items} maxItems={1} />)
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Catalog", "", "Serum 30 ml"])
+    expect(screen.getByText("Serum 30 ml").getAttribute("aria-current")).toBe("page")
+  })
+})
+
+describe("separator", () => {
+  it("with children is one horizontal separator named by its visible caption", () => {
+    render(<Separator>or with email</Separator>)
+    const separator = screen.getByRole("separator", { name: "or with email" })
+    expect(separator.getAttribute("aria-orientation")).toBe("horizontal")
+    expect(screen.getByText("or with email").closest("[role=separator]")).toBe(separator)
+    expect(screen.getAllByRole("separator")).toHaveLength(1)
+  })
+
+  it("without children stays an unnamed hairline", () => {
+    render(<Separator orientation="vertical" />)
+    const separator = screen.getByRole("separator")
+    expect(separator.getAttribute("aria-orientation")).toBe("vertical")
+    expect(separator.hasAttribute("aria-labelledby")).toBe(false)
+    expect(separator.textContent).toBe("")
   })
 })

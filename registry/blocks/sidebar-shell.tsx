@@ -129,7 +129,7 @@ function SidebarShell({ brand, nav, bottomNav, footer, breadcrumbs = [], actions
               <SidebarBody {...body} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          {breadcrumbs.length ? <Breadcrumb items={breadcrumbs} className="flex-1 [&_ol]:flex-nowrap" /> : <div className="flex-1" />}
+          {breadcrumbs.length ? <Breadcrumb items={breadcrumbs} className="flex-1" /> : <div className="flex-1" />}
           {actions && <div className="flex shrink-0 items-center gap-1.5">{actions}</div>}
         </header>
         <main className="min-w-0 flex-1 px-4 py-5 max-md:[--page-header-top:3rem] md:px-8 md:py-8">

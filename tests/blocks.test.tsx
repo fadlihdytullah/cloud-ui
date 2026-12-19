@@ -12,7 +12,9 @@ import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
+import { SignUpPage } from "@/registry/pages/sign-up"
 import { UserMenu } from "@/registry/blocks/user-menu"
+import { Button } from "@/components/ui/button"
 import { Pagination, pageRange } from "@/components/ui/pagination"
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/components/ui/button-group"
 import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
@@ -564,6 +566,14 @@ describe("login form", () => {
     render(<LoginForm onSubmit={() => {}} forgotPasswordHref="/forgot-password" />)
     await user.click(screen.getByRole("link", { name: "Forgot password?" }))
     expect(router.visits).toEqual(["/forgot-password"])
+  })
+  it.each([
+    ["login form", () => <LoginForm onSubmit={() => {}} providers={<Button variant="outline">Continue with Google</Button>} />],
+    ["sign-up page", () => <SignUpPage />],
+  ])("%s splits providers from email with one labelled separator", (_, Screen) => {
+    render(<Screen />)
+    expect(screen.getAllByRole("separator")).toHaveLength(1)
+    expect(screen.getByRole("separator", { name: "or with email" }).getAttribute("aria-orientation")).toBe("horizontal")
   })
 })
 

@@ -760,7 +760,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "Hairline between groups, horizontal or vertical.",
+      "description": "Hairline between groups, horizontal or vertical, or a labelled divider such as \"or with email\".",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -834,12 +834,14 @@
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
-      "description": "Shows where the page sits and links back up.",
+      "description": "Shows where the page sits and links back up, on one line, folding deep paths into a menu.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
-        "@cloud-ui/utils"
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/dropdown-menu"
       ],
       "files": [
         {
