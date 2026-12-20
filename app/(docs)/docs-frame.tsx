@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowUpRightIcon, BracesIcon, MenuIcon, SearchIcon } from "lucide-react"
 
-import { AppLink, useActivePath } from "@/lib/ui-router"
+import { AppLink, useActivePath, useNavigate } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,7 +18,7 @@ function Brand({ version }: { version: string }) {
   return (
     <AppLink
       href="/"
-      className="flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+      className="flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
     >
       <CloudLogo size={20} className="shrink-0" />
       <span className="truncate text-sm font-semibold">Cloud UI</span>
@@ -31,11 +31,12 @@ function Brand({ version }: { version: string }) {
 
 function Sidebar({ nav, version, onNavigate }: { nav: NavGroup[]; version: string; onNavigate?: () => void }) {
   const path = useActivePath()
+  const navigate = useNavigate()
   const [query, setQuery] = useState("")
   const search = useRef<HTMLInputElement>(null)
   const term = query.trim().toLowerCase()
   const groups = nav
-    .map((group) => ({ ...group, items: group.items.filter((item) => item.title.toLowerCase().includes(term)) }))
+    .map((group) => ({ ...group, items: group.items.filter((item) => `${item.title} ${item.description ?? ""}`.toLowerCase().includes(term)) }))
     .filter((group) => group.items.length)
 
   useEffect(() => {
@@ -65,7 +66,15 @@ function Sidebar({ nav, version, onNavigate }: { nav: NavGroup[]; version: strin
           placeholder="Search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={(event) => event.key === "Escape" && setQuery("")}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setQuery("")
+            const first = groups[0]?.items[0]
+            if (event.key === "Enter" && term && first) {
+              navigate(first.href)
+              setQuery("")
+              onNavigate?.()
+            }
+          }}
           className="peer h-8 rounded-lg border-transparent bg-foreground/5 pr-8 pl-8 focus-visible:bg-background [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd
@@ -90,7 +99,7 @@ function Sidebar({ nav, version, onNavigate }: { nav: NavGroup[]; version: strin
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground transition-colors duration-150 outline-none hover:bg-hover hover:text-foreground hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:pointer-coarse:h-10",
+                        "group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-hover hover:text-foreground hover:duration-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring max-md:pointer-coarse:h-10",
                         "aria-[current=page]:bg-pressed aria-[current=page]:font-medium aria-[current=page]:text-foreground"
                       )}
                     >
@@ -119,7 +128,7 @@ function Sidebar({ nav, version, onNavigate }: { nav: NavGroup[]; version: strin
         <AppLink
           href="/r/registry.json"
           target="_blank"
-          className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           <BracesIcon aria-hidden className="size-4" />
           <span className="flex-1">Registry JSON</span>

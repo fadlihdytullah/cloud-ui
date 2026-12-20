@@ -14,8 +14,8 @@ import {
 
 const config = {
   compute: { label: "Compute" },
-  storage: { label: "Storage", color: "var(--chart-2)" },
-  bandwidth: { label: "Bandwidth", color: "var(--chart-3)" },
+  storage: { label: "Storage", color: "var(--chart-muted)" },
+  bandwidth: { label: "Bandwidth", color: "color-mix(in oklab, var(--chart-muted), var(--foreground) 40%)" },
 } satisfies ChartConfig
 
 const data = [
@@ -30,14 +30,14 @@ export default function ChartDonut() {
   return (
     <Card className="w-full max-w-xs">
       <CardHeader>
-        <CardTitle>Spend by product</CardTitle>
-        <CardDescription>This month</CardDescription>
+        <CardTitle>$692 this month</CardTitle>
+        <CardDescription>Compute is 60% of spend</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={config} className="aspect-auto h-60">
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel formatValue={(value) => `$${value}`} />} />
-            <Pie data={data} dataKey="cost" nameKey="item" innerRadius="62%" paddingAngle={2} cornerRadius={4} stroke="none">
+            <Pie animationDuration={300} animationEasing="ease-out" data={data} dataKey="cost" nameKey="item" innerRadius="62%" paddingAngle={2} cornerRadius={4} stroke="none">
               <Label
                 position="center"
                 content={({ viewBox }) =>

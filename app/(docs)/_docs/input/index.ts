@@ -16,7 +16,7 @@ export const input: ComponentDoc = {
     { slug: "field", title: "In a field", description: "Field wires the label and description to the input for you.", Component: InputField },
     { slug: "required", title: "Required", description: "The error shows when the form is submitted with the field empty, then updates as the user types.", Component: InputRequired },
     { slug: "invalid", title: "Invalid", description: "Set invalid on the Field when the server rejects the value.", Component: InputInvalid },
-    { slug: "search", title: "With an icon", description: "Pad the input and place the icon over it.", Component: InputSearch },
+    { slug: "search", title: "With an icon", description: "An icon or unit inside the field is an InputGroup, so the frame takes the focus ring.", Component: InputSearch },
     { slug: "disabled", title: "Disabled", Component: InputDisabled },
   ],
   api: [

@@ -13,7 +13,7 @@ export const alert: ComponentDoc = {
     { slug: "variants", title: "Variants", Component: AlertVariants },
     { slug: "title-only", title: "Title only", description: "When one sentence says it all.", Component: AlertTitleOnly },
     { slug: "action", title: "With an action", description: "Give the user the one step that resolves it.", Component: AlertAction },
-    { slug: "form-error", title: "Form error", description: "For an error that belongs to the whole form, not one field.", Component: AlertFormError },
+    { slug: "form-error", title: "Form error", description: "The Alert carries the error for the whole form; FieldError says what is wrong with one field. Submit with no password to see both.", Component: AlertFormError },
   ],
   api: [
     {

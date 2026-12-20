@@ -1,12 +1,14 @@
 "use client"
 
-import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { useId, useRef, useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form, type FormProps } from "@/components/ui/form"
 import { Item, ItemActions, ItemContent } from "@/components/ui/item"
+import { Spinner } from "@/components/ui/spinner"
 
 const isNextRedirect = (reason: unknown) =>
   String((reason as { digest?: unknown } | null)?.digest).startsWith("NEXT_REDIRECT")
@@ -29,13 +31,15 @@ function SettingsSection({ title, description, children }: { title?: string; des
 }
 
 // A Field around the row wires the label and description to the control (Input, Select, Switch) for screen readers.
-function SettingsRow({ label, description, children }: { label: ReactNode; description?: ReactNode; children: ReactNode }) {
+// `error` shows under the label when the control fails its constraints (required, pattern); without it the browser's message shows.
+function SettingsRow({ label, description, error, children }: { label: ReactNode; description?: ReactNode; error?: ReactNode; children: ReactNode }) {
   return (
     <Item data-slot="settings-row" className="gap-x-6">
       <Field className="contents">
         <ItemContent>
           <FieldLabel>{label}</FieldLabel>
           {description && <FieldDescription>{description}</FieldDescription>}
+          <FieldError>{error}</FieldError>
         </ItemContent>
         <ItemActions className="max-sm:grow">{children}</ItemActions>
       </Field>
@@ -43,7 +47,7 @@ function SettingsRow({ label, description, children }: { label: ReactNode; descr
   )
 }
 
-type SettingsFormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
+type SettingsFormProps = Omit<FormProps, "onSubmit"> & {
   dirty: boolean
   saving?: boolean
   error?: string
@@ -53,7 +57,7 @@ type SettingsFormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
 
 function SettingsForm({ dirty, saving, error, onSave, onCancel, className, children, ...props }: SettingsFormProps) {
   return (
-    <form
+    <Form
       method="post"
       {...props}
       className={cn("flex flex-col gap-8", className)}
@@ -82,13 +86,14 @@ function SettingsForm({ dirty, saving, error, onSave, onCancel, className, child
                 Cancel
               </Button>
               <Button type="submit" variant="primary" disabled={saving}>
+                {saving && <Spinner aria-hidden />}
                 {saving ? "Saving…" : "Save changes"}
               </Button>
             </div>
           </div>
         </div>
       )}
-    </form>
+    </Form>
   )
 }
 

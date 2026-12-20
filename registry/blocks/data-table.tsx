@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react"
-import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon, SearchIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, SearchIcon } from "lucide-react"
 
 import { AppLink, useActivePath, useNavigate } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Checkbox } from "@/components/ui/checkbox"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Pagination } from "@/components/ui/pagination"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -38,6 +40,7 @@ type DataTableProps<Row> = DataTableQuery & {
   error?: string
   onRetry?: () => void
   emptyMessage?: string
+  bulkActions?: (selected: Row[], clear: () => void) => ReactNode
 }
 
 const anyValue = "__any"
@@ -66,25 +69,25 @@ function SearchBox({
   return (
     <form
       role="search"
-      className="relative w-full sm:w-64"
+      className="w-full sm:w-64"
       onSubmit={(event: FormEvent) => {
         event.preventDefault()
         onSearch(draft.trim())
       }}
     >
-      <SearchIcon
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        type="search"
-        className="pl-8"
-        enterKeyHint="search"
-        aria-label={placeholder}
-        placeholder={placeholder}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-      />
+      <InputGroup>
+        <InputGroupAddon>
+          <SearchIcon aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          enterKeyHint="search"
+          aria-label={placeholder}
+          placeholder={placeholder}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </InputGroup>
     </form>
   )
 }
@@ -106,9 +109,15 @@ function DataTable<Row>({
   error,
   onRetry,
   emptyMessage = "Nothing here yet.",
+  bulkActions,
 }: DataTableProps<Row>) {
   const path = useActivePath()
   const navigate = useNavigate()
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
+  const selected = loading || error ? [] : rows.filter((row) => selectedKeys.includes(rowKey(row)))
+  const allSelected = selected.length > 0 && selected.length === rows.length
+  const clearSelection = () => setSelectedKeys([])
+  const span = columns.length + (bulkActions ? 1 : 0)
   const href = (change: DataTableQuery) =>
     dataTableHref(path, { page: 1, sort, ...change, filters: { ...query, ...(change.filters ?? filters) } })
   const filtered = Object.values(filters).some(Boolean)
@@ -124,7 +133,7 @@ function DataTable<Row>({
 
   const message = (children: ReactNode) => (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns.length} className="h-auto py-12 text-center whitespace-normal">
+      <TableCell colSpan={span} className="h-auto py-12 text-center whitespace-normal">
         <div className="flex flex-col items-center gap-2 text-muted-foreground">{children}</div>
       </TableCell>
     </TableRow>
@@ -134,6 +143,7 @@ function DataTable<Row>({
     if (loading)
       return Array.from({ length: Math.min(pageSize, 5) }, (_, index) => (
         <TableRow key={index} aria-hidden className="hover:bg-transparent">
+          {bulkActions && <TableCell />}
           {columns.map((column) => (
             <TableCell key={column.key}>
               <Skeleton className="h-3.5 max-w-32 rounded-sm" />
@@ -182,15 +192,28 @@ function DataTable<Row>({
       )
     }
 
-    return rows.map((row) => (
-      <TableRow key={rowKey(row)}>
-        {columns.map((column) => (
-          <TableCell key={column.key} className={cn(column.align === "right" && "text-right tabular-nums")}>
-            {column.cell ? column.cell(row) : (row as Record<string, ReactNode>)[column.key]}
-          </TableCell>
-        ))}
-      </TableRow>
-    ))
+    return rows.map((row) => {
+      const key = rowKey(row)
+      const checked = selectedKeys.includes(key)
+      return (
+        <TableRow key={key} data-selected={checked || undefined}>
+          {bulkActions && (
+            <TableCell className="w-10">
+              <Checkbox
+                aria-label={`Select ${key}`}
+                checked={checked}
+                onCheckedChange={(on) => setSelectedKeys((keys) => (on ? [...keys, key] : keys.filter((other) => other !== key)))}
+              />
+            </TableCell>
+          )}
+          {columns.map((column) => (
+            <TableCell key={column.key} className={cn(column.align === "right" && "text-right tabular-nums")}>
+              {column.cell ? column.cell(row) : (row as Record<string, ReactNode>)[column.key]}
+            </TableCell>
+          ))}
+        </TableRow>
+      )
+    })
   }
 
   return (
@@ -222,81 +245,68 @@ function DataTable<Row>({
           )
         })}
         {filtered && clearLink}
+        {bulkActions && selected.length > 0 && (
+          <div className="flex items-center gap-2 text-sm sm:ml-auto">
+            <span className="tabular-nums">{selected.length} selected</span>
+            {bulkActions(selected, clearSelection)}
+            <Button variant="ghost" onClick={clearSelection}>
+              Clear
+            </Button>
+          </div>
+        )}
       </div>
-      <div className="overflow-hidden rounded-lg border bg-card">
-        <Table aria-label={label} aria-busy={loading || undefined}>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              {columns.map((column) => {
-                const direction = sort === column.key ? "ascending" : sort === `-${column.key}` ? "descending" : undefined
-                const next = direction === "ascending" ? `-${column.key}` : direction ? undefined : column.key
-                const Icon = direction === "ascending" ? ArrowUpIcon : direction ? ArrowDownIcon : ChevronsUpDownIcon
-                return (
-                  <TableHead key={column.key} aria-sort={direction} className={cn(column.align === "right" && "text-right")}>
-                    {column.sortable ? (
-                      <AppLink
-                        href={href({ sort: next })}
-                        preserveScroll
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-sm outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                          direction && "text-foreground"
-                        )}
-                      >
-                        {column.header}
-                        <Icon aria-hidden className="size-3.5" />
-                      </AppLink>
-                    ) : (
-                      column.header
-                    )}
-                  </TableHead>
-                )
-              })}
-            </TableRow>
-          </TableHeader>
-          <TableBody>{body()}</TableBody>
-        </Table>
-      </div>
+      <Table variant="framed" aria-label={label} aria-busy={loading || undefined}>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            {bulkActions && (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Select all rows"
+                  checked={allSelected}
+                  indeterminate={selected.length > 0 && !allSelected}
+                  disabled={!rows.length || loading || !!error}
+                  onCheckedChange={(on) => setSelectedKeys(on ? rows.map(rowKey) : [])}
+                />
+              </TableHead>
+            )}
+            {columns.map((column) => {
+              const direction = sort === column.key ? "ascending" : sort === `-${column.key}` ? "descending" : undefined
+              const next = direction === "ascending" ? `-${column.key}` : direction ? undefined : column.key
+              const Icon = direction === "ascending" ? ArrowUpIcon : direction ? ArrowDownIcon : ChevronsUpDownIcon
+              return (
+                <TableHead key={column.key} aria-sort={direction} className={cn(column.align === "right" && "text-right")}>
+                  {column.sortable ? (
+                    <AppLink
+                      href={href({ sort: next })}
+                      preserveScroll
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                        direction && "text-foreground"
+                      )}
+                    >
+                      {column.header}
+                      <Icon aria-hidden className="size-3.5" />
+                    </AppLink>
+                  ) : (
+                    column.header
+                  )}
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        </TableHeader>
+        <TableBody>{body()}</TableBody>
+      </Table>
       <p role="status" className="sr-only">
         {loading ? "Loading results" : ""}
       </p>
       {!loading && !error && rows.length > 0 && (
-        <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground tabular-nums">
             {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + rows.length} of {total}
           </p>
-          <div className="flex gap-1.5">
-            {[
-              { text: "Previous", to: page - 1, enabled: page > 1 },
-              { text: "Next", to: page + 1, enabled: page < lastPage },
-            ].map(({ text, to, enabled }) => {
-              const content =
-                text === "Previous" ? (
-                  <>
-                    <ChevronLeftIcon aria-hidden />
-                    {text}
-                  </>
-                ) : (
-                  <>
-                    {text}
-                    <ChevronRightIcon aria-hidden />
-                  </>
-                )
-              return enabled ? (
-                <AppLink key={text} href={href({ page: to })} preserveScroll className={buttonVariants({ variant: "outline" })}>
-                  {content}
-                </AppLink>
-              ) : (
-                <span
-                  key={text}
-                  aria-disabled="true"
-                  className={buttonVariants({ variant: "outline", className: "pointer-events-none opacity-40" })}
-                >
-                  {content}
-                </span>
-              )
-            })}
-          </div>
-        </nav>
+          <Pagination compact page={page} pageCount={lastPage} href={(to) => href({ page: to })} preserveScroll />
+        </div>
       )}
     </div>
   )

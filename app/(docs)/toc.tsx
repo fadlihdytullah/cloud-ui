@@ -65,6 +65,8 @@ export function Toc({ items }: { items: { id: string; title: string }[] }) {
               onClick={() => {
                 picked.current = item.id
                 setActive(item.id)
+                // Hold the picked item while the jump scrolls, then let the scroll position lead again.
+                window.addEventListener("scrollend", () => (picked.current = undefined), { once: true })
               }}
               className="block py-1 pl-3 text-xs text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground hover:duration-0 focus-visible:text-foreground focus-visible:underline aria-[current=location]:font-medium aria-[current=location]:text-foreground"
             >
@@ -76,7 +78,10 @@ export function Toc({ items }: { items: { id: string; title: string }[] }) {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+        onClick={() => {
+          picked.current = undefined
+          window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+        }}
         className="-ml-2 w-fit text-xs font-normal text-muted-foreground transition-[opacity,color] data-[hidden]:pointer-events-none data-[hidden]:opacity-0"
         data-hidden={scrolled ? undefined : ""}
         tabIndex={scrolled ? undefined : -1}

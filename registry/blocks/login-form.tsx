@@ -1,15 +1,18 @@
 "use client"
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react"
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
 import { AppLink } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PasswordInput } from "@/components/ui/password-input"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
 
 type LoginValues = { email: string; password: string; remember: boolean }
 
@@ -45,6 +48,11 @@ function LoginForm({
   const busy = useRef(false)
   const submitting = loading || pending
   const message = error || (failed ? "Could not sign in. Try again." : "")
+  const email = useRef<HTMLInputElement>(null)
+  // The submit button is disabled while signing in, so focus would fall to <body>; put it back on the email to retry.
+  useEffect(() => {
+    if (message && !submitting) email.current?.focus()
+  }, [message, submitting])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -80,43 +88,46 @@ function LoginForm({
       {providers && (
         <div className="-mb-4 flex flex-col gap-4">
           <div className="flex flex-col gap-2">{providers}</div>
-          <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-            or with email
-          </p>
+          <Separator>or with email</Separator>
         </div>
       )}
-      <form method="post" className="flex flex-col gap-4" onSubmit={submit}>
+      <Form method="post" onSubmit={submit}>
         {message && (
           <Alert variant="destructive">
             <AlertTitle>{message}</AlertTitle>
           </Alert>
         )}
-        <Field invalid={!!message}>
+        {/* aria-invalid, not Field invalid: an invalid Field would block the next submit. */}
+        <Field>
           <FieldLabel>Email</FieldLabel>
-          <Input name="email" type="email" autoComplete="username" required />
+          <Input ref={email} name="email" type="email" autoComplete="username" required aria-invalid={!!message || undefined} />
+          <FieldError match="valueMissing">Enter your email.</FieldError>
+          <FieldError match="typeMismatch">Enter an email such as you@company.example.</FieldError>
         </Field>
-        <Field invalid={!!message}>
+        <Field>
           <div className="flex items-baseline justify-between gap-2">
             <FieldLabel>Password</FieldLabel>
             {forgotPasswordHref && (
               <AppLink
                 href={forgotPasswordHref}
-                className="rounded-sm text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                className="rounded-sm text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
               >
                 Forgot password?
               </AppLink>
             )}
           </div>
-          <PasswordInput name="password" autoComplete="current-password" required />
+          <PasswordInput name="password" autoComplete="current-password" required aria-invalid={!!message || undefined} />
+          <FieldError match="valueMissing">Enter your password.</FieldError>
         </Field>
         <label className="flex items-center gap-2.5 text-sm text-muted-foreground">
           <Checkbox name="remember" />
           Keep me signed in
         </label>
         <Button type="submit" variant="primary" size="lg" className="mt-1" disabled={submitting}>
+          {submitting && <Spinner aria-hidden />}
           {submitting ? "Signing in…" : "Sign in"}
         </Button>
-      </form>
+      </Form>
       {footer && <div className="text-center text-sm text-muted-foreground">{footer}</div>}
     </div>
   )

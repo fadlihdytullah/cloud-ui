@@ -1,4 +1,5 @@
-import type { ComponentProps, MouseEvent } from "react"
+import { readFileSync } from "node:fs"
+import { useState, type ComponentProps, type MouseEvent } from "react"
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -11,7 +12,24 @@ import { AppShell } from "@/registry/blocks/app-shell"
 import { DataTable } from "@/registry/blocks/data-table"
 import { SidebarShell } from "@/registry/blocks/sidebar-shell"
 import { LoginForm } from "@/registry/blocks/login-form"
+import { SignUpPage } from "@/registry/pages/sign-up"
+import { LoginPreview } from "@/app/blocks/login-form/preview"
+import ProjectsEntry from "@/app/examples/projects/page"
+import CustomersEntry from "@/app/examples/customers/page"
+import InertiaProjects from "@/registry/pages/inertia/projects"
+import InertiaCustomers from "@/registry/pages/inertia/customers"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { UserMenu } from "@/registry/blocks/user-menu"
+import { Button } from "@/components/ui/button"
+import { Pagination, pageRange } from "@/components/ui/pagination"
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/components/ui/button-group"
+import { DatePicker, DateRangePicker } from "@/components/ui/date-picker"
+import { Calendar } from "@/components/ui/calendar"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
+import theme from "@/registry/base/theme.json"
+import type { DateRange } from "react-day-picker"
+import { FormActions, FormPage, FormSection } from "@/registry/blocks/form-page"
+import { PageHeader, PageHeaderTitle } from "@/registry/blocks/page-header"
 import { SettingsForm, useSettingsForm } from "@/registry/blocks/settings-form"
 
 const router = vi.hoisted(() => ({ path: "/", visits: [] as string[], navigate: vi.fn() }))
@@ -146,6 +164,22 @@ describe("app shell", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 
+  it("closes search with Ctrl+K again or Escape, back on the Search button", async () => {
+    const user = userEvent.setup()
+    render(shell)
+    const button = screen.getByRole("button", { name: /Search/ })
+    await user.click(button)
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search" })))
+    await user.keyboard("{Control>}k{/Control}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await user.keyboard("{Control>}k{/Control}")
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Search" })))
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(document.activeElement).toBe(button)
+    expect(router.visits).toEqual([])
+  })
+
   it("uses Command instead of Control on a Mac", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh)")
     const user = userEvent.setup()
@@ -155,6 +189,26 @@ describe("app shell", () => {
     await user.keyboard("{Meta>}k{/Meta}")
     expect(await screen.findByRole("dialog")).toBeTruthy()
     vi.restoreAllMocks()
+  })
+
+  it("separates switcher crumbs with the Breadcrumb chevron, not a slash", () => {
+    const { container } = render(<Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Here" }]} />)
+    const chevron = container.querySelector("li svg")!.outerHTML
+    render(
+      <AppShell
+        breadcrumbs={[
+          { label: "Acme", href: "/", options: [] },
+          { label: "storefront", href: "/storefront" },
+        ]}
+      >
+        x
+      </AppShell>
+    )
+    const trail = screen.getAllByRole("navigation", { name: "Breadcrumb" }).at(-1)!
+    expect(trail.textContent).not.toContain("/")
+    const separators = [...trail.querySelectorAll("li > svg")]
+    expect(separators.map((svg) => svg.outerHTML)).toEqual([chevron])
+    expect(separators[0].getAttribute("aria-hidden")).toBe("true")
   })
 
   it("opens the section drawer and closes it after picking a page", async () => {
@@ -281,6 +335,36 @@ describe("data table", () => {
     if (action) expect(screen.getAllByRole("link", { name: action })[0].getAttribute("href")).toBe("/orders")
   })
 
+  it("selects rows for bulk actions, with select-all and its mixed state", async () => {
+    const user = userEvent.setup()
+    const bulkActions = vi.fn((selected: { id: string }[], clear: () => void) => (
+      <Button onClick={clear}>Remind {selected.map((row) => row.id).join(" ")}</Button>
+    ))
+    render(table({ rows: [{ id: "A1", name: "Oru" }, { id: "A2", name: "Pine" }], bulkActions }))
+    const all = screen.getByRole("checkbox", { name: "Select all rows" })
+    expect(screen.queryByText(/selected$/)).toBeNull()
+    await user.click(screen.getByRole("checkbox", { name: "Select A2" }))
+    expect(all.getAttribute("aria-checked")).toBe("mixed")
+    expect(screen.getByText("1 selected")).toBeTruthy()
+    expect(screen.getByRole("checkbox", { name: "Select A2" }).closest("tr")?.hasAttribute("data-selected")).toBe(true)
+    await user.click(all)
+    expect(all.getAttribute("aria-checked")).toBe("true")
+    await user.click(screen.getByRole("button", { name: "Remind A1 A2" }))
+    expect(all.getAttribute("aria-checked")).toBe("false")
+    expect(screen.queryByText(/selected$/)).toBeNull()
+    await user.click(screen.getByRole("checkbox", { name: "Select A1" }))
+    await user.click(screen.getByRole("button", { name: "Clear" }))
+    expect(screen.queryByText(/selected$/)).toBeNull()
+  })
+
+  it("has no selection column without bulkActions, and spans it in messages with them", () => {
+    const { rerender } = render(table({}))
+    expect(screen.queryByRole("checkbox")).toBeNull()
+    rerender(table({ rows: [], total: 0, page: 1, bulkActions: () => null }))
+    expect(screen.getByText("Nothing here yet.").closest("td")?.colSpan).toBe(3)
+    expect(screen.getByRole<HTMLElement>("checkbox", { name: "Select all rows" }).hasAttribute("data-disabled")).toBe(true)
+  })
+
   it("preview server query filters, sorts and pages the whole set", () => {
     const first = queryInvoices({ sort: "-amount", status: "paid" })
     const second = queryInvoices({ sort: "-amount", status: "paid", page: "2" })
@@ -290,6 +374,110 @@ describe("data table", () => {
     expect(first.total).toBeGreaterThan(pageSize)
     expect(queryInvoices({ q: "ORU" }).rows.every((row) => row.customer === "Oru Studio")).toBe(true)
     expect(queryInvoices({ page: "-3", sort: "nope" }).page).toBe(1)
+  })
+})
+
+describe("sample pages", () => {
+  const projectRows = () =>
+    within(screen.getByRole("tabpanel"))
+      .getAllByRole("listitem")
+      .map((item) => within(item).getAllByRole("link")[0].textContent)
+  const hrefOf = (name: string) => screen.queryByRole("link", { name })?.getAttribute("href") ?? null
+
+  it.each([
+    [{ page: "2" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects", null],
+    [{}, ["storefront", "billing-worker", "image-service", "admin-portal", "search-indexer"], "1–5 of 8", null, "/examples/projects?page=2"],
+    [{ page: "9" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects", null],
+    [{ page: "two" }, ["storefront", "billing-worker", "image-service", "admin-portal", "search-indexer"], "1–5 of 8", null, "/examples/projects?page=2"],
+    [{ status: "running", page: "2" }, ["mobile-api"], "6–6 of 6", "/examples/projects?status=running", null],
+    [{ status: "running" }, ["storefront", "billing-worker", "image-service", "search-indexer", "docs-site"], "1–5 of 6", null, "/examples/projects?status=running&page=2"],
+    [{ status: "bogus", page: "2" }, ["docs-site", "mobile-api", "analytics-etl"], "6–8 of 8", "/examples/projects", null],
+  ])("projects reads ?page=%o and links to the other pages", async (params, names, count, previous, next) => {
+    router.path = "/examples/projects"
+    render(await ProjectsEntry({ searchParams: Promise.resolve(params) }))
+    expect(projectRows()).toEqual(names)
+    expect(screen.getByText(count)).toBeTruthy()
+    expect(hrefOf("Previous")).toBe(previous)
+    expect(hrefOf("Next")).toBe(next)
+    expect(screen.getByRole("link", { name: next ? "Next" : "Previous" }).hasAttribute("data-preserve-scroll")).toBe(true)
+  })
+
+  it("projects puts the status tab in the address and goes back to page 1 on a new tab or search", async () => {
+    const user = userEvent.setup()
+    render(<InertiaProjects page={2} status="running" />)
+    expect(screen.getByRole("tab", { name: /Running/ }).getAttribute("aria-selected")).toBe("true")
+    await user.click(screen.getByRole("tab", { name: /Archived/ }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/projects?status=archived", { preserveScroll: true })
+    await user.click(screen.getByRole("tab", { name: /All/ }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/projects", { preserveScroll: true })
+    router.navigate.mockClear()
+    await user.type(screen.getByRole("searchbox", { name: "Search projects" }), "m")
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith("/examples/projects?status=running", { preserveScroll: true })
+  })
+
+  it("projects takes the page from Inertia props", () => {
+    render(<InertiaProjects page={2} />)
+    expect(screen.getByText("6–8 of 8")).toBeTruthy()
+  })
+
+  it("customers lists invoices in the data table, filtered from the address", async () => {
+    const user = userEvent.setup()
+    router.path = "/examples/customers"
+    render(await CustomersEntry({ searchParams: Promise.resolve({ tab: "invoices", status: "overdue" }) }))
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    const table = screen.getByRole("table", { name: "Invoices for Oru Studio" })
+    expect(table.closest("[data-slot=data-table]")).toBeTruthy()
+    expect(within(table).getAllByRole("row").slice(1).map((row) => row.children[1]?.textContent)).toEqual(["INV-0151"])
+    expect(screen.getByText("1–1 of 1")).toBeTruthy()
+    await user.click(screen.getByRole("combobox", { name: "Status" }))
+    await user.click(await screen.findByRole("option", { name: "Paid" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?tab=invoices&status=paid", { preserveScroll: true })
+  })
+
+  it("customers keeps the tab in the address, so the overdue link works again after a tab change", async () => {
+    const user = userEvent.setup()
+    router.path = "/examples/customers"
+    const { rerender } = render(<InertiaCustomers tab="invoices" status="overdue" />)
+    await user.click(screen.getByRole("tab", { name: "Overview" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?status=overdue", { preserveScroll: true })
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    rerender(<InertiaCustomers status="overdue" />)
+    expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true")
+    rerender(<InertiaCustomers tab="invoices" status="overdue" />)
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    await user.click(screen.getByRole("tab", { name: "Notes" }))
+    expect(router.navigate).toHaveBeenLastCalledWith("/examples/customers?tab=notes&status=overdue", { preserveScroll: true })
+  })
+
+  it("customers ignores an unknown status", async () => {
+    render(await CustomersEntry({ searchParams: Promise.resolve({ tab: "invoices", status: "bogus" }) }))
+    expect(screen.getByRole("combobox", { name: "Status" }).textContent).toBe("Any status")
+    expect(screen.getByText("1–4 of 4")).toBeTruthy()
+  })
+
+  it("customers selects invoices and sends a reminder for them", async () => {
+    const user = userEvent.setup()
+    render(<InertiaCustomers tab="invoices" />)
+    const all = screen.getByRole("checkbox", { name: "Select all rows" })
+    await user.click(screen.getByRole("checkbox", { name: "Select INV-0151" }))
+    expect(all.getAttribute("aria-checked")).toBe("mixed")
+    await user.click(all)
+    expect(screen.getByText("4 selected")).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Send reminder" }))
+    expect(await screen.findByText("Reminder sent for 4 invoices")).toBeTruthy()
+    expect(screen.queryByText("4 selected")).toBeNull()
+  })
+
+  it("customers opens on the overview with every invoice, and follows a link to the invoices tab", () => {
+    const { rerender } = render(<InertiaCustomers />)
+    expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByRole("link", { name: "Open overdue invoices" }).getAttribute("href")).toBe(
+      "/examples/customers?tab=invoices&status=overdue"
+    )
+    expect(screen.getByText("1–4 of 4")).toBeTruthy()
+    rerender(<InertiaCustomers tab="invoices" status="overdue" />)
+    expect(screen.getByRole("tab", { name: /Invoices/ }).getAttribute("aria-selected")).toBe("true")
+    expect(screen.getByText("1–1 of 1")).toBeTruthy()
   })
 })
 
@@ -555,13 +743,187 @@ describe("login form", () => {
     await user.click(screen.getByRole("link", { name: "Forgot password?" }))
     expect(router.visits).toEqual(["/forgot-password"])
   })
+  it("sign-up page shows each error and focuses the first invalid field", async () => {
+    const user = userEvent.setup()
+    render(<SignUpPage />)
+    const email = screen.getByLabelText<HTMLInputElement>("Work email")
+    await user.click(screen.getByRole("button", { name: "Create account" }))
+    expect(screen.getByText("Enter your work email.")).toBeTruthy()
+    expect(screen.getByText("Meet both rules to continue.")).toBeTruthy()
+    expect(document.activeElement).toBe(email)
+    await user.type(email, "ana@oru.example")
+    await user.type(screen.getByLabelText("Password"), "Harbor-2026!")
+    expect(screen.queryByText("Enter your work email.")).toBeNull()
+    expect(screen.queryByText("Meet both rules to continue.")).toBeNull()
+    expect(email.getAttribute("aria-invalid")).toBeNull()
+  })
+
+  it.each([
+    ["login form", () => <LoginForm onSubmit={() => {}} providers={<Button variant="outline">Continue with Google</Button>} />],
+    ["sign-up page", () => <SignUpPage />],
+    ["login form block preview", () => <LoginPreview />],
+  ])("%s splits providers from email with one labelled separator", (_, Screen) => {
+    render(<Screen />)
+    expect(screen.getAllByRole("separator")).toHaveLength(1)
+    expect(screen.getByRole("separator", { name: "or with email" }).getAttribute("aria-orientation")).toBe("horizontal")
+  })
 })
 
 describe("block install paths", () => {
   it("keeps every block in its own folder so it never replaces an app's file", () => {
     const blocks = registry.items.filter((item) => item.type === "registry:block")
-    expect(blocks).toHaveLength(6)
+    expect(blocks).toHaveLength(8)
     for (const { name, files = [] } of blocks)
       expect((files[0] as { target?: string }).target).toBe(`@components/blocks/${name}.tsx`)
+  })
+})
+
+describe("pagination", () => {
+  it.each([
+    [1, 1, [1]],
+    [1, 0, [1]],
+    [4, 24, [1, 2, 3, 4, 5, null, 24]],
+    [1, 5, [1, 2, null, 5]],
+    [5, 24, [1, null, 4, 5, 6, null, 24]],
+    [24, 24, [1, null, 23, 24]],
+    [3, 5, [1, 2, 3, 4, 5]],
+  ])("ranges page %i of %i", (page, count, expected) => {
+    expect(pageRange(page, count)).toEqual(expected)
+  })
+
+  it("links to numbers, marks the current page and disables the ends", () => {
+    render(<Pagination page={1} pageCount={3} href={(page) => `/p?page=${page}`} />)
+    expect(screen.getByRole("link", { name: "Page 1" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.getByRole("link", { name: "Page 3" }).getAttribute("href")).toBe("/p?page=3")
+    expect(screen.getByText("Previous").closest("span")?.getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("clamps a page outside the range", () => {
+    render(<Pagination page={9} pageCount={0} href={(page) => `/p?page=${page}`} />)
+    expect(screen.getByRole("link", { name: "Page 1" }).getAttribute("aria-current")).toBe("page")
+    expect(screen.queryByRole("link", { name: "Page 0" })).toBeNull()
+    expect(screen.getByText("Next").closest("span")?.getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("compact has no numbers", () => {
+    render(<Pagination compact page={2} pageCount={9} href={(page) => `/p?page=${page}`} />)
+    expect(screen.queryByRole("link", { name: "Page 2" })).toBeNull()
+    expect(screen.getByRole("link", { name: /Next/ }).getAttribute("href")).toBe("/p?page=3")
+  })
+})
+
+describe("date picker", () => {
+  it("picks a day and closes", async () => {
+    const user = userEvent.setup()
+    const change = vi.fn()
+    render(<DatePicker aria-label="Start" locale="en" value={new Date(2026, 11, 1)} onValueChange={change} />)
+    await user.click(screen.getByRole("button", { name: /^Start/ }))
+    await user.click(await screen.findByRole("button", { name: /December 18, 2026/ }))
+    expect(change.mock.calls[0][0].getDate()).toBe(18)
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
+  })
+
+  it("closes once a range has two different ends", async () => {
+    const user = userEvent.setup()
+    function Range() {
+      const [value, setValue] = useState<DateRange | undefined>()
+      return <DateRangePicker aria-label="Period" locale="en" value={value} onValueChange={setValue} />
+    }
+    render(<Range />)
+    await user.click(screen.getByRole("button", { name: /^Period/ }))
+    await user.click(await screen.findByRole("button", { name: /December 10, 2026/ }))
+    expect(screen.getAllByRole("grid").length).toBeGreaterThan(0)
+    await user.click(screen.getByRole("button", { name: /December 20, 2026/ }))
+    await waitFor(() => expect(screen.queryByRole("grid")).toBeNull())
+  })
+
+  it("docs Field example clears its error once the range has an end", async () => {
+    const user = userEvent.setup()
+    const { default: DatePickerField } = await import("@/app/(docs)/_docs/date-picker/field")
+    render(<DatePickerField />)
+    expect(screen.getByText("Pick an end date.")).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: /^Promotion period/ }))
+    await user.click(await screen.findByRole("button", { name: /December 18, 2026/ }))
+    await waitFor(() => expect(screen.queryByText("Pick an end date.")).toBeNull())
+  })
+
+  it("keeps range middle days readable", () => {
+    render(<Calendar mode="range" defaultMonth={new Date(2026, 11, 1)} selected={{ from: new Date(2026, 11, 10), to: new Date(2026, 11, 20) }} />)
+    const day = (name: RegExp) => screen.getByRole("button", { name })
+    expect(day(/December 15, 2026/).hasAttribute("data-range-middle")).toBe(true)
+    expect(day(/December 10, 2026/).hasAttribute("data-range-start")).toBe(true)
+    expect(day(/December 20, 2026/).hasAttribute("data-range-end")).toBe(true)
+  })
+
+  it("shows a range", () => {
+    render(<DateRangePicker aria-label="Period" locale="en" value={{ from: new Date(2026, 11, 1), to: new Date(2026, 11, 7) }} />)
+    // The name is the label, then the shown range; Intl puts thin spaces around the dash.
+    expect(screen.getByRole("button", { name: /^Period Dec 1\s–\s7, 2026$/ })).toBeTruthy()
+  })
+})
+
+describe("layout", () => {
+  it.each([
+    [undefined, "max-w-5xl"],
+    ["wide" as const, "max-w-7xl"],
+  ])("app shell width %s", (width, cls) => {
+    const { container } = render(<AppShell width={width}>content</AppShell>)
+    expect(container.querySelector(`.${cls}`)?.textContent).toContain("content")
+  })
+
+  it("sidebar shell width wide", () => {
+    const { container } = render(<SidebarShell nav={[{ items: [{ label: "Overview", href: "/" }] }]} width="wide">content</SidebarShell>)
+    expect(container.querySelector(".max-w-7xl")?.textContent).toContain("content")
+  })
+
+  it("sticks a page header", () => {
+    render(<PageHeader sticky><PageHeaderTitle>Orders</PageHeaderTitle></PageHeader>)
+    expect(screen.getByRole("heading", { name: "Orders" }).closest("[data-slot=page-header]")?.className).toContain("sticky")
+  })
+
+  it("turns the input group red for aria-invalid", () => {
+    render(<InputGroup><InputGroupInput aria-label="Price" aria-invalid="true" /></InputGroup>)
+    expect(screen.getByRole("group").className).toContain("has-[[aria-invalid=true]]:border-destructive")
+  })
+
+  it("reads one control height from the density token", () => {
+    expect(theme.css[":root"]["--control-h"]).toBe("1.75rem")
+    expect(theme.css['[data-density="comfortable"]']["--control-h"]).toBe("2.25rem")
+    for (const name of ["button", "input", "select"]) expect(readFileSync(`registry/ui/${name}.tsx`, "utf8")).toContain("h-(--control-h)")
+  })
+
+  it("composes a header and a form with a pinned action bar", () => {
+    render(
+      <>
+        <PageHeader sticky>
+          <PageHeaderTitle>Create coupon</PageHeaderTitle>
+        </PageHeader>
+        <FormPage>
+          <FormSection title="Details">field</FormSection>
+          <FormActions>
+            <button type="submit">Save</button>
+          </FormActions>
+        </FormPage>
+      </>
+    )
+    expect(screen.getByRole("heading", { level: 1, name: "Create coupon" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Save" }).parentElement?.className).toContain("sticky")
+  })
+})
+
+describe("button group", () => {
+  it("is a labelled group with orientation, a separator and a text label", () => {
+    render(
+      <ButtonGroup orientation="vertical" aria-label="Zoom">
+        <ButtonGroupText render={<label htmlFor="d" />}>https://</ButtonGroupText>
+        <ButtonGroupSeparator orientation="horizontal" />
+        <button id="d">Go</button>
+      </ButtonGroup>
+    )
+    const group = screen.getByRole("group", { name: "Zoom" })
+    expect(group.getAttribute("data-orientation")).toBe("vertical")
+    expect(group.className).toContain("flex-col")
+    expect(screen.getByText("https://").tagName).toBe("LABEL")
+    expect(screen.getByRole("separator").getAttribute("aria-orientation")).toBe("horizontal")
   })
 })

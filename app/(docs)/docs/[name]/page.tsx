@@ -4,7 +4,7 @@ import type { Metadata } from "next"
 
 import { Demo } from "../../../demos"
 import { docs } from "../../_docs"
-import { Code, Command, DocPage, DocSection, Example, Guidelines, ImportCode, Pager, PropsTable, SourceDetails } from "../../doc"
+import { Code, Command, DocPage, DocSection, Example, Guidelines, ImportCode, Pager, PropsTable, SourceDetails, prose } from "../../doc"
 import { components, pages } from "../../nav"
 
 export const dynamicParams = false
@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
 
   return (
     <DocPage eyebrow="Components" title={item.title} description={item.description} toc={toc}>
-      <DocSection id="preview" title="Preview">
+      <DocSection id="preview" title="Preview" description={hero?.description}>
         <div data-demo={name}>
           {hero ? (
             <Example code={hero.code}>
@@ -108,7 +108,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
           <DocSection id="accessibility" title="Accessibility">
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm marker:text-muted-foreground">
               {doc.accessibility.map((text) => (
-                <li key={text}>{text}</li>
+                <li key={text}>{prose(text)}</li>
               ))}
             </ul>
           </DocSection>

@@ -336,7 +336,7 @@
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
-        "@cloud-ui/button"
+        "@cloud-ui/button", "@cloud-ui/spinner"
       ],
       "files": [
         {
@@ -377,6 +377,24 @@
       "files": [
         {
           "path": "registry/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "Native form that shows each Field's error inline and focuses the first invalid control.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/form.tsx",
           "type": "registry:ui"
         }
       ]
@@ -430,7 +448,8 @@
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
-        "@cloud-ui/button"
+        "@cloud-ui/button",
+        "@cloud-ui/input-group"
       ],
       "files": [
         {
@@ -509,6 +528,25 @@
       "files": [
         {
           "path": "registry/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Search palette in a dialog: type to filter, arrows to move, Enter to run. Opens instantly.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/command.tsx",
           "type": "registry:ui"
         }
       ]
@@ -738,18 +776,174 @@
       ]
     },
     {
-      "name": "app-shell",
-      "type": "registry:block",
-      "title": "App shell",
-      "description": "Breadcrumb switcher, ⌘K search, horizontal tabs and a quiet sub-navigation.",
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Hairline between groups, horizontal or vertical, or a labelled divider such as \"or with email\".",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Busy indicator for a button or a short wait.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button group",
+      "description": "Buttons, inputs and selects that share their edges: split button, segmented actions, prefix label.",
       "dependencies": [
         "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/separator"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input group",
+      "description": "One field frame around an input and its icon, unit or button.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Shows where the page sits and links back up, on one line, folding deep paths into a menu.",
+      "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
-        "@cloud-ui/dialog",
+        "@cloud-ui/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Previous, Next and page numbers as links that stay in the URL.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Month grid to pick a day or a range.",
+      "dependencies": [
+        "react-day-picker",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A button that opens a calendar to pick a date or a date range.",
+      "dependencies": [
+        "@base-ui/react",
+        "react-day-picker",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/button",
+        "@cloud-ui/calendar",
+        "@cloud-ui/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App shell",
+      "description": "Breadcrumb switcher, ⌘K search, horizontal tabs and a quiet sub-navigation.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/breadcrumb",
+        "@cloud-ui/button",
+        "@cloud-ui/command",
         "@cloud-ui/dropdown-menu",
         "@cloud-ui/sheet"
       ],
@@ -773,6 +967,7 @@
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
+        "@cloud-ui/breadcrumb",
         "@cloud-ui/sheet"
       ],
       "files": [
@@ -810,14 +1005,16 @@
       "name": "data-table",
       "type": "registry:block",
       "title": "Data table",
-      "description": "Server-side sort, filters and pagination driven by the URL, with loading, empty and failed states.",
+      "description": "Server-side sort, filters and pagination driven by the URL, with row selection for bulk actions and loading, empty and failed states.",
       "dependencies": [
         "lucide-react"
       ],
       "registryDependencies": [
         "@cloud-ui/utils",
         "@cloud-ui/button",
-        "@cloud-ui/input",
+        "@cloud-ui/checkbox",
+        "@cloud-ui/input-group",
+        "@cloud-ui/pagination",
         "@cloud-ui/select",
         "@cloud-ui/table",
         "@cloud-ui/skeleton"
@@ -836,12 +1033,15 @@
       "type": "registry:block",
       "title": "Settings form",
       "description": "Settings sections with a dark save bar that appears when something changed.",
+      "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils",
+        "@cloud-ui/form",
         "@cloud-ui/button",
         "@cloud-ui/card",
         "@cloud-ui/field",
-        "@cloud-ui/item"
+        "@cloud-ui/item",
+        "@cloud-ui/spinner"
       ],
       "files": [
         {
@@ -856,20 +1056,60 @@
       "type": "registry:block",
       "title": "Login form",
       "description": "Email and password sign-in screen with loading and error states. No auth logic.",
+      "dependencies": [],
       "registryDependencies": [
         "@cloud-ui/utils",
+        "@cloud-ui/form",
         "@cloud-ui/button",
         "@cloud-ui/input",
         "@cloud-ui/checkbox",
         "@cloud-ui/password-input",
         "@cloud-ui/alert",
-        "@cloud-ui/field"
+        "@cloud-ui/field",
+        "@cloud-ui/separator",
+        "@cloud-ui/spinner"
       ],
       "files": [
         {
           "path": "registry/blocks/login-form.tsx",
           "type": "registry:component",
           "target": "@components/blocks/login-form.tsx"
+        }
+      ]
+    },
+    {
+      "name": "page-header",
+      "type": "registry:block",
+      "title": "Page header",
+      "description": "Title, description, breadcrumb and actions at the top of a page, optionally sticky.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/page-header.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/page-header.tsx"
+        }
+      ]
+    },
+    {
+      "name": "form-page",
+      "type": "registry:block",
+      "title": "Form page",
+      "description": "A long form in a 672px column: framed sections and an action bar pinned to the bottom.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@cloud-ui/utils",
+        "@cloud-ui/form",
+        "@cloud-ui/card"
+      ],
+      "files": [
+        {
+          "path": "registry/blocks/form-page.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/form-page.tsx"
         }
       ]
     }

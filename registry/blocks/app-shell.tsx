@@ -1,13 +1,21 @@
 "use client"
 
 import { Suspense, useEffect, useState, type ReactNode } from "react"
-import { Autocomplete } from "@base-ui/react/autocomplete"
 import { ChevronsUpDownIcon, MenuIcon, SearchIcon } from "lucide-react"
 
 import { AppLink, useActivePath } from "@/lib/ui-router"
 import { cn } from "@/lib/utils"
+import { BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  CommandContent,
+  CommandDialog,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandTrigger,
+} from "@/components/ui/command"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import {
   DropdownMenu,
@@ -27,6 +35,8 @@ type AppShellProps = {
   subNav?: NavSection[]
   searchItems?: NavItem[]
   actions?: ReactNode
+  /** "wide" for pages with many table columns. Forms and settings stay narrow. */
+  width?: "default" | "wide"
   children: ReactNode
 }
 
@@ -53,7 +63,7 @@ const withActivePath = (render: PathRender) => (
   </Suspense>
 )
 
-const focusRing = "outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+const focusRing = " focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 const pill = cn(
   "flex items-center rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out hover:bg-hover hover:text-foreground hover:duration-0 aria-[current]:bg-pressed aria-[current]:text-foreground",
   focusRing
@@ -65,11 +75,7 @@ function Breadcrumbs({ items }: { items: Crumb[] }) {
       <ol className="flex items-center gap-0.5 text-sm">
         {items.map((crumb, index) => (
           <li key={index} className="flex min-w-0 items-center gap-0.5">
-            {index > 0 && (
-              <span aria-hidden className="px-1 text-muted-foreground/60">
-                /
-              </span>
-            )}
+            {index > 0 && <BreadcrumbSeparator />}
             <AppLink
               href={crumb.href}
               className={cn(
@@ -138,59 +144,34 @@ function Search({ items }: { items: NavItem[] }) {
   }, [])
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandTrigger
         render={
           <Button
             variant="ghost"
-            aria-label="Search"
+            aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
             className="size-8 rounded-lg bg-tonal px-0 hover:bg-tonal-hover md:w-60 md:justify-start md:gap-2 md:px-2.5 max-md:pointer-coarse:size-9"
           />
         }
       >
         <SearchIcon />
-        <span className="hidden flex-1 text-left font-normal md:inline">Search</span>
+        <span className="sr-only flex-1 text-left font-normal md:not-sr-only">Search</span>
         <kbd className="hidden rounded-sm bg-foreground/10 px-1.5 font-sans text-[10px] leading-4 font-medium md:inline">
           {mac ? "⌘K" : "Ctrl K"}
         </kbd>
-      </DialogTrigger>
-      <DialogContent showCloseButton={false} className="top-[12dvh] max-w-lg translate-y-0 gap-0 p-0 duration-0 data-ending-style:duration-0">
-        <DialogTitle className="sr-only">Search</DialogTitle>
-        <Autocomplete.Root
-          open
-          inline
-          items={items}
-          itemToStringValue={(item: NavItem) => item.label}
-          autoHighlight="always"
-          keepHighlight
-        >
-          <div className="relative border-b">
-            <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Autocomplete.Input
-              aria-label="Search"
-              placeholder="Search pages"
-              className="h-12 w-full bg-transparent pr-4 pl-10 text-base outline-none placeholder:text-muted-foreground md:text-sm"
-            />
-          </div>
-          <Autocomplete.Empty>
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">No page matches. Try another word.</p>
-          </Autocomplete.Empty>
-          <Autocomplete.List className="max-h-80 overflow-y-auto p-1.5 empty:p-0">
-            {(item: NavItem) => (
-              <Autocomplete.Item
-                key={item.href}
-                value={item}
-                render={<AppLink href={item.href} />}
-                onClick={() => setOpen(false)}
-                className="flex min-h-8 items-center rounded-md px-3 text-sm outline-none data-highlighted:bg-hover max-md:pointer-coarse:min-h-10"
-              >
-                {item.label}
-              </Autocomplete.Item>
-            )}
-          </Autocomplete.List>
-        </Autocomplete.Root>
-      </DialogContent>
-    </Dialog>
+      </CommandTrigger>
+      <CommandContent title="Search" items={items} itemToStringValue={(item: NavItem) => item.label}>
+        <CommandInput aria-label="Search" placeholder="Search pages" />
+        <CommandEmpty>No page matches. Try another word.</CommandEmpty>
+        <CommandList className="max-h-80">
+          {(item: NavItem) => (
+            <CommandItem key={item.href} value={item} render={<AppLink href={item.href} />}>
+              {item.label}
+            </CommandItem>
+          )}
+        </CommandList>
+      </CommandContent>
+    </CommandDialog>
   )
 }
 
@@ -230,7 +211,7 @@ function SubNavList({
   )
 }
 
-function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems, actions, children }: AppShellProps) {
+function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems, actions, width, children }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const subItems = subNav.flatMap((section) => section.items)
 
@@ -294,7 +275,7 @@ function AppShell({ brand, breadcrumbs = [], tabs = [], subNav = [], searchItems
             )
           })}
         <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-8">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+          <div className={cn("mx-auto w-full", width === "wide" ? "max-w-7xl" : "max-w-5xl")}>{children}</div>
         </main>
       </div>
     </div>

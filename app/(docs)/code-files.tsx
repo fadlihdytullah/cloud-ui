@@ -46,7 +46,7 @@ export function CodeFiles({ files }: { files: CodeFile[] }) {
                     type="button"
                     aria-current={row.path === file?.path ? "true" : undefined}
                     onClick={() => setCurrent(row.path)}
-                    className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-xs text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current]:bg-pressed aria-[current]:font-medium aria-[current]:text-foreground"
+                    className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-xs text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current]:bg-pressed aria-[current]:font-medium aria-[current]:text-foreground"
                   >
                     <FileIcon className="size-3.5 shrink-0" />
                     <span className="truncate">{row.name}</span>

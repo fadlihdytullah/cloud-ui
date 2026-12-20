@@ -28,6 +28,7 @@
       "popover-foreground": "#161616",
       "primary": "#3b5cf6",
       "primary-foreground": "#ffffff",
+      "link": "#3b5cf6",
       "secondary": "#f0f0f0",
       "secondary-foreground": "#161616",
       "muted": "#eeeeee",
@@ -69,6 +70,7 @@
       "popover-foreground": "#fafafa",
       "primary": "#3b5cf6",
       "primary-foreground": "#ffffff",
+      "link": "#7b93f9",
       "secondary": "#2e2e2e",
       "secondary-foreground": "#fafafa",
       "muted": "#3a3a3a",
@@ -104,7 +106,8 @@
     "@import \"@fontsource-variable/inter\"": {},
     "@custom-variant dark (&:is(.dark *))": {},
     ":root": {
-      "color-scheme": "light"
+      "color-scheme": "light",
+      "--control-h": "1.75rem"
     },
     ".dark": {
       "color-scheme": "dark"
@@ -127,6 +130,9 @@
       "*, ::before, ::after": {
         "transition-property": "opacity, color, background-color, border-color, outline-color !important"
       }
+    },
+    "[data-density=\"comfortable\"]": {
+      "--control-h": "2.25rem"
     }
   }
 }

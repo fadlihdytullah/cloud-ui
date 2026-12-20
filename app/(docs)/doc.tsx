@@ -84,7 +84,8 @@ export async function highlight(code: string, lang: "tsx" | "xml", className = p
     lang,
     themes: { light: "github-light-default", dark: "github-dark-default" },
     defaultColor: false,
-    transformers: [{ pre: (node) => void (node.properties = { class: className }) }],
+    colorReplacements: { "github-light-default": { "#6e7781": "#59636e" } },
+    transformers: [{ pre: (node) => void (node.properties = { class: className, tabindex: "0" }) }],
   })
 }
 
@@ -138,7 +139,7 @@ type Neighbour = { title: string; href: string } | undefined
 
 export function Pager({ previous, next }: { previous: Neighbour; next: Neighbour }) {
   const card =
-    "flex flex-1 flex-col gap-0.5 rounded-lg border p-3 outline-none transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:outline-ring"
+    "flex flex-1 flex-col gap-0.5 rounded-lg border p-3 transition-colors duration-150 hover:bg-hover hover:duration-0 focus-visible:outline-2 focus-visible:outline-ring"
   return (
     <nav aria-label="Pages" className="flex gap-3 border-t pt-6">
       {previous ? (
@@ -209,7 +210,7 @@ export function PropsTable({ name, base, rows }: { name: string; base?: string; 
             <TableRow>
               <TableHead className="w-28 sm:w-40">Prop</TableHead>
               <TableHead>Type</TableHead>
-              <TableHead className="w-20 sm:w-24">Default</TableHead>
+              <TableHead className="w-24 sm:w-36">Default</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -220,7 +221,7 @@ export function PropsTable({ name, base, rows }: { name: string; base?: string; 
                   <code className="font-mono text-xs text-muted-foreground">{type}</code>
                   <p className="mt-1 text-xs">{description}</p>
                 </TableCell>
-                <TableCell className="align-top font-mono text-xs whitespace-normal text-muted-foreground">{value}</TableCell>
+                <TableCell className="align-top font-mono text-xs whitespace-normal wrap-break-word text-muted-foreground">{value}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -246,33 +247,32 @@ export function Guidelines({ dos, donts }: { dos: string[]; donts: string[] }) {
             ) : (
               <XIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
             )}
-            <span>{text}</span>
+            <span>{prose(text)}</span>
           </Item>
         ))}
       </CardContent>
     </Card>
   )
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid items-start gap-4 sm:grid-cols-2">
       {list("Do", dos, true)}
       {list("Don't", donts, false)}
     </div>
   )
 }
 
-/** Prose with `inline code`, as written in the markdown docs. */
-export function Prose({ children }: { children: string }) {
-  return (
-    <p className="text-sm text-muted-foreground">
-      {children.split(/(`[^`]+`)/).map((part, index) =>
-        part.startsWith("`") ? (
-          <code key={index} className="rounded-sm bg-foreground/5 px-1 py-0.5 font-mono text-xs text-foreground">
-            {part.slice(1, -1)}
-          </code>
-        ) : (
-          part
-        )
-      )}
-    </p>
+/** Text with `inline code`, as written in the markdown docs. */
+export const prose = (text: string) =>
+  text.split(/(`[^`]+`)/).map((part, index) =>
+    part.startsWith("`") ? (
+      <code key={index} className="rounded-sm bg-foreground/5 px-1 py-0.5 font-mono text-xs text-foreground">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    )
   )
+
+export function Prose({ children }: { children: string }) {
+  return <p className="text-sm text-muted-foreground">{prose(children)}</p>
 }

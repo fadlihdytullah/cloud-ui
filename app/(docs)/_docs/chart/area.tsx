@@ -43,8 +43,8 @@ export default function ChartArea() {
             <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
             <YAxis tickLine={false} axisLine={false} width={36} tickFormatter={(value) => compact.format(value)} />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Area dataKey="web" type="monotone" stroke="var(--color-web)" strokeWidth={2} fill="var(--color-web)" fillOpacity={0.1} />
-            <Area dataKey="api" type="monotone" stroke="var(--color-api)" strokeWidth={2} fill="var(--color-api)" fillOpacity={0.1} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="web" type="monotone" stroke="var(--color-web)" strokeWidth={2} fill="var(--color-web)" fillOpacity={0.1} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="api" type="monotone" stroke="var(--color-api)" strokeWidth={2} fill="var(--color-api)" fillOpacity={0.1} />
             <ChartLegend content={<ChartLegendContent />} />
           </AreaChart>
         </ChartContainer>

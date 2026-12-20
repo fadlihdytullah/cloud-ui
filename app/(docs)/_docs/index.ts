@@ -8,11 +8,13 @@ import { card } from "./card"
 import { chart } from "./chart"
 import { checkbox } from "./checkbox"
 import { combobox } from "./combobox"
+import { command } from "./command"
 import { descriptionList } from "./description-list"
 import { dialog } from "./dialog"
 import { dropdownMenu } from "./dropdown-menu"
 import { empty } from "./empty"
 import { field } from "./field"
+import { form } from "./form"
 import { input } from "./input"
 import { item } from "./item"
 import { meter } from "./meter"
@@ -32,6 +34,14 @@ import { toast } from "./toast"
 import { toggleGroup } from "./toggle-group"
 import { tooltip } from "./tooltip"
 import { tracker } from "./tracker"
+import { separator } from "./separator"
+import { spinner } from "./spinner"
+import { buttonGroup } from "./button-group"
+import { inputGroup } from "./input-group"
+import { breadcrumb } from "./breadcrumb"
+import { pagination } from "./pagination"
+import { calendar } from "./calendar"
+import { datePicker } from "./date-picker"
 import type { ComponentDoc } from "./types"
 
 export const docs: Record<string, ComponentDoc> = {
@@ -45,11 +55,13 @@ export const docs: Record<string, ComponentDoc> = {
   chart,
   checkbox,
   combobox,
+  command,
   "description-list": descriptionList,
   dialog,
   "dropdown-menu": dropdownMenu,
   empty,
   field,
+  form,
   input,
   item,
   meter,
@@ -69,4 +81,12 @@ export const docs: Record<string, ComponentDoc> = {
   "toggle-group": toggleGroup,
   tooltip,
   tracker,
+  separator,
+  spinner,
+  "button-group": buttonGroup,
+  "input-group": inputGroup,
+  breadcrumb,
+  pagination,
+  calendar,
+  "date-picker": datePicker,
 }

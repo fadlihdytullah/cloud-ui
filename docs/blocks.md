@@ -81,6 +81,17 @@ const columns: DataTableColumn<Invoice>[] = [
 />
 ```
 
+Pass `bulkActions` to add a checkbox column with select-all. While rows are selected, a bar shows the count, your actions and Clear; the function gets the selected rows of the current page and a `clear` callback.
+
+```tsx
+<DataTable
+  {...props}
+  bulkActions={(selected, clear) => (
+    <Button variant="outline" onClick={() => remind(selected.map((row) => row.id)).then(clear)}>Send reminder</Button>
+  )}
+/>
+```
+
 The search box and filters only show when you pass `searchPlaceholder` and `filterOptions`; the search value is the `q` filter. On the server, accept only the columns you list for `sort` and clamp `page`: both come from the address bar.
 
 In Next.js, `columns` holds functions, so declare them in a client component and pass it the rows from the server page. Reading `searchParams` there needs a `<Suspense>` boundary when `cacheComponents` is on.
@@ -90,6 +101,56 @@ In Next.js, `columns` holds functions, so declare them in a client component and
 ```bash
 npx shadcn@latest add @cloud-ui/ui-router-next --overwrite   # or ui-router-inertia
 ```
+
+## `page-header`
+
+The top of a page: breadcrumb, title, description and actions. Compose the parts; pass `sticky` for long pages. Keep one `variant="primary"` button in the actions. With a breadcrumb the actions line up with the title. A sticky header sits under a shell's own sticky bar through `--page-header-top` (`sidebar-shell` sets it on small screens).
+
+```tsx
+<PageHeader>
+  <PageHeaderHeading>
+    <Breadcrumb items={[{ label: "Catalog", href: "/catalog" }, { label: "Products" }]} />
+    <PageHeaderTitle>Products</PageHeaderTitle>
+    <PageHeaderDescription>Everything you sell, with its price and stock.</PageHeaderDescription>
+  </PageHeaderHeading>
+  <PageHeaderActions>
+    <Button variant="primary">Create product</Button>
+  </PageHeaderActions>
+</PageHeader>
+```
+
+## `form-page`
+
+A long create or edit form in a 672px column. One `FormSection` per topic, and `FormActions` last: it sticks to the bottom so Submit never scrolls away. For settings that save in place, use `settings-form`.
+
+`FormPage` is a `Form` (`@cloud-ui/form`): the browser's bubbles are off, a failed submit focuses the first invalid control, and `onSubmit` runs only when every field passes. Give each constrained field a `FieldError` with `match` (`valueMissing`, `typeMismatch`, `patternMismatch`) and your own words.
+
+```tsx
+<FormPage onSubmit={save}>
+  <FormSection title="Details" description="Shown to customers.">
+    <Field>
+      <FieldLabel>Coupon name</FieldLabel>
+      <Input name="name" required />
+      <FieldError match="valueMissing">Enter a coupon name.</FieldError>
+    </Field>
+  </FormSection>
+  <FormSection title="Discount">
+    <Field>
+      <FieldLabel>Max. discount</FieldLabel>
+      <InputGroup><InputGroupAddon>Rp</InputGroupAddon><InputGroupInput inputMode="numeric" /></InputGroup>
+    </Field>
+    <DateRangePicker aria-label="Period" value={period} onValueChange={setPeriod} />
+  </FormSection>
+  <FormActions>
+    <Button type="button">Cancel</Button>
+    <Button type="submit" variant="primary">Create coupon</Button>
+  </FormActions>
+</FormPage>
+```
+
+## Layout width and density
+
+Pages with a wide table pass `width="wide"` to `app-shell` or `sidebar-shell` (content up to 80rem instead of 64rem). Forms and settings keep the default. Set `data-density="comfortable"` on `<html>` to grow buttons and fields from 28px to 36px; touch screens stay at 40px.
 
 ## `settings-form`
 
@@ -103,12 +164,12 @@ const form = useSettingsForm(workspace, async (values) => {
 
 <SettingsForm dirty={form.dirty} saving={form.saving} error={form.error} onSave={form.save} onCancel={form.cancel}>
   <SettingsSection title="Workspace">
-    <SettingsRow label="Name"><Input … /></SettingsRow>
+    <SettingsRow label="Name" error="Enter a workspace name."><Input required … /></SettingsRow>
   </SettingsSection>
 </SettingsForm>
 ```
 
-The save function must return a promise that rejects when saving fails. The message of a thrown `Error` is shown to the user, so write it for them. An error thrown inside a Next.js server action shows a general message instead; to show your own, return it from the action and throw it in the client. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia, do not call `router.put` inside the hook: it returns no promise. Pass `useForm` state instead:
+Required and other constrained controls are checked on save, and `SettingsRow` shows its `error` under the label (the browser's message when you leave it out). The save function must return a promise that rejects when saving fails. The message of a thrown `Error` is shown to the user, so write it for them. An error thrown inside a Next.js server action shows a general message instead; to show your own, return it from the action and throw it in the client. The first values are kept as the baseline; give the component a `key={record.id}` when it edits another record. With Inertia, do not call `router.put` inside the hook: it returns no promise. Pass `useForm` state instead:
 
 ```tsx
 const form = useForm(workspace)
@@ -127,7 +188,7 @@ const form = useForm(workspace)
 
 ## `login-form`
 
-The screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again.
+The screen only. Your app signs the user in through `onSubmit` and passes back `error`. While the returned promise is pending (or `loading` is true) it cannot be submitted again and the button shows a spinner. Empty or malformed fields get an inline message instead of the browser bubble, and after an error focus returns to the email field.
 
 ```tsx
 // Next.js: signIn is yours

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -22,6 +22,7 @@ describe("app rule check", () => {
     ['<div className="bg-[#0f172a]" />', "hardcoded colour"],
     ['<p className="text-zinc-500" />', "raw palette class"],
     ["<DialogTrigger asChild />", "asChild"],
+    ['<div className="outline-none focus-visible:outline-2" />', "outline-none cancels"],
     ['import Link from "next/link"', "framework router"],
     ['import { useRouter } from "next/navigation"', "framework router"],
     ['import { Link, router } from "@inertiajs/react"', "framework router"],
@@ -36,6 +37,8 @@ describe("app rule check", () => {
     ['import {\n  Link,\n  router,\n} from "@inertiajs/react"', "framework router"],
     ['import {\n  useRouter,\n} from "next/navigation"', "framework router"],
     ["<div style={{ color: 'oklch(0.7 0.1 200)' }} />", "hardcoded colour"],
+    ['import { Form } from "@base-ui/react/form"', "Base UI Form directly"],
+    ['import { useFieldRootContext } from "@base-ui/react/internals/field-root-context"', "Base UI internals"],
   ])("rejects %s", (source, message) => {
     const result = check(source)
     expect(result.status).toBe(1)
@@ -57,6 +60,24 @@ function ProjectTable() {
 `)
     expect(result.stderr).toBe("")
     expect(result.status).toBe(0)
+  })
+})
+
+describe("form primitive", () => {
+  it("is the only file in registry/ and app/ that imports Base UI Form", () => {
+    const importers = ["registry", "app"].flatMap((root) =>
+      readdirSync(root, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
+        .map((entry) => join(entry.parentPath, entry.name))
+        .filter((file) => /from ["']@base-ui\/react\/form["']/.test(readFileSync(file, "utf8")))
+    )
+    expect(importers).toEqual(["registry/ui/form.tsx"])
+  })
+
+  it("is a registry dependency of every block that uses it", () => {
+    const users = registry.items.filter((item) => item.files.some((file) => readFileSync(file.path, "utf8").includes('"@/components/ui/form"')))
+    expect(users.map((item) => item.name).sort()).toEqual(["form-page", "login-form", "settings-form"])
+    for (const item of users) expect(item.registryDependencies).toContain("@cloud-ui/form")
   })
 })
 

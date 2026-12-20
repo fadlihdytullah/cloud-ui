@@ -3,7 +3,6 @@
 import { useEffect, useState, type FormEvent } from "react"
 import {
   ChartColumnIcon,
-  FilterIcon,
   LayoutDashboardIcon,
   MoreHorizontalIcon,
   PackageIcon,
@@ -16,6 +15,8 @@ import {
 } from "lucide-react"
 
 import { AppLink, useNavigate } from "@/lib/ui-router"
+import { DataTable, dataTableHref, type DataTableColumn } from "@/components/blocks/data-table"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { SidebarShell } from "@/components/blocks/sidebar-shell"
 import { UserMenu } from "@/components/blocks/user-menu"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -31,18 +32,16 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox"
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
 import { DescriptionItem, DescriptionList } from "@/components/ui/description-list"
 import { Item, ItemActions, ItemContent } from "@/components/ui/item"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Empty } from "@/components/ui/empty"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
-import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast, Toaster } from "@/components/ui/toast"
@@ -204,124 +203,47 @@ function Overview() {
   )
 }
 
-function Invoices() {
-  const [filter, setFilter] = useState<string[]>(["paid", "due", "overdue"])
-  const [selected, setSelected] = useState<string[]>([])
-  const shown = invoices.filter((invoice) => filter.includes(invoice.status))
-  const all = shown.length > 0 && shown.every((invoice) => selected.includes(invoice.id))
-  const some = !all && shown.some((invoice) => selected.includes(invoice.id))
+const invoiceColumns: DataTableColumn<Invoice>[] = [
+  { key: "id", header: "Invoice", cell: (invoice) => <span className="font-medium">{invoice.id}</span> },
+  { key: "issued", header: "Issued", cell: (invoice) => <span className="text-muted-foreground">{invoice.issued}</span> },
+  {
+    key: "status",
+    header: "Status",
+    cell: (invoice) => <Badge variant={status[invoice.status].variant}>{status[invoice.status].label}</Badge>,
+  },
+  { key: "amount", header: "Amount", align: "right", cell: (invoice) => money.format(invoice.amount) },
+]
+
+function Invoices({ filter }: { filter?: string }) {
+  const rows = invoices.filter((invoice) => !filter || invoice.status === filter)
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-        {selected.length ? (
-          <div className="flex items-center gap-2 text-sm">
-            <span className="tabular-nums">{selected.length} selected</span>
-            <Button
-              variant="outline"
-              onClick={() => {
-                toast.add({ title: `Reminder sent for ${selected.length} invoice${selected.length > 1 ? "s" : ""}`, type: "success" })
-                setSelected([])
-              }}
-            >
-              Send reminder
-            </Button>
-            <Button variant="ghost" onClick={() => setSelected([])}>
-              Clear
-            </Button>
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            {shown.length} of {invoices.length} invoices
-          </p>
-        )}
-        <Popover>
-          <PopoverTrigger render={<Button variant="outline" />}>
-            <FilterIcon />
-            Status
-            {filter.length < 3 && <span className="text-xs text-muted-foreground tabular-nums">{filter.length}</span>}
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-60">
-            <div className="flex flex-col gap-0.5">
-              <PopoverTitle>Show invoices that are</PopoverTitle>
-              <PopoverDescription>Pick one or more.</PopoverDescription>
-            </div>
-            <CheckboxGroup aria-label="Status" value={filter} onValueChange={setFilter} className="gap-2">
-              {Object.entries(status).map(([value, item]) => (
-                <label key={value} className="flex items-center gap-2.5">
-                  <Checkbox value={value} />
-                  {item.label}
-                </label>
-              ))}
-            </CheckboxGroup>
-            <div className="flex justify-end gap-1.5 border-t pt-3">
-              <Button variant="ghost" onClick={() => setFilter(["paid", "due", "overdue"])}>
-                Reset
-              </Button>
-              <PopoverClose render={<Button />}>Done</PopoverClose>
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      {shown.length ? (
-        <div className="overflow-hidden rounded-lg border bg-card">
-          <Table aria-label="Invoices for Oru Studio">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="w-10">
-                  <Checkbox
-                    aria-label="Select all invoices"
-                    checked={all}
-                    indeterminate={some}
-                    onCheckedChange={(checked) => setSelected(checked ? shown.map((invoice) => invoice.id) : [])}
-                  />
-                </TableHead>
-                <TableHead>Invoice</TableHead>
-                <TableHead>Issued</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((invoice) => {
-                const checked = selected.includes(invoice.id)
-                return (
-                  <TableRow key={invoice.id} data-state={checked ? "selected" : undefined}>
-                    <TableCell>
-                      <Checkbox
-                        aria-label={`Select ${invoice.id}`}
-                        checked={checked}
-                        onCheckedChange={(next) =>
-                          setSelected((list) => (next ? [...list, invoice.id] : list.filter((id) => id !== invoice.id)))
-                        }
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">{invoice.id}</TableCell>
-                    <TableCell className="text-muted-foreground">{invoice.issued}</TableCell>
-                    <TableCell>
-                      <Badge variant={status[invoice.status].variant}>{status[invoice.status].label}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">{money.format(invoice.amount)}</TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      ) : (
-        <Empty
-          icon={<ReceiptIcon />}
-          title="No invoice matches this filter"
-          description="Pick another status to see more."
-          action={
-            <Button variant="outline" onClick={() => setFilter(["paid", "due", "overdue"])}>
-              Show all invoices
-            </Button>
-          }
-        />
+    <DataTable
+      label="Invoices for Oru Studio"
+      columns={invoiceColumns}
+      rows={rows}
+      rowKey={(invoice) => invoice.id}
+      total={rows.length}
+      page={1}
+      pageSize={invoices.length}
+      filters={{ status: filter }}
+      filterOptions={[
+        { key: "status", label: "Status", options: Object.entries(status).map(([value, item]) => ({ value, label: item.label })) },
+      ]}
+      query={{ tab: "invoices" }}
+      emptyMessage="No invoices yet."
+      bulkActions={(selected, clear) => (
+        <Button
+          variant="outline"
+          onClick={() => {
+            toast.add({ title: `Reminder sent for ${selected.length} invoice${selected.length > 1 ? "s" : ""}`, type: "success" })
+            clear()
+          }}
+        >
+          Send reminder
+        </Button>
       )}
-    </div>
+    />
   )
 }
 
@@ -405,12 +327,14 @@ function Notes() {
   )
 }
 
-export function CustomersPage() {
+export function CustomersPage({ tab, status: requested }: { tab?: string; status?: string }) {
   const navigate = useNavigate()
+  const view = tab === "invoices" || tab === "notes" ? tab : "overview"
+  const filter = requested && Object.hasOwn(status, requested) ? requested : undefined
   return (
     <SidebarShell
       brand={
-        <AppLink href="/examples/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring">
+        <AppLink href="/examples/dashboard" className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring">
           <AppLogo size={18} />
           Ledger
         </AppLink>
@@ -424,52 +348,54 @@ export function CustomersPage() {
           onSignOut={() => navigate("/examples/sign-in")}
         />
       }
-      breadcrumbs={[{ label: "Customers", href: "/examples/customers" }, { label: "Oru Studio" }]}
-      actions={
-        <>
-          <ThemeToggle />
-          <Button variant="primary" onClick={() => toast.add({ title: "Draft invoice created", type: "success" })}>
-            <PlusIcon />
-            <span className="max-sm:sr-only">New invoice</span>
-          </Button>
-        </>
-      }
+      actions={<ThemeToggle />}
     >
-      <header className="mb-6 flex flex-wrap items-center gap-3">
-        <Avatar className="size-10 rounded-lg text-sm">
-          <AvatarFallback>{initials("Oru Studio")}</AvatarFallback>
-        </Avatar>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <PageHeader>
+        <PageHeaderHeading>
+          <Breadcrumb items={[{ label: "Customers", href: "/examples/customers" }, { label: "Oru Studio" }]} />
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight">Oru Studio</h1>
+            <PageHeaderTitle>Oru Studio</PageHeaderTitle>
             <Badge variant="success">Active</Badge>
           </div>
-          <p className="text-sm text-muted-foreground">Customer since March 2024 · Jakarta</p>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Customer actions" />}>
-            <MoreHorizontalIcon />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => toast.add({ title: "Statement sent to billing@oru.example" })}>Send statement</DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onClick={() => toast.add({ title: "Preview only", description: "Nothing was archived." })}>
-              Archive customer
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
+          <PageHeaderDescription>Customer since March 2024 · Jakarta</PageHeaderDescription>
+        </PageHeaderHeading>
+        <PageHeaderActions>
+          <Button variant="primary" onClick={() => toast.add({ title: "Draft invoice created", type: "success" })}>
+            <PlusIcon />
+            New invoice
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Customer actions" />}>
+              <MoreHorizontalIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => toast.add({ title: "Statement sent to billing@oru.example" })}>Send statement</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => toast.add({ title: "Preview only", description: "Nothing was archived." })}>
+                Archive customer
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </PageHeaderActions>
+      </PageHeader>
 
       <Alert variant="warning" className="mb-6">
         <AlertTitle>INV-0151 is 12 days overdue</AlertTitle>
         <AlertDescription>
           {money.format(4970.25)} was due on 2 December.{" "}
-          <AppLink href="/blocks/data-table?status=overdue" className={buttonVariants({ variant: "link", className: "h-auto text-xs" })}>
+          <AppLink href="/examples/customers?tab=invoices&status=overdue" className={buttonVariants({ variant: "link", className: "h-auto text-xs" })}>
             Open overdue invoices
           </AppLink>
         </AlertDescription>
       </Alert>
 
-      <Tabs defaultValue="overview">
+      <Tabs
+        value={view}
+        onValueChange={(next) =>
+          navigate(dataTableHref("/examples/customers", { filters: { tab: next === "overview" ? undefined : String(next), status: filter } }), {
+            preserveScroll: true,
+          })
+        }
+      >
         <TabsList aria-label="Customer">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="invoices">
@@ -482,7 +408,7 @@ export function CustomersPage() {
           <Overview />
         </TabsContent>
         <TabsContent value="invoices" keepMounted>
-          <Invoices />
+          <Invoices filter={filter} />
         </TabsContent>
         <TabsContent value="notes" keepMounted>
           <Notes />

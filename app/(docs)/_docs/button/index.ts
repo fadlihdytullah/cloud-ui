@@ -1,4 +1,6 @@
 import type { ComponentDoc } from "../types"
+import ButtonDestructive from "./destructive"
+import ButtonDisabled from "./disabled"
 import ButtonIcon from "./icon"
 import ButtonLink from "./link"
 import ButtonLoading from "./loading"
@@ -9,8 +11,10 @@ export const button: ComponentDoc = {
   usage: `<Button variant="primary">Create invoice</Button>`,
   examples: [
     { slug: "variants", title: "Variants", Component: ButtonVariants },
-    { slug: "sizes", title: "Sizes", description: "Default is 28 px on desktop and grows to 40 px on touch screens.", Component: ButtonSizes },
+    { slug: "sizes", title: "Sizes", description: "Small 24 px, default 28 px and large 32 px on desktop; icon-sm and icon are the square 24 and 28 px. All grow on touch screens.", Component: ButtonSizes },
     { slug: "icon", title: "With an icon", description: "Icons size themselves. An icon-only button needs an aria-label.", Component: ButtonIcon },
+    { slug: "destructive", title: "Destructive", description: "Only the confirm inside an AlertDialog. The button that opens it is a ghost with red text.", Component: ButtonDestructive },
+    { slug: "disabled", title: "Disabled", description: "Dimmed and skipped by Tab. Say nearby why it can't be used yet.", Component: ButtonDisabled },
     { slug: "loading", title: "Loading", description: "Disable while the request runs and say what is happening.", Component: ButtonLoading },
     { slug: "link", title: "As a link", description: "Navigation gets a link styled with buttonVariants, not a button with an onClick.", Component: ButtonLink },
   ],

@@ -39,6 +39,8 @@ export const chart: ComponentDoc = {
         ["hideLabel", "boolean", "false", "Hide the heading row, for donuts."],
       ],
     },
+    { name: "ChartTooltip", rows: [["content", "ReactElement", "", "Recharts Tooltip under a shorter name. Pass content={<ChartTooltipContent />}; other props go to Recharts."]] },
+    { name: "ChartLegend", rows: [["content", "ReactElement", "", "Recharts Legend under a shorter name. Pass content={<ChartLegendContent />}; other props go to Recharts."]] },
     { name: "ChartLegendContent", rows: [["className", "string", "", "Extra classes on the legend row."]] },
   ],
   dos: [

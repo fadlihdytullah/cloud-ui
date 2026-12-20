@@ -1,29 +1,22 @@
 "use client"
 
 import { useState, type ComponentProps } from "react"
-import { Input as InputPrimitive } from "@base-ui/react/input"
 import { CheckIcon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
 
-function PasswordInput({ className, disabled, ...props }: Omit<ComponentProps<typeof InputPrimitive>, "type">) {
+function PasswordInput({ className, disabled, ...props }: Omit<ComponentProps<typeof InputGroupInput>, "type" | "className"> & { className?: string }) {
   const [visible, setVisible] = useState(false)
   return (
-    <div
-      data-slot="password-input"
-      className={cn(
-        "flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-background transition-colors duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring has-data-invalid:border-destructive has-aria-invalid:border-destructive has-data-invalid:focus-within:ring-destructive has-aria-invalid:focus-within:ring-destructive has-disabled:cursor-not-allowed has-disabled:opacity-50 max-md:pointer-coarse:h-10",
-        className
-      )}
-    >
-      <InputPrimitive
+    <InputGroup data-slot="password-input" role={undefined} className={className}>
+      <InputGroupInput
         type={visible ? "text" : "password"}
         disabled={disabled}
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
-        className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed max-md:pointer-coarse:text-base"
         {...props}
       />
       <Button
@@ -36,7 +29,7 @@ function PasswordInput({ className, disabled, ...props }: Omit<ComponentProps<ty
       >
         {visible ? "Hide" : "Show"}
       </Button>
-    </div>
+    </InputGroup>
   )
 }
 
@@ -79,7 +72,7 @@ function PasswordRules({ value, rules = passwordRules, className }: { value: str
 function passwordStrength(value: string) {
   if (!value) return 0
   // ponytail: length and character variety only; use zxcvbn when common words and leaked passwords matter.
-  if (value.length < 8 || /^(.)\1*$/.test(value)) return 1
+  if (value.length < 10 || /^(.)\1*$/.test(value)) return 1
   const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((kind) => kind.test(value)).length
   const points = Number(value.length >= 10) + Number(kinds >= 2) + Number(kinds >= 3) + Number(value.length >= 14 || kinds === 4)
   return Math.max(1, points)

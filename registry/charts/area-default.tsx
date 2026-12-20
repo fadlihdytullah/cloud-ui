@@ -30,7 +30,7 @@ export function ChartAreaDefault() {
             <CartesianGrid vertical={false} />
             <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Area dataKey="requests" type="monotone" stroke="var(--color-requests)" strokeWidth={2} fill="var(--color-requests)" fillOpacity={0.1} />
+            <Area animationDuration={300} animationEasing="ease-out" dataKey="requests" type="monotone" stroke="var(--color-requests)" strokeWidth={2} fill="var(--color-requests)" fillOpacity={0.1} />
           </AreaChart>
         </ChartContainer>
       </CardContent>

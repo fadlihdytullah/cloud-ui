@@ -3,9 +3,11 @@
 import { useState, type FormEvent } from "react"
 import { MoreHorizontalIcon, PlusIcon, SearchIcon } from "lucide-react"
 
-import { AppLink } from "@/lib/ui-router"
+import { AppLink, useNavigate } from "@/lib/ui-router"
+import { PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderHeading, PageHeaderTitle } from "@/components/blocks/page-header"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { Breadcrumb } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -26,14 +28,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Empty } from "@/components/ui/empty"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import { Pagination } from "@/components/ui/pagination"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast, Toaster } from "@/components/ui/toast"
 
-import { ExampleShell, PageHeader } from "@/components/pages/example-shell"
+import { ExampleShell } from "@/components/pages/example-shell"
 
 type Status = "running" | "paused" | "archived"
 type Project = { name: string; region: string; branch: string; status: Status; updated: string }
@@ -50,8 +55,13 @@ const seed: Project[] = [
   { name: "image-service", region: "Singapore", branch: "release/2.4", status: "running", updated: "1d ago" },
   { name: "admin-portal", region: "North Virginia", branch: "main", status: "paused", updated: "3d ago" },
   { name: "search-indexer", region: "Frankfurt", branch: "main", status: "running", updated: "5d ago" },
+  { name: "docs-site", region: "Frankfurt", branch: "main", status: "running", updated: "1w ago" },
+  { name: "mobile-api", region: "Singapore", branch: "main", status: "running", updated: "2w ago" },
+  { name: "analytics-etl", region: "North Virginia", branch: "main", status: "paused", updated: "3w ago" },
   { name: "holiday-landing", region: "Singapore", branch: "main", status: "archived", updated: "2mo ago" },
 ]
+
+const pageSize = 5
 
 const badge = {
   running: { label: "Running", variant: "success" },
@@ -65,7 +75,15 @@ const views = [
   { value: "archived", label: "Archived", match: (project: Project) => project.status === "archived" },
 ]
 
-function Projects() {
+function projectsHref(view: string, page = 1) {
+  const params = new URLSearchParams()
+  if (view !== "all") params.set("status", view)
+  if (page > 1) params.set("page", String(page))
+  return params.size ? `/examples/projects?${params}` : "/examples/projects"
+}
+
+function Projects({ page, view }: { page: number; view: string }) {
+  const navigate = useNavigate()
   const [projects, setProjects] = useState(seed)
   const [query, setQuery] = useState("")
   const [creating, setCreating] = useState(false)
@@ -94,17 +112,20 @@ function Projects() {
 
   return (
     <>
-      <PageHeader
-        title="Projects"
-        description="Every app in Harbor & Pine, with where it runs."
-        actions={
+      <PageHeader>
+        <PageHeaderHeading>
+          <Breadcrumb items={[{ label: "Harbor & Pine", href: "/examples/dashboard" }, { label: "Projects" }]} />
+          <PageHeaderTitle>Projects</PageHeaderTitle>
+          <PageHeaderDescription>Every app in Harbor & Pine, with where it runs.</PageHeaderDescription>
+        </PageHeaderHeading>
+        <PageHeaderActions>
           <Dialog open={creating} onOpenChange={setCreating}>
             <DialogTrigger render={<Button variant="primary" />}>
               <PlusIcon />
               New project
             </DialogTrigger>
             <DialogContent>
-              <form className="grid gap-4" onSubmit={create}>
+              <Form onSubmit={create}>
                 <DialogHeader>
                   <DialogTitle>New project</DialogTitle>
                   <DialogDescription>It deploys from the main branch of the repository you connect next.</DialogDescription>
@@ -112,6 +133,8 @@ function Projects() {
                 <Field>
                   <FieldLabel>Name</FieldLabel>
                   <Input name="name" required autoFocus placeholder="checkout-api" pattern="[A-Za-z0-9 \-]+" />
+                  <FieldError match="valueMissing">Enter a project name.</FieldError>
+                  <FieldError match="patternMismatch">Use letters, numbers, spaces and dashes.</FieldError>
                 </Field>
                 <div className="grid gap-1.5 text-sm font-medium">
                   <span id="region-label">Region</span>
@@ -136,39 +159,49 @@ function Projects() {
                   <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
                   <Button type="submit" variant="primary">Create project</Button>
                 </DialogFooter>
-              </form>
+              </Form>
             </DialogContent>
           </Dialog>
-        }
-      />
+        </PageHeaderActions>
+      </PageHeader>
 
-      <div className="relative mb-4">
-        <SearchIcon
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          aria-label="Search projects"
-          placeholder="Search projects"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="pl-8"
-        />
-      </div>
-
-      <Tabs defaultValue="all">
-        <TabsList aria-label="Project status">
-          {views.map((view) => (
-            <TabsTrigger key={view.value} value={view.value}>
-              {view.label}
-              <span className="text-xs text-muted-foreground tabular-nums">{found.filter(view.match).length}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {views.map((view) => (
-          <TabsContent key={view.value} value={view.value}>
-            <ProjectList projects={found.filter(view.match)} query={query} view={view.label} onClear={() => setQuery("")} onStatus={update} />
+      <Tabs value={view} onValueChange={(next) => navigate(projectsHref(String(next)), { preserveScroll: true })}>
+        <div className="flex flex-wrap items-center gap-2">
+          <InputGroup className="sm:w-64">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              aria-label="Search projects"
+              placeholder="Search projects"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                if (page > 1) navigate(projectsHref(view), { preserveScroll: true })
+              }}
+            />
+          </InputGroup>
+          <TabsList aria-label="Project status" className="sm:ml-auto">
+            {views.map((view) => (
+              <TabsTrigger key={view.value} value={view.value}>
+                {view.label}
+                <span className="text-xs text-muted-foreground tabular-nums">{found.filter(view.match).length}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        {views.map((tab) => (
+          <TabsContent key={tab.value} value={tab.value}>
+            <ProjectList
+              projects={found.filter(tab.match)}
+              page={page}
+              pageHref={(to) => projectsHref(tab.value, to)}
+              query={query}
+              view={tab.label}
+              onClear={() => setQuery("")}
+              onStatus={update}
+            />
           </TabsContent>
         ))}
       </Tabs>
@@ -179,12 +212,16 @@ function Projects() {
 
 function ProjectList({
   projects,
+  page: requested,
+  pageHref,
   query,
   view,
   onClear,
   onStatus,
 }: {
   projects: Project[]
+  page: number
+  pageHref: (page: number) => string
   query: string
   view: string
   onClear: () => void
@@ -200,73 +237,86 @@ function ProjectList({
       />
     )
 
+  const pageCount = Math.ceil(projects.length / pageSize)
+  const page = Math.min(requested, pageCount)
+  const start = (page - 1) * pageSize
+  const shown = projects.slice(start, start + pageSize)
+
   return (
-    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
-      {projects.map((project) => (
-        <li
-          key={project.name}
-          className="group relative flex min-h-13 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover hover:duration-0"
-        >
-          <Avatar className="size-7 rounded-md text-xs">
-            <AvatarFallback>{project.name.charAt(0).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1 py-2">
-            <AppLink
-              href="/examples/dashboard"
-              className="block truncate font-medium outline-none after:absolute after:inset-0 focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
-            >
-              {project.name}
-            </AppLink>
-            <p className="truncate text-xs text-muted-foreground">
-              {project.region} · {project.branch}
-            </p>
-          </div>
-          <Badge variant={badge[project.status].variant}>{badge[project.status].label}</Badge>
-          <span className="hidden w-16 text-right text-xs text-muted-foreground tabular-nums transition-opacity duration-150 sm:block pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
-            {project.updated}
-          </span>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Actions for ${project.name}`}
-                  className="relative z-10 pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-fine:data-popup-open:opacity-100"
-                />
-              }
-            >
-              <MoreHorizontalIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => toast.add({ title: `Redeploying ${project.name}` })}>Redeploy</DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => navigator.clipboard?.writeText(project.name).then(() => toast.add({ title: "Name copied" }))}
-                >
-                  Copy name
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              {project.status === "archived" ? (
-                <DropdownMenuItem onClick={() => onStatus(project.name, "running")}>Restore</DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem variant="destructive" onClick={() => onStatus(project.name, "archived")}>
-                  Archive
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+        {shown.map((project) => (
+          <li
+            key={project.name}
+            className="group relative flex min-h-13 items-center gap-3 px-3 transition-colors duration-150 hover:bg-hover hover:duration-0"
+          >
+            <Avatar className="size-7 rounded-md text-xs">
+              <AvatarFallback>{project.name.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1 py-2">
+              <AppLink
+                href="/examples/dashboard"
+                className="block truncate font-medium outline-none after:absolute after:inset-0 focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+              >
+                {project.name}
+              </AppLink>
+              <p className="truncate text-xs text-muted-foreground">
+                {project.region} · {project.branch}
+              </p>
+            </div>
+            <Badge variant={badge[project.status].variant}>{badge[project.status].label}</Badge>
+            <span className="hidden w-16 text-right text-xs text-muted-foreground tabular-nums transition-opacity duration-150 sm:block pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
+              {project.updated}
+            </span>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Actions for ${project.name}`}
+                    className="relative z-10 pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-fine:data-popup-open:opacity-100"
+                  />
+                }
+              >
+                <MoreHorizontalIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => toast.add({ title: `Redeploying ${project.name}` })}>Redeploy</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => navigator.clipboard?.writeText(project.name).then(() => toast.add({ title: "Name copied" }))}
+                  >
+                    Copy name
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                {project.status === "archived" ? (
+                  <DropdownMenuItem onClick={() => onStatus(project.name, "running")}>Restore</DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem variant="destructive" onClick={() => onStatus(project.name, "archived")}>
+                    Archive
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground tabular-nums">
+          {start + 1}–{start + shown.length} of {projects.length}
+        </p>
+        <Pagination compact page={page} pageCount={pageCount} href={pageHref} preserveScroll />
+      </div>
+    </div>
   )
 }
 
-export function ProjectsPage() {
+export function ProjectsPage({ page, status }: { page?: number; status?: string }) {
   return (
     <ExampleShell>
-      <Projects />
+      <Projects page={Math.max(1, Math.trunc(page ?? 1) || 1)} view={views.find((view) => view.value === status)?.value ?? "all"} />
     </ExampleShell>
   )
 }

@@ -24,7 +24,7 @@ export const table: ComponentDoc = {
     { slug: "basic", title: "Basic", Component: TableBasic },
     { slug: "framed", title: "Framed", description: "The header sits on the frame and the rows on an inset panel, like a framed Card. Use it for a titled table in a page.", Component: TableFramed },
     { slug: "footer", title: "Caption and footer", description: "A total row goes in TableFooter; the caption names the table.", Component: TableFooterExample },
-    { slug: "selection", title: "Selectable rows", description: "Set aria-selected on the row and it takes the pressed background.", Component: TableSelection },
+    { slug: "selection", title: "Selectable rows", description: "Set data-selected on the row and it takes the pressed background; the row checkbox carries the state for screen readers.", Component: TableSelection },
     { slug: "empty", title: "No rows", description: "Replace the rows with an Empty that spans every column.", Component: TableEmpty },
   ],
   api: [
@@ -34,7 +34,7 @@ export const table: ComponentDoc = {
     },
     {
       name: "TableRow",
-      rows: [["aria-selected / data-selected", "boolean", "", "Marks the row selected with bg-pressed."]],
+      rows: [["data-selected", "boolean", "", "Marks the row selected with bg-pressed. aria-selected only belongs on rows of a grid."]],
     },
     {
       name: "TableHead / TableCell",

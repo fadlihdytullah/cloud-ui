@@ -4,6 +4,7 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 const toast = ToastPrimitive.createToastManager()
@@ -24,7 +25,7 @@ function ToastList() {
         "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-var(--toast-offset-y)-(var(--toast-index)*var(--gap))))]",
         // Keeps the hover alive in the gaps between spread toasts.
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full",
-        "transition-[transform,opacity,height] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ring",
+        "transition-[transform,opacity,height] duration-300 ease-out data-ending-style:duration-200 focus-visible:outline-2 focus-visible:outline-ring",
         // Enter from below, leave the way it came or the way it was swiped.
         "data-starting-style:[transform:translateY(150%)] data-ending-style:opacity-0 data-limited:opacity-0",
         "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
@@ -34,10 +35,14 @@ function ToastList() {
     >
       {/* Content holds everything, so toasts behind the front one show only their edge. */}
       <ToastPrimitive.Content className="flex min-w-0 flex-1 items-start gap-2.5 transition-opacity duration-200 ease-out data-behind:pointer-events-none data-behind:opacity-0 data-expanded:pointer-events-auto data-expanded:opacity-100">
-        <span
-          aria-hidden
-          className="mt-1.5 size-2 shrink-0 rounded-full bg-muted-foreground group-data-[type=error]:bg-destructive group-data-[type=success]:bg-success group-data-[type=warning]:bg-warning"
-        />
+        {item.type === "loading" ? (
+          <Spinner className="mt-0.5 text-muted-foreground" />
+        ) : (
+          <span
+            aria-hidden
+            className="mt-1.5 size-2 shrink-0 rounded-full bg-muted-foreground group-data-[type=error]:bg-destructive group-data-[type=success]:bg-success group-data-[type=warning]:bg-warning"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <ToastPrimitive.Title className="text-sm font-medium" />
           <ToastPrimitive.Description className="text-xs text-muted-foreground" />

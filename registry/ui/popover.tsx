@@ -18,7 +18,7 @@ function PopoverContent({
   className,
   side = "bottom",
   align = "start",
-  sideOffset = 6,
+  sideOffset = 4,
   ...props
 }: PopoverPrimitive.Popup.Props & Pick<PopoverPrimitive.Positioner.Props, "side" | "align" | "sideOffset">) {
   return (

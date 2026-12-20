@@ -14,7 +14,7 @@ export const sparkline: ComponentDoc = {
       rows: [
         ["data", "number[]", "", "The values in order. The line fills the box from the lowest to the highest value."],
         ["aria-label", "string", "", "The trend in words, such as \"Requests rising through the day\"."],
-        ["className", "string", "h-8 w-24 text-chart-1", "Size, and colour with a text class."],
+        ["className", "string", "h-8 w-24 text-chart-muted", "Size, and colour with a text class. Neutral by default; text-chart-1 marks the one that matters."],
       ],
     },
   ],

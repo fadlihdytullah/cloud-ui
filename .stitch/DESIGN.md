@@ -120,6 +120,8 @@ spacing:
   control-lg: 32px
   control-touch: 40px
   content-max: 1024px
+  content-max-wide: 1280px
+  control-comfortable: 36px
   form-max: 672px
   auth-max: 384px
 ---
@@ -204,6 +206,9 @@ Every button presses down to 97% scale. Hover colour changes are instant; the pr
 ### Inputs & Forms
 White fields with a 20%-ink border, 6px radius, 28px tall (40px on touch, with 16px text so phones do not zoom). Focus swaps the border to Cobalt with a 1px Cobalt ring; invalid swaps both border and ring to Signal Red. Disabled fields fade to half strength as a whole. Labels sit above in label weight, help text below in caption style. Password fields have a quiet Show/Hide ghost button inside, a checklist of rules (dot → green check), and a four-segment strength meter (Weak, Fair, Good, Strong).
 
+### Compound inputs
+A unit, an icon or a button that belongs to a field sits inside one frame (input group): the frame takes the border and the focus ring, the input inside has none. Currency is a muted unit on the left and right-aligned tabular digits. Dates are a button that opens a calendar popover; periods use two months side by side with the range filled in Pressed Wash.
+
 ### Overlays & Feedback
 Menus, selects and popovers are white (Charcoal Card in dark) with a hairline border and a large soft shadow. They grow from 97% scale out of their trigger in 150ms and leave in 100ms; items inside use a slightly smaller 4px radius so the corners nest. Tooltips appear in 100ms, instantly when moving between them. Dialogs scale from the centre over the scrim (200ms in, 150ms out), sheets slide in on a drawer curve (300ms in, 200ms out), and the search palette opens with no animation at all. Toasts stack at the bottom and fly off in the direction they are swiped. With reduced motion, movement is dropped and only fades remain.
 
@@ -215,13 +220,19 @@ All motion uses one strong ease-out curve (cubic-bezier 0.23, 1, 0.32, 1); nothi
 ## 5. Layout Principles
 
 ### Grid & Structure
-Content is capped at 1024px and centred inside the shell; forms and settings cap at 672px; sign-in and sign-up use a 384px centred column with no card around it. Dashboards use a 4-up stat row, then a 2:1 split (table + activity). Tailwind's default breakpoints apply (640 / 768 / 1024px).
+Content is capped at 1024px and centred inside the shell; pages with a wide table (about six columns or more) use the wide cap of 1280px; forms and settings cap at 672px; sign-in and sign-up use a 384px centred column with no card around it. Dashboards use a 4-up stat row, then a 2:1 split (table + activity). Tailwind's default breakpoints apply (640 / 768 / 1024px).
 
 ### Whitespace Strategy
 A 4px base unit. Inside components spacing is tight (8–12px gaps, 12px row padding); between groups it opens up (24–32px). Cards are separated by 24px, page title to content by 24px. Framed card headers and their rows share a 20px inner edge.
 
 ### Alignment & Visual Balance
 Everything is left aligned except auth screens, which centre the brand mark, title and form. Destructive confirmations always use an alert dialog with a verb on the button ("Delete workspace", "Keep workspace"). Values, prices and controls align right in rows, giving every list a clean right edge.
+
+### Density
+Control height is one token, `--control-h`: 28px by default. A dense back-office app can set `data-density="comfortable"` on the root to grow buttons, text fields, selects and tabs to 36px for easier pointing; table rows (44px) and the 40px touch size do not change.
+
+### Page structure
+Every page opens with a page header: breadcrumb above, title (20px), muted description, and the actions on the right with at most one primary button. Long pages make the header sticky. A long form is one 672px column of framed sections with an action bar pinned to the bottom, so Submit never scrolls away. A list page is header, then one toolbar row (search, filters, date range), then the table, then pagination with the "1–10 of 240" count on the left.
 
 ### Responsive Behavior & Touch
 Desktop-first density with a touch bump: on coarse pointers under 768px, buttons and fields grow from 28 to 40px. Rows wrap their right-hand control under the label on narrow screens. Grids collapse to a single column; navigation moves into sheets.

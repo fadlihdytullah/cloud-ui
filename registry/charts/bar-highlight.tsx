@@ -40,7 +40,7 @@ export function ChartBarHighlight() {
         <ChartContainer config={config} className="aspect-auto h-48">
           <BarChart data={data} margin={{ top: 20 }} onMouseLeave={() => setActive(peak)}>
             <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" ticks={[data[0].day, data.at(-1)!.day]} />
-            <Bar dataKey="tokens" radius={[4, 4, 0, 0]} maxBarSize={24} onMouseEnter={(_, index) => setActive(index)}>
+            <Bar animationDuration={300} animationEasing="ease-out" dataKey="tokens" radius={[4, 4, 0, 0]} maxBarSize={24} onMouseEnter={(_, index) => setActive(index)}>
               {data.map((row, index) => (
                 <Cell key={row.day} fill={index === active ? "var(--chart-1)" : "var(--color-tokens)"} />
               ))}

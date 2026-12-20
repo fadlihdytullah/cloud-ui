@@ -31,7 +31,7 @@ export default function ChartBar() {
             <CartesianGrid vertical={false} />
             <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            <Bar dataKey="deploys" radius={[4, 4, 0, 0]} maxBarSize={24}>
+            <Bar animationDuration={300} animationEasing="ease-out" dataKey="deploys" radius={[4, 4, 0, 0]} maxBarSize={24}>
               {data.map((row, index) => (
                 <Cell key={row.month} fill={index === current ? "var(--chart-1)" : "var(--color-deploys)"} />
               ))}

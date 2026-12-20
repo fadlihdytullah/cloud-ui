@@ -1,29 +1,25 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 
 import { AppLink } from "@/lib/ui-router"
 import { AppLogo } from "@/components/pages/logo"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Form } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput, PasswordMeter, PasswordRules, passwordRules } from "@/components/ui/password-input"
+import { Separator } from "@/components/ui/separator"
+import { Spinner } from "@/components/ui/spinner"
 import { toast, Toaster } from "@/components/ui/toast"
 
 import { ThemeToggle } from "@/components/pages/theme-toggle"
 
 export function SignUpPage() {
-  const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
-  const [tried, setTried] = useState(false)
   const [creating, setCreating] = useState(false)
-  const weak = !passwordRules.every((rule) => rule.test(password))
-  const emailError = !email.trim() ? "Enter your work email." : /^\S+@\S+\.\S+$/.test(email.trim()) ? "" : "Enter an email such as you@company.example."
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setTried(true)
-    if (weak || emailError) return
+  const submit = async () => {
     setCreating(true)
     await new Promise((done) => setTimeout(done, 800))
     location.assign("/examples/dashboard")
@@ -42,7 +38,7 @@ export function SignUpPage() {
             <AppLink
               href="/examples/dashboard"
               aria-label="Harbor home"
-              className="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <AppLogo size={36} />
             </AppLink>
@@ -60,33 +56,26 @@ export function SignUpPage() {
                 Continue with GitHub
               </Button>
             </div>
-            <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-              or with email
-            </p>
-            <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-              <Field invalid={tried && !!emailError}>
+            <Separator>or with email</Separator>
+            <Form onFormSubmit={submit}>
+              <Field name="email">
                 <FieldLabel>Work email</FieldLabel>
-                <Input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@company.example"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-                <FieldError match={tried && !!emailError}>{emailError}</FieldError>
+                <Input type="email" required autoComplete="email" placeholder="you@company.example" />
+                <FieldError match="valueMissing">Enter your work email.</FieldError>
+                <FieldError match="typeMismatch">Enter an email such as you@company.example.</FieldError>
               </Field>
-              <Field invalid={tried && weak}>
+              <Field name="password" validate={(value) => (passwordRules.every((rule) => rule.test(String(value ?? ""))) ? null : "Meet both rules to continue.")}>
                 <FieldLabel>Password</FieldLabel>
-                <PasswordInput name="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+                <PasswordInput autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
                 <PasswordMeter value={password} />
                 <PasswordRules value={password} />
-                <FieldError match={tried && weak}>Meet both rules to continue.</FieldError>
+                <FieldError />
               </Field>
               <Button type="submit" variant="primary" size="lg" className="mt-1" disabled={creating}>
+                {creating && <Spinner aria-hidden />}
                 {creating ? "Creating account…" : "Create account"}
               </Button>
-            </form>
+            </Form>
           </div>
           <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}

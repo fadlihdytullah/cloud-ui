@@ -31,7 +31,7 @@ export function ChartLineDefault() {
             <XAxis dataKey="hour" tickLine={false} axisLine={false} tickMargin={8} interval="preserveStartEnd" />
             <YAxis tickLine={false} axisLine={false} width={32} domain={[0, "auto"]} />
             <ChartTooltip content={<ChartTooltipContent formatValue={(value) => `${value} ms`} />} />
-            <Line dataKey="ms" type="monotone" stroke="var(--color-ms)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+            <Line animationDuration={300} animationEasing="ease-out" dataKey="ms" type="monotone" stroke="var(--color-ms)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           </LineChart>
         </ChartContainer>
       </CardContent>

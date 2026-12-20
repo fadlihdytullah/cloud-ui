@@ -17,7 +17,7 @@ export const badge: ComponentDoc = {
       name: "Badge",
       rows: [["variant", `"default" | "secondary" | "outline" | "success" | "warning" | "destructive"`, `"default"`, "The last three are for status only and show a dot in that colour."]],
     },
-    { name: "badgeVariants", rows: [["({ variant, className })", "string", "", "The badge classes for a link or any other element."]] },
+    { name: "badgeVariants", rows: [["({ variant, className })", "string", "", "The badge classes for another non-interactive element, such as a time or a code. Not for links or buttons."]] },
   ],
   dos: [
     "Use the status variants for state: Running, Paid, Overdue.",
