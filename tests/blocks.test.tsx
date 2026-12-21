@@ -351,10 +351,13 @@ describe("data table", () => {
     expect(all.getAttribute("aria-checked")).toBe("true")
     await user.click(screen.getByRole("button", { name: "Remind A1 A2" }))
     expect(all.getAttribute("aria-checked")).toBe("false")
+    // The bar unmounts with the focused button; focus moves to select-all, not the body.
+    expect(document.activeElement).toBe(all)
     expect(screen.queryByText(/selected$/)).toBeNull()
     await user.click(screen.getByRole("checkbox", { name: "Select A1" }))
     await user.click(screen.getByRole("button", { name: "Clear" }))
     expect(screen.queryByText(/selected$/)).toBeNull()
+    expect(document.activeElement).toBe(all)
   })
 
   it("has no selection column without bulkActions, and spans it in messages with them", () => {
