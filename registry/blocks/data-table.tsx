@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, SearchIcon } from "lucide-react"
 
 import { AppLink, useActivePath, useNavigate } from "@/lib/ui-router"
@@ -116,7 +116,13 @@ function DataTable<Row>({
   const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([])
   const selected = loading || error ? [] : rows.filter((row) => selectedKeys.includes(rowKey(row)))
   const allSelected = selected.length > 0 && selected.length === rows.length
-  const clearSelection = () => setSelectedKeys([])
+  const bulkBar = useRef<HTMLDivElement>(null)
+  const selectAll = useRef<HTMLButtonElement>(null)
+  // The bar unmounts once nothing is selected; keep keyboard focus on the table instead of dropping it to the body.
+  const clearSelection = () => {
+    if (bulkBar.current?.contains(document.activeElement)) selectAll.current?.focus()
+    setSelectedKeys([])
+  }
   const span = columns.length + (bulkActions ? 1 : 0)
   const href = (change: DataTableQuery) =>
     dataTableHref(path, { page: 1, sort, ...change, filters: { ...query, ...(change.filters ?? filters) } })
@@ -246,7 +252,7 @@ function DataTable<Row>({
         })}
         {filtered && clearLink}
         {bulkActions && selected.length > 0 && (
-          <div className="flex items-center gap-2 text-sm sm:ml-auto">
+          <div ref={bulkBar} className="flex items-center gap-2 text-sm sm:ml-auto">
             <span className="tabular-nums">{selected.length} selected</span>
             {bulkActions(selected, clearSelection)}
             <Button variant="ghost" onClick={clearSelection}>
@@ -261,6 +267,7 @@ function DataTable<Row>({
             {bulkActions && (
               <TableHead className="w-10">
                 <Checkbox
+                  ref={selectAll}
                   aria-label="Select all rows"
                   checked={allSelected}
                   indeterminate={selected.length > 0 && !allSelected}
